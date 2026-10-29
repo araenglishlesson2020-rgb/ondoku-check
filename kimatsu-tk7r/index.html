@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>テストの形 こたえ合わせ</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3FA34D">
+<style>
+:root{--bg:#EEF6E4;--surface:#fff;--ink:#26331B;--muted:#6E8059;--line:#D6E6C6;--leaf:#3FA34D;--leaf-deep:#1E6B33;--leaf-lite:#E3F2D6;--sun:#FFF1C9;--sun-line:#F4B740;--apple:#E4572E;--apple-lite:#FCE3DA;--sky:#2F7FC1;
+--font-round:"Hiragino Maru Gothic ProN","ヒラギノ丸ゴ ProN W4","M PLUS Rounded 1c",system-ui,sans-serif;
+--font-en:"Arial Rounded MT Bold","Verdana","Hiragino Maru Gothic ProN",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#141d14;--surface:#1E2A1D;--ink:#EAF3E0;--muted:#9DB08E;--line:#33452F;--leaf:#56C168;--leaf-deep:#8FE17A;--leaf-lite:#22361F;--sun:#3A3320;--sun-line:#C99A2E;--apple:#FF7A55;--apple-lite:#3D241C;--sky:#7DB8EA}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-round);line-height:1.7;-webkit-text-size-adjust:100%}
+main{max-width:620px;margin:0 auto;padding:18px 16px 80px}
+h1{font-size:21px;margin:2px 0 0}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 12px}
+.en{font-family:var(--font-en);letter-spacing:.01em}
+.days{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 14px}
+.days button{font-family:inherit;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:6px 0 4px;font-size:13px;line-height:1.3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.days button b{display:block;font-size:17px}
+.days button.on{border-color:var(--leaf);background:var(--leaf);color:#fff}
+.days button.done:not(.on){background:var(--leaf-lite);border-color:var(--leaf)}
+.how{font-size:14px;background:var(--sun);border:1.5px solid var(--sun-line);border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.how ol{margin:4px 0 0;padding-left:1.4em}
+details.honbun{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;margin:0 0 12px}
+details.honbun summary{padding:10px 14px;font-weight:700;cursor:pointer;color:var(--leaf-deep)}
+details.honbun .body{padding:0 14px 12px;font-size:15px;line-height:1.75}
+.body p{margin:0 0 6px}
+.who{color:var(--sky);font-weight:700}
+.set-title{font-size:17px;font-weight:700;margin:18px 0 4px}
+.set-tip{font-size:14px;color:var(--muted);margin:0 0 10px}
+.q .num{display:inline-block;min-width:1.6em;font-weight:700;color:var(--leaf-deep)}
+.q .jp{font-size:14px;color:var(--muted);margin:0 0 2px}
+.q .qtext{font-size:17px;margin:0 0 4px}
+.q .blank{display:inline-block;min-width:3.2em;border-bottom:2px solid var(--muted);margin:0 2px}
+.btn{font-family:inherit;display:block;width:100%;margin-top:10px;padding:12px;border:0;border-radius:12px;background:var(--leaf);color:#fff;font-size:16px;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ans{display:none;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--leaf-lite)}
+.q.open .ans{display:block}
+.q.open .show{display:none}
+.ans .a{font-size:17px}
+.ans .red{color:var(--apple);font-weight:700}
+.ans .why{font-size:14px;color:var(--muted);margin-top:4px}
+.mark{display:flex;gap:8px;margin-top:10px}
+.mark button{font-family:inherit;flex:1;padding:10px 0;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.mark button.ok.on{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.mark button.ng.on{background:var(--apple);border-color:var(--apple);color:#fff}
+.end{margin-top:16px;display:none}
+.end.show{display:block}
+.end h2{font-size:18px;margin:0 0 6px}
+.end ul{margin:6px 0;padding-left:1.2em}
+.end li{margin:2px 0}
+.otakara{background:var(--apple-lite);border-color:var(--apple)}
+.send{background:var(--sun);border-color:var(--sun-line)}
+.menu a{display:block;text-decoration:none;color:inherit}
+.menu .card{font-size:17px;font-weight:700}
+.menu .card small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+// 問題データ。{語} ＝ 空らん（こたえで赤くなる所）。単元を足すときは UNITS に1つ足すだけ。
+const UNITS = {
+  u5p1: {
+    title: "Unit 5 Part 1",
+    honbunTitle: "Universal Design Fair",
+    honbun: [
+      "At supermarkets, we can find bottles with special shapes. There are automatic doors and adjustable desks at Midori Public Library. At this event, you can see and touch many products with a universal design. You will learn how to use them. You will also learn where to find facilities with a universal design in our city.",
+      "DATE: October 10",
+      "TIME: 9:00 a.m. – 5:00 p.m.",
+      "PLACE: Midori City Hall"
+    ],
+    days: [
+      {label:"A 英語で答える（1〜3）", tip:"（ ）に 本文の単語を 写そう。質問と 同じ単語を 本文で さがすと 見つかるよ。", honbun:true, qs:[
+        {q:"Where can we find bottles with special shapes?", a:"We can find them ({at})({supermarkets})."},
+        {q:"What are there at Midori Public Library?", a:"There are ({automatic})({doors}) and ({adjustable})({desks})."},
+        {q:"What will you learn at this event?", a:"I will learn ({how})({to})({use}) them.", why:"質問と ほぼ同じ文が 本文に あったね。"}]},
+      {label:"A 英語で答える（4・5）", tip:"When（いつ）は DATE、Where（どこ）は PLACE を 見よう。", honbun:true, qs:[
+        {q:"When is the Universal Design Fair?", a:"It is on ({October})({10})."},
+        {q:"Where is the fair?", a:"It is at ({Midori})({City})({Hall})."}]},
+      {label:"B ◯×", tip:"本文と 合っていれば◯、ちがっていれば×。◯×は 書けば半分当たるから、かならず 書こう。", honbun:true, qs:[
+        {q:"The fair is at Midori Public Library.", ox:"×", why:"場所は PLACE の Midori City Hall。"},
+        {q:"You can see and touch products at the event.", ox:"◯", why:"you can see and touch many products と 書いてある。"},
+        {q:"The fair starts at 10:00 a.m.", ox:"×", why:"はじまりは TIME の 9:00 a.m.。10 は 日にちの 10月10日。"}]},
+      {label:"C （ ）に1語ずつ", tip:"「何を・どうやって・どこで」＋ to ＋ 動詞", qs:[
+        {jp:"私は 何をすればよいか わかりません。", a:"I don't know ({what})({to}) do."},
+        {jp:"私は この製品の 使い方を 知っています。", a:"I know ({how})({to}) use this product."},
+        {jp:"どこで 降りればよいか 教えて。", a:"Tell me ({where})({to}) get off."}]},
+      {label:"D 並べかえ ＋ E 英作文", tip:"D は 2番目と4番目の 番号を 答えて、文ぜんぶも ノートに 書こう。", qs:[
+        {jp:"私は どこで 施設を 見つければよいか 知りたい。", q:"[ ①know ②want ③where ④I ⑤to ] to find facilities.", a:"I want to know where to find facilities.", num:"2番目 ②・4番目 ①"},
+        {jp:"私は 今日、図書館に 行かなければ ならない。", q:"[ ①have ②go ③I ④to ] to the library today.", a:"I have to go to the library today.", num:"2番目 ①・4番目 ②", why:"have to ＝ しなければならない。1 の where to との ちがいに 気をつけよう。"},
+        {free:true, jp:"E 英作文：how / where / what のどれかを 使って、自分で 1文 書こう。", q:"I want to know ______ to ____________ .", hint:"例：I want to know how to use adjustable desks.（調節できる机の 使い方を 知りたい）", ex:["I want to know where to find facilities.","I want to know what to buy at the event."]}]}
+    ]
+  },
+  u5p2: {
+    title: "Unit 5 Part 2",
+    honbunTitle: "本文（教科書 p.61）",
+    dialog: [
+      ["Staff","Look over here. I can show you how to use these products with a universal design."],
+      ["Anna","Are these scissors?"],
+      ["Staff","Yes, they are. Thanks to their shape, you can cut the paper easily."],
+      ["Anna","Oh, I can also tap them like castanets."],
+      ["Staff","Both left- and right-handed people can use them."],
+      ["Anna","That's interesting."],
+      ["Staff","I can tell you where to find facilities with a universal design in our city, if you want."]
+    ],
+    days: [
+      {label:"A 英語で答える（1〜3）", tip:"質問の 目立つ語に◯ → 本文で 同じ語を さがす → 後ろを 写す。", honbun:true, qs:[
+        {q:"What can the staff show Anna?", a:"The staff can show her ({how})({to})({use}) these products."},
+        {q:"Why can you cut the paper easily?", a:"({Thanks})({to}) their ({shape}).", why:"Why（なぜ）→ Thanks to 〜（〜のおかげで）が 理由。"},
+        {q:"What can Anna also do with the scissors?", a:"She can ({tap}) them like ({castanets})."}]},
+      {label:"A 英語で答える（4・5）", tip:"質問と 同じ語を 本文で さがそう。", honbun:true, qs:[
+        {q:"Who can use the scissors?", a:"({Both}) left- and right-handed ({people}) can."},
+        {q:"What can the staff tell Anna?", a:"She can tell her ({where})({to})({find}) facilities."}]},
+      {label:"B ◯×", tip:"本文と 合えば◯、ちがえば×。根拠は 本文の どこ？ まで 見つけよう。", honbun:true, qs:[
+        {q:"Only right-handed people can use the scissors.", ox:"×", why:"本文は Both left- and right-handed people（左ききも 右ききも）。Only（〜だけ）が ひっかけ。"},
+        {q:"Anna can tap the scissors like castanets.", ox:"◯", why:"アナが I can also tap them like castanets. と 言っている。them ＝ はさみ。"},
+        {q:"Thanks to their color, you can cut the paper easily.", ox:"×", why:"おかげなのは shape（形）。color（色）は 本文に ない。1語だけ 変える ひっかけ。"}]},
+      {label:"C （ ）に1語ずつ", tip:"show / tell ＋ 人 ＋ 疑問詞 ＋ to ＋ 動詞。人は me / you / us。", qs:[
+        {jp:"私に 何をすればよいか 教えてください。", a:"Please tell ({me})({what}) to do."},
+        {jp:"私は あなたに このはさみの 使い方を 見せられます。", a:"I can show ({you})({how}) to use these scissors."},
+        {jp:"彼は 私たちに どこへ行けばよいか 教えてくれた。", a:"He told ({us})({where}) to go."}]},
+      {label:"D 並べかえ ＋ E 英作文", tip:"D は 2番目と4番目の 番号を 答えて、文ぜんぶも ノートに 書こう。", qs:[
+        {jp:"私は あなたに どこで 施設を 見つければよいか 教えられます。", q:"I can [ ①where ②you ③tell ④to ⑤find ] facilities.", a:"I can tell you where to find facilities.", num:"2番目 ② you・4番目 ④ to", why:"tell の すぐ後ろに 人（you）。"},
+        {jp:"その形の おかげで、紙を 簡単に 切ることが できます。", q:"[ ①to ②thanks ③shape ④their ] , you can cut the paper easily.", a:"Thanks to their shape, you can cut the paper easily.", num:"2番目 ① to・4番目 ③ shape", why:"Thanks to ＋ 名詞 ＝ 〜のおかげで。to の あとが 動詞ではなく 名詞（their shape）。"},
+        {free:true, jp:"E 英作文：show / tell ＋ you ＋ how / where / what ＋ to ＋ 動詞 で 1文。", q:"I can ______ you ______ to ____________ .", hint:"例：I can show you how to use these scissors.（このはさみの 使い方を 見せてあげるよ）", ex:["I can tell you where to find facilities.","I can show you what to buy at the event."]}]}
+    ]
+  }
+};
+
+const app = document.getElementById("app");
+const params = new URLSearchParams(location.search);
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store = {
+  get(k){ try { return JSON.parse(localStorage.getItem("tk7r:" + k)); } catch(e) { return null; } },
+  set(k, v){ try { localStorage.setItem("tk7r:" + k, JSON.stringify(v)); } catch(e) {} }
+};
+
+function blankify(s){ return esc(s).replace(/\(?\{[^}]+\}\)?/g, m => `<span style="white-space:nowrap">${m[0] === "(" ? "(" : ""}<span class="blank">&nbsp;</span>${m.endsWith(")") ? ")" : ""}</span>`); }
+function redify(s){ return esc(s).replace(/\{([^}]+)\}/g, '<span class="red">$1</span>'); }
+
+function honbunHtml(u, open){
+  const body = u.dialog
+    ? u.dialog.map(([w, t]) => `<p class="en"><span class="who">${w}:</span> ${esc(t)}</p>`).join("")
+    : `<p class="en"><b>${esc(u.honbunTitle)}</b></p>` + u.honbun.map(t => `<p class="en">${esc(t)}</p>`).join("");
+  return `<details class="honbun"${open ? " open" : ""}><summary>📖 本文を見る（さきに 黙読 2分）</summary><div class="body">${body}</div></details>`;
+}
+
+function qHtml(q, i){
+  let top = "", ans = "";
+  if (q.jp) top += `<p class="jp">${esc(q.jp)}</p>`;
+  if (q.ox) {
+    top += `<p class="qtext en"><span class="num">${i+1}.</span>${esc(q.q)}</p>`;
+    ans = `<div class="a">こたえ：<span class="red">${q.ox}</span></div>`;
+  } else if (q.num) {
+    top += `<p class="qtext en"><span class="num">${i+1}.</span>${esc(q.q)}</p>`;
+    ans = `<div class="a en">${esc(q.a)}</div><div class="a">→ <span class="red">${esc(q.num)}</span></div>`;
+  } else if (q.free) {
+    top += `<p class="qtext en">${esc(q.q)}</p><p class="jp">${esc(q.hint)}</p>`;
+    ans = `<div class="a">こんな文も 書けるよ：</div>` + q.ex.map(e => `<div class="a en">・${esc(e)}</div>`).join("")
+        + `<div class="why">自分の文は 写真で ひろみ先生に 見てもらおう。</div>`;
+  } else {
+    if (q.q) top += `<p class="qtext en"><span class="num">${i+1}.</span>${esc(q.q)}</p>`;
+    top += `<p class="qtext en">${q.q ? "→ " : `<span class="num">${i+1}.</span>`}${blankify(q.a)}</p>`;
+    ans = `<div class="a en">${redify(q.a)}</div>`;
+  }
+  if (q.why) ans += `<div class="why">${esc(q.why)}</div>`;
+  const mark = q.free ? "" : `<div class="mark"><button class="ok" data-m="ok">◯ できた</button><button class="ng" data-m="ng">✕ まちがえた</button></div>`;
+  return `<div class="card q" data-i="${i}">${top}<button class="btn show">ノートに 書いたら → こたえを 見る</button><div class="ans">${ans}${mark}</div></div>`;
+}
+
+function renderMenu(){
+  app.innerHTML = `<h1>テストの形 こたえ合わせ</h1><p class="sub">やる単元を えらんでね</p><div class="menu">` +
+    Object.entries(UNITS).map(([k, u]) => `<a href="?u=${k}"><div class="card">${u.title}<small>1日目〜5日目</small></div></a>`).join("") + `</div>`;
+}
+
+function renderUnit(key){
+  const u = UNITS[key];
+  const done = store.get(key + ":done") || [];
+  let d = parseInt(params.get("d"), 10);
+  if (!(d >= 1 && d <= u.days.length)) {
+    d = 1; while (d < u.days.length && done.includes(d)) d++;
+  }
+  const day = u.days[d - 1];
+  app.innerHTML = `
+    <h1>📝 ${u.title}　テストの形</h1>
+    <p class="sub">1日 1つ。ノートに 書いてから こたえを 見よう。</p>
+    <div class="days">${u.days.map((_, i) => `<button data-d="${i+1}" class="${i+1 === d ? "on" : ""} ${done.includes(i+1) ? "done" : ""}"><b>${done.includes(i+1) ? "✅" : i+1}</b>日目</button>`).join("")}</div>
+    <div class="how"><b>やり方</b><ol><li>問題を ノートに 書く（日付も）</li><li>「こたえを 見る」で 1問ずつ 赤ペンで 丸つけ</li><li>◯ か ✕ を おす</li><li>さいごに ✕の 問題を 📒お宝ノートへ</li></ol></div>
+    ${day.honbun ? honbunHtml(u, true) : ""}
+    <div class="set-title">${d}日目　${esc(day.label)}</div>
+    <p class="set-tip">${esc(day.tip)}</p>
+    ${day.qs.map(qHtml).join("")}
+    ${day.honbun ? "" : honbunHtml(u, false)}
+    <div class="end" id="end"></div>`;
+  window.scrollTo(0, 0);
+
+  const marks = {};
+  const graded = day.qs.map((q, i) => q.free ? null : i).filter(i => i !== null);
+  app.querySelectorAll(".days button").forEach(b => b.onclick = () => {
+    params.set("d", b.dataset.d); history.replaceState(null, "", "?" + params); renderUnit(key);
+  });
+  app.querySelectorAll(".q").forEach(card => {
+    const i = +card.dataset.i;
+    card.querySelector(".show").onclick = () => { card.classList.add("open"); if (day.qs[i].free) { marks[i] = "free"; check(); } };
+    card.querySelectorAll(".mark button").forEach(b => b.onclick = () => {
+      marks[i] = b.dataset.m;
+      card.querySelectorAll(".mark button").forEach(x => x.classList.toggle("on", x === b));
+      check();
+    });
+  });
+
+  function check(){
+    const freeIdx = day.qs.findIndex(q => q.free);
+    if (!graded.every(i => marks[i]) || (freeIdx >= 0 && !marks[freeIdx])) return;
+    const ng = graded.filter(i => marks[i] === "ng");
+    const ds = store.get(key + ":done") || [];
+    if (!ds.includes(d)) { ds.push(d); store.set(key + ":done", ds); }
+    app.querySelector(`.days button[data-d="${d}"]`).classList.add("done");
+    const label = q => q.ox ? q.q : (q.num ? q.a : q.a.replace(/[{}]/g, ""));
+    const end = document.getElementById("end");
+    end.innerHTML = (ng.length
+      ? `<div class="card otakara"><h2>💎 お宝 ${ng.length}こ 見つけた！</h2>まちがいは のびる場所。📒お宝ノートに 書こう：<ul>${ng.map(i => `<li class="en">${esc(label(day.qs[i]))}</li>`).join("")}</ul>次の日、ノートを かくして もう一度 書けたら 卒業。</div>`
+      : `<div class="card otakara"><h2>🎉 ぜんぶ ◯！</h2>今日の分は かんぺき。</div>`)
+      + `<div class="card send"><h2>📷 さいごに 1枚だけ</h2>丸つけした ノートを 写真に とって、LINEで ひろみ先生に 送ってね。${d < u.days.length ? `<button class="btn" id="next">あしたは ${d+1}日目</button>` : ""}</div>`;
+    end.classList.add("show");
+    const nx = document.getElementById("next");
+    if (nx) nx.onclick = () => { params.set("d", d + 1); history.replaceState(null, "", "?" + params); renderUnit(key); };
+    end.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+}
+
+const key = params.get("u");
+UNITS[key] ? renderUnit(key) : renderMenu();
+</script>
+</body>
+</html>
