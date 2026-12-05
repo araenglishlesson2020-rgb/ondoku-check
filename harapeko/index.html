@@ -121,9 +121,12 @@
   .hero-a{padding:12px 14px 12px; text-align:left}
   .hero-a::after{content:none}
   /* 2026-12-05 ひろみさん：1画面に おさまるように・あおむし大きく・字 大きめ */
-  .herorow{display:flex; align-items:center; gap:12px; padding-right:40px}
+  .herorow{display:flex; align-items:center; gap:12px; padding-right:14px} /* 名前は ❓ボタンより下に来るので 右の余白は小さく（長い名前も1行に） */
   .herotxt{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px}
-  .hero-a .kicker{font-size:17px; font-weight:800; letter-spacing:0; text-transform:none; opacity:1; padding:0; line-height:1.3}
+  /* 2026-12-05 ひろみさん：名前が2行になるのは醜い → Hello! を あおむしの上に・名前は1行（「こんにちは、」なし）・「あと○かいで🦋」は出さない */
+  .hero-a .kicker{font-size:19px; font-weight:800; letter-spacing:0; text-transform:none; opacity:1; padding:0; line-height:1.3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .catcol{flex:none; width:104px; display:flex; flex-direction:column; align-items:center; gap:2px}
+  .hello{font-size:20px; font-weight:800; line-height:1.1; letter-spacing:.02em; opacity:.95}
   .hero-a.sub .herorow{padding-top:44px}
   .lsback{position:absolute; left:12px; top:12px; z-index:3; font-family:var(--font-round); font-size:16px; font-weight:800; color:var(--leaf-deep); background:var(--surface); border:none; border-radius:14px; padding:10px 16px; box-shadow:var(--shadow-sm); cursor:pointer}
   .catbig{font-size:92px; line-height:1; margin:0; cursor:pointer; min-height:0; flex:none; width:104px; text-align:center}
@@ -534,10 +537,9 @@
         <button class="qbtn" id="howtoBtn" title="あそびかた">❓</button>
         <button class="lsback" id="lsBack" style="display:none">‹ もどる</button>
         <div class="herorow">
-          <div class="catbig" id="catBig">🥚</div>
+          <div class="catcol"><div class="hello en">Hello!</div><div class="catbig" id="catBig">🥚</div></div>
           <div class="herotxt">
             <div class="kicker" id="lsKicker">New Horizon 2 · 単語トレーニング</div>
-            <div class="catline" id="catLine"></div>
           </div>
         </div>
         <div class="herofoot" id="footBar"></div>
@@ -1078,13 +1080,14 @@
   }
   function renderGrowth(){
     // 表紙：あおむしを大きく＋1行だけ。くわしい文はタップでモーダル（図鑑リンクつき）
-    var big=$("#catBig"), line=$("#catLine");
+    // 2026-12-05 ひろみさん：「あと○かいで🦋」の1行は見れば分かるので出さない（タップで くわしい文のモーダル）
+    var big=$("#catBig");
     if(big){
       if(GROWTH){ var m=growthMsg(GROWTH);
-        big.innerHTML=m.sp?bfIcon(m.sp,64):m.i; line.textContent=shortGrowth(GROWTH);
-        big.onclick=line.onclick=function(){ showGrowthDetail(m); };
+        big.innerHTML=m.sp?bfIcon(m.sp,64):m.i;
+        big.onclick=function(){ showGrowthDetail(m); };
         maybeRevealBf(GROWTH);
-      } else { big.textContent="🥚"; line.textContent=USER?"きょう 1つ やると そだつよ":""; big.onclick=line.onclick=null; }
+      } else { big.textContent="🥚"; big.onclick=null; }
     }
     if(typeof renderDailyBox==="function") renderDailyBox();
   }
@@ -1985,7 +1988,7 @@
     dailyCheck(); howtoHint();
     renderMyRecsCard(); renderFootBar();
     var box=$("#lessonList"); box.innerHTML="";
-    $("#lsKicker").textContent = USER ? ("こんにちは、"+USER+" さん") : "New Horizon 2 · 単語トレーニング";
+    $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
     renderGrowth(); if(USER && !GROWTH) fetchGrowth();
     renderCompBar(); if(USER && !COMP) fetchCompanions();
     renderFoodBar();
