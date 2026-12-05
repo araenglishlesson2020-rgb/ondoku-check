@@ -11,6 +11,6 @@ GASの画面内ではマイクが使えないため、このページ（GitHub P
 
 - `harapeko/index.html` ＝ アプリ本体の画面（Apps Script版 `Index.html` から生成）。URL: https://araenglishlesson2020-rgb.github.io/ondoku-check/harapeko/
 - 目的：Apps Script 版で毎回出る「Google Apps Script のユーザーによって作成…」表示をなくす。データ（ログイン・記録・録音）は従来どおり Apps Script（doPost の `action:'rpc'`）→ スプレッドシート。
-- **手で編集しない。** 画面を直す時は `単語クエスト_サーバー版(AppsScript)/Index.html` を直して
-  `python3 _tools/新しい入口_GitHubPages版を生成.py` で作り直し → commit → push。
+- **2026-11-01 で Apps Script 版の画面は終了。いまは `harapeko/index.html` を直接直す**（旧：Apps Script 版 `Index.html` から生成スクリプトで作り直していた → もう使わない）。
+  直したら画面テスト（`~/hs_tools/harapeko_ui_test/h.py` のハーネス）→ 削除0件を確認 → commit → push。
 - ホーム画面追加用の自動ログインURLも同じ形：`…/harapeko/?k=合言葉`（または `?u=名前&k=合言葉`）
