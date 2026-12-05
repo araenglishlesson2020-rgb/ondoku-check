@@ -118,41 +118,44 @@
   .hero h1{font-size:28px; line-height:1.15; margin:4px 0 2px}
   .hero p{margin:6px 0 0; font-size:13.5px; opacity:.92}
   /* ===== 表紙 案A（2026-09-30）：あおむし＋きょうの つづき＋タイル。説明は ❓ページへ ===== */
-  .hero-a{padding:16px 18px 18px; text-align:center}
+  .hero-a{padding:12px 14px 12px; text-align:left}
   .hero-a::after{content:none}
-  .hero-a .kicker{text-align:left; padding-right:48px}
+  /* 2026-12-05 ひろみさん：1画面に おさまるように・あおむし大きく・字 大きめ */
+  .herorow{display:flex; align-items:center; gap:12px; padding-right:40px}
+  .herotxt{flex:1; min-width:0; display:flex; flex-direction:column; gap:4px}
+  .hero-a .kicker{font-size:17px; font-weight:800; letter-spacing:0; text-transform:none; opacity:1; padding:0; line-height:1.3}
+  .hero-a.sub .herorow{padding-top:44px}
   .lsback{position:absolute; left:12px; top:12px; z-index:3; font-family:var(--font-round); font-size:16px; font-weight:800; color:var(--leaf-deep); background:var(--surface); border:none; border-radius:14px; padding:10px 16px; box-shadow:var(--shadow-sm); cursor:pointer}
-  .hero-a.sub .kicker{padding-left:112px; min-height:40px; display:flex; align-items:center}
-  .catbig{font-size:64px; line-height:1.1; margin:6px 0 2px; cursor:pointer; min-height:70px}
+  .catbig{font-size:92px; line-height:1; margin:0; cursor:pointer; min-height:0; flex:none; width:104px; text-align:center}
   .catbig .gicon{margin:0}
-  .catline{font-family:var(--font-round); font-size:15.5px; font-weight:700; opacity:.96; cursor:pointer}
+  .catline{font-family:var(--font-round); font-size:19px; font-weight:800; opacity:1; cursor:pointer; line-height:1.3}
   .qbtn{position:absolute; top:10px; right:10px; z-index:2; width:46px; height:46px; border-radius:50%; border:2px solid rgba(255,255,255,.75); background:rgba(255,255,255,.2); color:#fff; font-size:22px; cursor:pointer; font-family:var(--font-round)}
   .qbtn:active{transform:scale(.95)}
   .qbtn.hint{animation:pulseBtn 1.6s ease-in-out infinite; background:rgba(255,255,255,.38)}
   .fdots{letter-spacing:2px; color:var(--apple); font-size:13px}
-  .bigcont{width:100%; margin-top:12px; text-align:left; background:var(--surface); border:3px solid var(--apple); border-radius:22px; padding:16px 18px;
+  .bigcont{width:100%; margin-top:10px; text-align:left; background:var(--surface); border:3px solid var(--apple); border-radius:20px; padding:10px 16px;
     box-shadow:0 5px 0 color-mix(in srgb, var(--apple) 70%, #000), 0 0 0 5px color-mix(in srgb, var(--apple) 14%, transparent); cursor:pointer; display:flex; flex-direction:column; gap:3px; color:var(--ink)}
   .bigcont:active{transform:translateY(2px); box-shadow:0 2px 0 color-mix(in srgb, var(--apple) 70%, #000)}
   .bigcont .bc-k{font-family:var(--font-round); font-size:15px; font-weight:800; color:var(--apple); letter-spacing:.03em}
-  .bigcont .bc-t{font-size:21px; font-weight:800; line-height:1.25}
+  .bigcont .bc-t{font-size:20px; font-weight:800; line-height:1.25}
   .bigcont .bc-s{font-family:var(--font-round); font-size:14px; color:var(--muted)}
   .bigcont.done{border-style:dashed; cursor:default; box-shadow:none}
-  .tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px}
-  .tile{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:10px 2px 8px; display:flex; flex-direction:column; align-items:center; gap:1px; cursor:pointer; box-shadow:var(--shadow-sm); color:var(--ink); min-height:78px; font-family:var(--font-round)}
+  .tiles{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:0}
+  .tile{background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:6px 2px 6px; display:flex; flex-direction:column; align-items:center; gap:0; cursor:pointer; box-shadow:var(--shadow-sm); color:var(--ink); min-height:62px; font-family:var(--font-round)}
   .tile:active{transform:translateY(1px)}
-  .tile .ti{font-size:24px; line-height:1.1}
+  .tile .ti{font-size:22px; line-height:1.1}
   .tile b{font-size:17px}
   .tile .tn{font-size:11px; color:var(--muted)}
-  .bonusline{font-family:var(--font-round); font-size:13px; font-weight:700; color:var(--leaf-deep); text-align:center; margin-top:8px}
+  .bonusline{font-family:var(--font-round); font-size:13px; font-weight:700; color:var(--leaf-deep); text-align:center; margin-top:4px}
   .booktiles{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:8px}
-  .btile{background:var(--surface); border:3px solid var(--leaf); border-radius:22px; padding:20px 6px 16px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; color:var(--ink); min-height:140px; box-shadow:var(--shadow-sm)}
-  .btile .bi{font-size:56px; line-height:1.1}
+  .btile{background:var(--surface); border:3px solid var(--leaf); border-radius:22px; padding:14px 6px 12px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:var(--ink); min-height:118px; box-shadow:var(--shadow-sm)}
+  .btile .bi{font-size:50px; line-height:1.1}
   .btile .bn{font-family:var(--font-round); font-size:19px; font-weight:800; text-align:center; line-height:1.2}
-  .jrwrap{margin:14px 0 4px; padding:10px 10px 10px; border-radius:18px; background:color-mix(in srgb,var(--plum) 8%, var(--surface2)); border:2px dashed color-mix(in srgb,var(--plum) 45%, transparent)}
-  .jrlbl{font-family:var(--font-round); font-size:13px; font-weight:800; color:var(--plum); margin:0 2px 8px}
+  .jrwrap{margin:10px 0 0; padding:8px 10px 8px; border-radius:18px; background:color-mix(in srgb,var(--plum) 8%, var(--surface2)); border:2px dashed color-mix(in srgb,var(--plum) 45%, transparent)}
+  .jrlbl{font-family:var(--font-round); font-size:13px; font-weight:800; color:var(--plum); margin:0 2px 6px}
   .booktiles.jr{gap:8px; margin-bottom:0}
-  .booktiles.jr .btile{border:2px solid color-mix(in srgb,var(--plum) 40%, var(--line)); border-radius:16px; padding:10px 4px 8px; min-height:80px; box-shadow:none}
-  .booktiles.jr .btile .bi{font-size:28px}
+  .booktiles.jr .btile{border:2px solid color-mix(in srgb,var(--plum) 40%, var(--line)); border-radius:16px; padding:6px 4px 6px; min-height:0; box-shadow:none; flex-direction:row; gap:8px}
+  .booktiles.jr .btile .bi{font-size:24px}
   .booktiles.jr .btile .bn{font-size:13px}
   .btile.on{border-color:var(--leaf); background:color-mix(in srgb, var(--leaf) 12%, var(--surface))}
   .btile.locked{opacity:.55}
@@ -182,7 +185,7 @@
   .hdots span.on{background:var(--leaf)}
   #tmrCard .uchip.on{background:var(--leaf); color:#fff; border-color:var(--leaf)}
 
-  .sec-label{font-family:var(--font-round); font-size:13px; color:var(--muted); margin:20px 2px 10px; font-weight:700}
+  .sec-label{font-family:var(--font-round); font-size:14px; color:var(--muted); margin:12px 2px 6px; font-weight:700}
 
   .lesson-card{ width:100%; text-align:left; background:var(--surface); border:1.5px solid var(--line);
     border-radius:20px; padding:16px 16px; box-shadow:var(--shadow-sm); cursor:pointer; margin-bottom:12px;
@@ -496,7 +499,7 @@
   .wb-prev{width:100%; max-height:240px; object-fit:contain; border-radius:12px; border:1.5px solid var(--line); margin-top:10px; background:#fff}
   .footbar{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; box-shadow:var(--shadow-sm); padding:10px 14px; margin:10px 0 0; font-family:var(--font-round); font-weight:800; font-size:15.5px; color:var(--leaf); text-align:center; line-height:1.6}
   .footbar .fb2{display:block; font-size:13.5px; color:var(--ink); font-weight:700}
-  .herofoot{font-family:var(--font-round); font-size:13px; font-weight:700; opacity:.9; margin-top:8px; min-height:0}
+  .herofoot{font-family:var(--font-round); font-size:15px; font-weight:700; opacity:.95; margin-top:6px; min-height:0; line-height:1.4; text-align:center; background:rgba(255,255,255,.14); border-radius:12px; padding:6px 8px}
   .herofoot:empty{display:none}
 </style>
 
@@ -530,9 +533,13 @@
       <div class="hero hero-a">
         <button class="qbtn" id="howtoBtn" title="あそびかた">❓</button>
         <button class="lsback" id="lsBack" style="display:none">‹ もどる</button>
-        <div class="kicker" id="lsKicker">New Horizon 2 · 単語トレーニング</div>
-        <div class="catbig" id="catBig">🥚</div>
-        <div class="catline" id="catLine"></div>
+        <div class="herorow">
+          <div class="catbig" id="catBig">🥚</div>
+          <div class="herotxt">
+            <div class="kicker" id="lsKicker">New Horizon 2 · 単語トレーニング</div>
+            <div class="catline" id="catLine"></div>
+          </div>
+        </div>
         <div class="herofoot" id="footBar"></div>
       </div>
       <div id="lineBar"></div>
