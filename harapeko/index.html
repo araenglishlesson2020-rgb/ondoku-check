@@ -2200,7 +2200,13 @@
     noteTrack(kind); // 📒 間違いお宝ノート（中学生 NH だけ）
     var bonus=(kind==="perfect"&&cur.combo>1)?cur.combo:0; var total=10+bonus;
     cur.gained+=total; state.score+=total; LS.grow++;
-    if(kind==="treasure") popGem(); else popPoints(total, kind==="perfect"?cur.combo:0);
+    if(kind==="treasure") popGem(); else if(cur.isReview) popTreasureGet(); else popPoints(total, kind==="perfect"?cur.combo:0);
+  }
+  // 2026-12-05 ひろみさん：おたからを ひろう（おたからチャレンジ）で せいかい＝「おたから ゲット！」
+  function popTreasureGet(){
+    var el=document.createElement('div'); el.className='pop-pts gem'; el.innerHTML='💎 おたから ゲット！';
+    document.getElementById('app').appendChild(el);
+    setTimeout(function(){ if(el.parentNode)el.parentNode.removeChild(el); },1150);
   }
   function popPoints(total, combo){
     var el=document.createElement('div'); el.className='pop-pts';
@@ -2275,10 +2281,10 @@
         btn.onclick=function(){
           if(cur.stepDone)return; cur.stepDone=true; var ok=btn.dataset.c===w.ja;
           b.querySelectorAll(".choice").forEach(function(x){ x.style.pointerEvents="none"; if(x.dataset.c===w.ja)x.classList.add("right"); });
-          $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
+          $("#mq").textContent = ok ? (cur.isReview?"💎 おたから ゲット！":"せいかい！ 🎉") : "せいかいは こちら 💎";
           $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
           if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-          if(ok) setTimeout(next,950); else okBtn("💎 おたから ゲット！ つぎへ ▶", next);
+          if(ok) setTimeout(next,950); else okBtn("わかった！ つぎへ ▶", next);
         };
       });
     }
@@ -2326,7 +2332,7 @@
     function check(){
       if(cur.stepDone)return; var fb=$("#fb");
       if(norm(inp.value)===norm(w.en)){ cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
-        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":"正解！ 🎉";
+        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":(cur.isReview?"💎 おたから ゲット！":"正解！ 🎉");
         flashOK(k==="treasure"?"💎 できた！":"⭕ 正解！");
         award(k); (k==="treasure"?sfx.treasure:sfx.correct)(); inp.blur(); setTimeout(next,900); }
       else{
@@ -2399,10 +2405,10 @@
         if(cur.stepDone)return; cur.stepDone=true; var ok=btn.dataset.c===w.ja;
         b.querySelectorAll(".choice").forEach(function(x){ x.style.pointerEvents="none"; if(x.dataset.c===w.ja)x.classList.add("right"); });
         // 正解でも間違いでも、正答（日本語の意味）を大きくハッキリ見せる
-        $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
+        $("#mq").textContent = ok ? (cur.isReview?"💎 おたから ゲット！":"せいかい！ 🎉") : "せいかいは こちら 💎";
         $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
         if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-        if(ok) setTimeout(next,1300); else okBtn("💎 おたから ゲット！ つぎへ ▶", next);
+        if(ok) setTimeout(next,1300); else okBtn("わかった！ つぎへ ▶", next);
       };
     });
   }
@@ -2430,10 +2436,10 @@
       if(cur.stepDone)return; var fb=$("#fb");
       if(norm(inp.value)===norm(w.en)){
         cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
-        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":"せいかい！ 🎉";
+        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":(cur.isReview?"💎 おたから ゲット！":"せいかい！ 🎉");
         // 正解した語も♥/ターゲット付きで大きく見せる（緑）
         $("#hans").innerHTML=modelBig('font-size:56px;color:var(--good)');
-        flashOK(k==="treasure"?"💎 できた！":"⭕ せいかい！");
+        flashOK(k==="treasure"?"💎 できた！":(cur.isReview?"💎 ゲット！":"⭕ せいかい！"));
         award(k); (k==="treasure"?sfx.treasure:sfx.correct)(); setTimeout(next,1100); // blurしない＝キーボード維持
       } else {
         if(!cur.stepWrong){ cur.stepWrong=true; sfx.treasure(); } // お宝は1回だけカウント
@@ -2559,16 +2565,16 @@
       // 2026-12-05 ひろみさん：1つずつの ○×は 出さない。ぜんぶ あっていたら せいかい
       if(ok){ slots.forEach(function(s){ s.classList.add("ok"); });
         cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
-        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":"せいかい！ 🎉";
+        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":(cur.isReview?"💎 おたから ゲット！":"せいかい！ 🎉");
         $("#hans").innerHTML=modelBig('font-size:52px;color:var(--good)');
-        say(w.en); flashOK(k==="treasure"?"💎 できた！":"⭕ せいかい！");
+        say(w.en); flashOK(k==="treasure"?"💎 できた！":(cur.isReview?"💎 ゲット！":"⭕ せいかい！"));
         award(k); (k==="treasure"?sfx.treasure:sfx.correct)(); setTimeout(next,1400);
       } else {
         if(!cur.stepWrong){ cur.stepWrong=true; sfx.treasure(); }
         fb.className="fb gem"; fb.innerHTML="💎 おしい！ せいかいは これ";
         $("#hans").innerHTML=modelBig('font-size:44px');
         var tray=$("#tTray"); tray.style.pointerEvents="none"; tray.style.opacity=".45"; // 「わかった！」まで タイルは おやすみ
-        okBtn("💎 おたから ゲット！ もう一回 やってみよう", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
+        okBtn("わかった！ もう一回 やってみよう", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
           slots.forEach(function(s,si){ unplace(si); }); $("#hans").innerHTML=""; say(w.en); }); // ぜんぶ もどして もう一回
       }
     }
