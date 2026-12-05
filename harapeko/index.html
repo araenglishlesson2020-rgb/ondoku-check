@@ -121,6 +121,8 @@
   .hero-a{padding:16px 18px 18px; text-align:center}
   .hero-a::after{content:none}
   .hero-a .kicker{text-align:left; padding-right:48px}
+  .lsback{position:absolute; left:12px; top:12px; z-index:3; font-family:var(--font-round); font-size:16px; font-weight:800; color:var(--leaf-deep); background:var(--surface); border:none; border-radius:14px; padding:10px 16px; box-shadow:var(--shadow-sm); cursor:pointer}
+  .hero-a.sub .kicker{padding-left:112px; min-height:40px; display:flex; align-items:center}
   .catbig{font-size:64px; line-height:1.1; margin:6px 0 2px; cursor:pointer; min-height:70px}
   .catbig .gicon{margin:0}
   .catline{font-family:var(--font-round); font-size:15.5px; font-weight:700; opacity:.96; cursor:pointer}
@@ -527,6 +529,7 @@
     <section class="screen" id="lessons">
       <div class="hero hero-a">
         <button class="qbtn" id="howtoBtn" title="あそびかた">❓</button>
+        <button class="lsback" id="lsBack" style="display:none">‹ もどる</button>
         <div class="kicker" id="lsKicker">New Horizon 2 · 単語トレーニング</div>
         <div class="catbig" id="catBig">🥚</div>
         <div class="catline" id="catLine"></div>
@@ -2009,11 +2012,15 @@
       t.onclick=function(){ if(lk){ showLockedModal({book:b}); return; } if(state.selectedBook!==b){ state.selectedBook=b; state.selectedUnit=null; } BOOK_OPEN=true; UNIT_OPEN=false; save(); renderLessons();
         try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} };
       var tgt=isJr(b) ? jb.querySelector(".booktiles.jr") : bb; if(tgt) tgt.appendChild(t); });
+    // 2026-12-05 ひろみさん：「ほかの ほん」「ほかの レベル」は やめて、左上の「‹ もどる」で 1つ前の 画面へ
+    var lsb=$("#lsBack"); lsb.style.display=(BOOK_OPEN && books.length>1)||UNIT_OPEN||state.jumpN?"":"none";
+    $("#lessons .hero").classList.toggle("sub", lsb.style.display!=="none");
+    lsb.onclick=function(){ if(state.jumpN){ state.jumpN=null; } else if(UNIT_OPEN){ UNIT_OPEN=false; } else { BOOK_OPEN=false; UNIT_OPEN=false; } save(); renderLessons(); try{ window.scrollTo({top:0,behavior:"smooth"}); }catch(e){} };
     var bh=$("#bookHead"); bh.innerHTML="";
     if(!BOOK_OPEN){ $("#unitbar").innerHTML=""; $("#unitbar").style.display="none"; return; } // ほんを えらぶ画面：タイルだけ
     if(books.length>1){ var bi0=bookIcon(state.selectedBook);
-      bh.innerHTML='<div class="bookhead"><button class="btn ghost bh-back" id="bhBack">‹ ほかの ほん</button><div class="bh-name">'+bi0[0]+' '+bi0[1]+'</div></div>';
-      $("#bhBack").onclick=function(){ BOOK_OPEN=false; UNIT_OPEN=false; state.jumpN=null; save(); renderLessons(); try{ $("#secLbl").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }; }
+      bh.innerHTML='<div class="bookhead"><div class="bh-name">'+bi0[0]+' '+bi0[1]+'</div></div>'; }
+
     // Lv2：選択中の教科書のユニット チップ
     var inBook=ordered.filter(function(L){return (L.book||"その他")===state.selectedBook;});
     var units=[]; inBook.forEach(function(L){ var u=L.unit||"その他"; if(units.indexOf(u)<0)units.push(u); });
@@ -2028,9 +2035,8 @@
     var pickUnit = units.length>1 && !UNIT_OPEN && !state.jumpN;
     if(units.length>1 && !pickUnit){
       var uh=document.createElement("div"); uh.className="bookhead unithead";
-      uh.innerHTML='<button class="btn ghost bh-back" id="uhBack">‹ ほかの レベル</button><div class="bh-name">'+escT(state.selectedUnit)+'</div>';
+      uh.innerHTML='<div class="bh-name">'+escT(state.selectedUnit)+'</div>';
       box.appendChild(uh);
-      uh.querySelector("#uhBack").onclick=function(){ UNIT_OPEN=false; state.jumpN=null; save(); renderLessons(); try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} };
     }
     if(pickUnit){
       var up=document.createElement("div"); up.className="unitpick";
