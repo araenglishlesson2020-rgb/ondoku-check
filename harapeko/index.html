@@ -1571,7 +1571,7 @@
     var wb=LS.wb||{}; var msg=PHOTO_MSG[fullTitle(LES)]||"";
     box.innerHTML='<div class="wb-row"><div class="ttl"><span>📷 ホワイトボードを 先生に おくる</span>'+(wb.n?'<span class="cnt">✉️ '+wb.n+'まい</span>':'')+'</div>'+
       '<button class="btn go" id="wbOpen" style="width:100%">📷 しゃしんを とって おくる</button>'+
-      '<div class="wb-note">'+(wb.at?('✉️ '+esc(wb.at)+' に おくったよ（何まいでも おくれるよ）'):'ホワイトボードに かいた字を 先生に 見せよう（いつでもOK）')+'<br>📷 おくると 💎おたから +3（1日 1まい目）'+
+      '<div class="wb-note">'+(wb.at?('✉️ '+esc(wb.at)+' に おくったよ（何まいでも おくれるよ）'):'ホワイトボードに かいた字を 先生に 見せよう（いつでもOK）')+'<br>📷 おくると 💎おたから +3'+
       (msg?'<br>💬 先生から：「'+esc(msg)+'」':'')+'</div></div>';
     $("#wbOpen").onclick=openPhoto;
   }
@@ -1606,9 +1606,9 @@
         if(!(r && r.ok)){ fail(); return; }
         var d=new Date(); var at=(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
         LS.wb={n:((LS.wb&&LS.wb.n)||0)+1, at:at};
-        var bonus=(LS.wbDay!==todayStr(0)); if(bonus){ LS.wbDay=todayStr(0); gemsAdd(3); }
-        // 2026-12-05 ひろみさん：📷の ごほうびは 💎おたからだけ（🌍ごちそうは 同じ本文を3回よんだ時だけ）
-        save(); showPhotoSent(bonus);
+        // 2026-12-05 ひろみさん：📷の ごほうびは 💎おたからだけ・おくるたびに +3（「1日1まい目」の制限は わかりにくいので やめた）
+        LS.wbDay=todayStr(0); gemsAdd(3);
+        save(); showPhotoSent(true);
       }).withFailureHandler(fail).savePhoto({name:USER, lesson:fullTitle(LES), word:"ホワイトボード", dataUrl:DU}); }catch(e){ fail(); }
     };
     $("#wbClose").onclick=function(){ $("#overlay").classList.remove("on"); };
@@ -1616,7 +1616,7 @@
   function showPhotoSent(bonus){ // 「先生が見て ひとことを おくるよ」は出さない（12/5 ひろみさん・約束しない）
     var m=$("#modal");
     m.innerHTML='<div class="big-fruit">📬</div><h2>先生に とどいたよ！</h2><div class="rscore" style="line-height:1.8">'+
-      (bonus?'💎 おたから <b>+3</b>':'💎 おたからは 1日 1まい目に もらえるよ（きょうの分は もらったよ）')+'</div>'+
+      '💎 おたから <b>+3</b></div>'+
       '<button class="btn go" id="ok" style="margin-top:12px">クエストへ すすむ ▶</button>';
     sfx.win(); if(bonus) confetti(); $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); renderHome(); };
