@@ -164,6 +164,8 @@
   .btn.upick.now{border-color:var(--leaf); background:color-mix(in srgb,var(--leaf) 12%, var(--surface))}
   .upick .up-n{font-family:var(--font-round); font-size:22px; font-weight:800}
   .upick .up-s{font-size:14px; color:var(--muted)}
+  .upick .up-n{display:flex; flex-direction:column; line-height:1.15}
+  .upick .up-r{font-family:var(--font-en); font-size:15px; font-weight:800; color:var(--leaf-deep)}
   .upick .up-tag{margin-left:auto; font-size:13px; font-weight:800; color:var(--leaf-deep)}
   /* ❓ あそびかたページ */
   .hcards{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:12px; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:0 -4px; padding:0 4px}
@@ -2038,7 +2040,10 @@
         var done=Ls.filter(function(L){ var st0=state.lessons[L.id], c=(st0&&st0.cleared)||{}; return Object.keys(c).some(function(k){ return c[k]>0; }); }).length;
         var cur0=(u===state.selectedUnit);
         var bt=document.createElement("button"); bt.className="btn upick"+(cur0?" now":"");
-        bt.innerHTML='<span class="up-n">'+escT(u)+'</span><span class="up-s">'+Ls.length+' レッスン'+(done?'・できた '+done:'')+'</span>'+(cur0?'<span class="up-tag">▶ いまは ここ</span>':'');
+        // 2026-12-05 ひろみさん：Book 1 が L何〜L何 か わかるように
+        var rng=""; if(state.selectedBook==="UFLI BOOK"){ var ns=Ls.map(function(L){ return L.lnum||((lessonNum(L)||{}).n?"L"+lessonNum(L).n:""); }).filter(Boolean);
+          var srt=sortUfli(Ls.slice()); if(srt.length){ var f=srt[0], l=srt[srt.length-1]; var fn=f.lnum||("L"+(lessonNum(f)||{}).n), ln=l.lnum||("L"+(lessonNum(l)||{}).n); if(fn&&ln) rng=fn+" 〜 "+ln; } }
+        bt.innerHTML='<span class="up-n">'+escT(u)+(rng?'<span class="up-r">'+escT(rng)+'</span>':'')+'</span><span class="up-s">'+Ls.length+' レッスン'+(done?'・できた '+done:'')+'</span>'+(cur0?'<span class="up-tag">▶ いまは ここ</span>':'');
         bt.onclick=function(){ state.selectedUnit=u; UNIT_OPEN=true; save(); renderLessons(); try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} };
         up.appendChild(bt);
       });
