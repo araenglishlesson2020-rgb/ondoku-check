@@ -1618,7 +1618,7 @@
   function showPhotoSent(bonus, foodGot, fid){
     var m=$("#modal");
     m.innerHTML='<div class="big-fruit">📬</div><h2>先生に とどいたよ！</h2><div class="rscore" style="line-height:1.8">'+(bonus?'💎 おたから <b>+3</b><br>':'')+
-      (foodGot>0?'🌍 <b>ごちそうを えらべるよ！</b>':('🌍 ごちそうまで '+foodDots(fid)))+'<br>先生が 見て ひとことを おくるよ 💬</div>'+
+      (foodGot>0?'🌍 <b>ごちそうを えらべるよ！</b>':('🌍 ごちそうまで '+foodDots(fid)))+'</div>'+ // 「先生が見て ひとことを おくるよ」は出さない（12/5 ひろみさん・約束しない）
       '<button class="btn go" id="ok" style="margin-top:12px">'+(foodGot>0?'🌍 ごちそうを えらぶ ▶':'クエストへ すすむ ▶')+'</button>';
     sfx.win(); confetti(); $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); if(foodGot>0) showFoodPick(function(){ renderHome(); }); else renderHome(); };
