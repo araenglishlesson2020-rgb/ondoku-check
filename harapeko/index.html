@@ -275,6 +275,9 @@
   .topbar{display:flex; align-items:center; gap:10px; margin-bottom:14px}
   .back{background:var(--surface); border:1px solid var(--line); border-radius:12px; height:40px; padding:0 12px; font-size:14px; font-family:var(--font-round); font-weight:700; cursor:pointer; color:var(--ink); flex:none; display:flex; align-items:center; gap:4px; white-space:nowrap}
   #homeFab{position:fixed; bottom:16px; right:16px; z-index:60; width:56px; height:56px; border-radius:50%; background:var(--surface); border:1.5px solid var(--line); box-shadow:var(--shadow); font-size:26px; cursor:pointer; display:none; align-items:center; justify-content:center; line-height:1}
+  /* 2026-12-05 ひろみさん：スクロールしていても 左上に「‹ もどる」（40px以上 下にスクロールしたら 固定で出る・押すと その画面の もどる と同じ。z-index は overlay(40) より下） */
+  #fixBack{position:fixed; top:10px; left:10px; z-index:30; display:none; font-family:var(--font-round); font-size:16px; font-weight:800; color:var(--leaf-deep); background:var(--surface); border:1.5px solid var(--line); border-radius:14px; padding:10px 16px; box-shadow:var(--shadow); cursor:pointer}
+  #fixBack.on{display:block}
   #homeFab .fablbl{position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); font-family:var(--font-round); font-size:10px; color:var(--muted); white-space:nowrap}
   #growBadge{margin-top:10px; background:var(--surface); color:var(--ink); border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; font-family:var(--font-round); font-size:14px; box-shadow:var(--shadow)}
   #growBadge .gicon{font-size:30px; margin-right:8px; vertical-align:middle; display:inline-block; animation:growPop .5s ease}
@@ -626,6 +629,7 @@
   </div>
   <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
   <button id="homeFab" title="さいしょの画面にもどる">🏠<span class="fablbl">もどる</span></button>
+  <button id="fixBack" title="1つ前の画面にもどる">‹ もどる</button>
 </div>
 
 <script>
@@ -2306,7 +2310,12 @@
   }
   function show(id){ clearNudge(); document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")}); $("#"+id).classList.add("on"); window.scrollTo(0,0); if(id==="lessons"){ try{ renderLineBar(); }catch(e){} }
     // 🏠ボタン：ログイン画面と一覧画面では隠す（それ以外＝迷子になり得る画面では常に表示）
-    var fab=$("#homeFab"); if(fab) fab.style.display=(id==="login"||id==="lessons")?"none":"flex"; }
+    var fab=$("#homeFab"); if(fab) fab.style.display=(id==="login"||id==="lessons")?"none":"flex"; updFixBack(); }
+  // 2026-12-05 ひろみさん「スクロールしていても 左上に もどるボタン」：いまの画面の もどる（表示中のもの）を探し、40px以上 スクロールしたら 固定の「‹ もどる」を出す。押すと そのボタンと同じ動き
+  function curBackBtn(){ var sc=document.querySelector(".screen.on"); if(!sc) return null; var b=sc.querySelector("#lsBack, .topbar .back"); if(!b || b.style.display==="none" || b.offsetParent===null) return null; return b; }
+  function updFixBack(){ var fb=$("#fixBack"); if(!fb) return; fb.classList.toggle("on", !!curBackBtn() && window.scrollY>40); }
+  window.addEventListener("scroll", updFixBack, {passive:true});
+  $("#fixBack").onclick=function(){ var b=curBackBtn(); if(b) b.click(); };
 
   // ===== ステージ本体 =====
   var cur=null, stepSeq=0;
