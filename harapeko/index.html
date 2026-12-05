@@ -1202,7 +1202,7 @@
   function foodPic(f, size){ return '<span class="fpic" style="width:'+size+'px;height:'+size+'px"><img src="'+FOOD_IMG_BASE+f.id+'.png" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.e" data-e="'+f.e+'"></span>'.replace('class="fpic"','class="fpic" data-e="'+f.e+'"'); }
   function foodById(id){ return FOODS.filter(function(f){return f.id===id})[0]; }
   function ownedFoods(){ return (state.foods||[]).map(function(f){return foodById(f.id)}).filter(Boolean); }
-  function foodUnits(id){ var L=(state.lessons||{})[id]||{}; return (L.reads||0)+(L.part||0)+((state.recN||{})[id]||0)+(L.wbUnits||0); } // wbUnits＝📷ホワイトボードを おくった数（2026-12-05 ひろみさん「おくると いいことが」）
+  function foodUnits(id){ var L=(state.lessons||{})[id]||{}; return (L.reads||0)+(L.part||0)+((state.recN||{})[id]||0); } // 🌍ごちそう＝同じ本文を3回よんだ時だけ（📷写真は数えない・2026-12-05 ひろみさん）
   // 3回ごとに えらべる数（foodPending）を ふやす。ふえた数を返す（save は よぶ側で）
   function foodCheck(id){
     state.foodClaims=state.foodClaims||{};
@@ -1571,7 +1571,7 @@
     var wb=LS.wb||{}; var msg=PHOTO_MSG[fullTitle(LES)]||"";
     box.innerHTML='<div class="wb-row"><div class="ttl"><span>📷 ホワイトボードを 先生に おくる</span>'+(wb.n?'<span class="cnt">✉️ '+wb.n+'まい</span>':'')+'</div>'+
       '<button class="btn go" id="wbOpen" style="width:100%">📷 しゃしんを とって おくる</button>'+
-      '<div class="wb-note">'+(wb.at?('✉️ '+esc(wb.at)+' に おくったよ（何まいでも おくれるよ）'):'ホワイトボードに かいた字を 先生に 見せよう（いつでもOK）')+'<br>📷 1まい おくると 🌍ごちそうに 1つ ちかづくよ'+
+      '<div class="wb-note">'+(wb.at?('✉️ '+esc(wb.at)+' に おくったよ（何まいでも おくれるよ）'):'ホワイトボードに かいた字を 先生に 見せよう（いつでもOK）')+'<br>📷 おくると 💎おたから +3（1日 1まい目）'+
       (msg?'<br>💬 先生から：「'+esc(msg)+'」':'')+'</div></div>';
     $("#wbOpen").onclick=openPhoto;
   }
@@ -1607,21 +1607,19 @@
         var d=new Date(); var at=(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
         LS.wb={n:((LS.wb&&LS.wb.n)||0)+1, at:at};
         var bonus=(LS.wbDay!==todayStr(0)); if(bonus){ LS.wbDay=todayStr(0); gemsAdd(3); }
-        // 2026-12-05 ひろみさん「おくると いいことが おこるように」：📷1まい＝📖よんだ1回ぶんとして 🌍ごちそうに 近づく（本文のレッスンと 同じ入れもの・3つで ごちそう1つ）
-        var PO=pairedOndoku(LES), FT=PO?lstate(PO.id):LS, FID=PO?PO.id:LES.id;
-        FT.wbUnits=(FT.wbUnits||0)+1; var foodGot=foodCheck(FID);
-        save(); showPhotoSent(bonus, foodGot, FID);
+        // 2026-12-05 ひろみさん：📷の ごほうびは 💎おたからだけ（🌍ごちそうは 同じ本文を3回よんだ時だけ）
+        save(); showPhotoSent(bonus);
       }).withFailureHandler(fail).savePhoto({name:USER, lesson:fullTitle(LES), word:"ホワイトボード", dataUrl:DU}); }catch(e){ fail(); }
     };
     $("#wbClose").onclick=function(){ $("#overlay").classList.remove("on"); };
   }
-  function showPhotoSent(bonus, foodGot, fid){
+  function showPhotoSent(bonus){ // 「先生が見て ひとことを おくるよ」は出さない（12/5 ひろみさん・約束しない）
     var m=$("#modal");
-    m.innerHTML='<div class="big-fruit">📬</div><h2>先生に とどいたよ！</h2><div class="rscore" style="line-height:1.8">'+(bonus?'💎 おたから <b>+3</b><br>':'')+
-      (foodGot>0?'🌍 <b>ごちそうを えらべるよ！</b>':('🌍 ごちそうまで '+foodDots(fid)))+'</div>'+ // 「先生が見て ひとことを おくるよ」は出さない（12/5 ひろみさん・約束しない）
-      '<button class="btn go" id="ok" style="margin-top:12px">'+(foodGot>0?'🌍 ごちそうを えらぶ ▶':'クエストへ すすむ ▶')+'</button>';
-    sfx.win(); confetti(); $("#overlay").classList.add("on");
-    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); if(foodGot>0) showFoodPick(function(){ renderHome(); }); else renderHome(); };
+    m.innerHTML='<div class="big-fruit">📬</div><h2>先生に とどいたよ！</h2><div class="rscore" style="line-height:1.8">'+
+      (bonus?'💎 おたから <b>+3</b>':'💎 おたからは 1日 1まい目に もらえるよ（きょうの分は もらったよ）')+'</div>'+
+      '<button class="btn go" id="ok" style="margin-top:12px">クエストへ すすむ ▶</button>';
+    sfx.win(); if(bonus) confetti(); $("#overlay").classList.add("on");
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); renderHome(); };
   }
 
   // ===== 状態（レッスン別に保存） =====
@@ -1696,9 +1694,7 @@
       var vd={}; [L1.vids||{}, L2.vids||{}].forEach(function(o){ for(var k in o) vd[k]=o[k]; }); if(Object.keys(vd).length) m.vids=vd;
       if(L1.vidsBonus||L2.vidsBonus) m.vidsBonus=1;
       if(L1.wb||L2.wb){ var w1=L1.wb||{}, w2=L2.wb||{}; m.wb={n:mx(w1.n,w2.n), at:(String(w1.at||"")>=String(w2.at||"")?(w1.at||w2.at||""):w2.at)}; }
-      if(L1.wbDay||L2.wbDay) m.wbDay=(String(L1.wbDay||"")>=String(L2.wbDay||""))?(L1.wbDay||L2.wbDay):L2.wbDay;
-      if(L1.wbUnits||L2.wbUnits) m.wbUnits=mx(L1.wbUnits,L2.wbUnits); // 📷→🌍ごちそうの数（2026-12-05）
-      if(LN.resume) m.resume=LN.resume; else if((L1.resume||L2.resume)) m.resume=L1.resume||L2.resume;
+      if(L1.wbDay||L2.wbDay) m.wbDay=(String(L1.wbDay||"")>=String(L2.wbDay||""))?(L1.wbDay||L2.wbDay):L2.wbDay;      if(LN.resume) m.resume=LN.resume; else if((L1.resume||L2.resume)) m.resume=L1.resume||L2.resume;
       out.lessons[id]=m;
     }
     out._at=Date.now();
