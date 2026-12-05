@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>はらぺこ ライブ（先生用）</title>
+<style>
+  :root{--bg:#F3F6EE;--card:#fff;--ink:#26331B;--muted:#6E8059;--line:rgba(38,51,27,.14);--leaf:#3FA34D;--sun:#F4B740;--bad:#E4572E;--gem:#8A4FA0}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","ヒラギノ角ゴシック ProN",system-ui,sans-serif}
+  header{display:flex;align-items:center;gap:14px;padding:12px 20px;background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:18px;margin:0}
+  header .st{font-size:13px;color:var(--muted)}
+  header .sp{flex:1}
+  header button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  header label{font-size:13px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  main{padding:16px 20px 40px}
+  .login{max-width:360px;margin:60px auto;background:#fff;border-radius:16px;padding:24px;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  .login h2{margin:0 0 6px;font-size:18px}
+  .login p{margin:0 0 16px;font-size:13px;color:var(--muted)}
+  .login input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+  .login button{width:100%;font:inherit;font-size:16px;font-weight:700;padding:12px;border:none;border-radius:10px;background:var(--leaf);color:#fff;cursor:pointer}
+  .login .err{color:var(--bad);font-size:13px;min-height:18px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+  .card{background:var(--card);border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.07);overflow:hidden;display:flex;flex-direction:column;border:2px solid transparent}
+  .card.live{border-color:var(--leaf)}
+  .card.old{opacity:.55}
+  .ch{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .dot{width:10px;height:10px;border-radius:50%;background:#bbb;flex:none}
+  .live .dot{background:var(--leaf);box-shadow:0 0 0 4px rgba(63,163,77,.2)}
+  .mid .dot{background:var(--sun)}
+  .nm{font-weight:800;font-size:16px}
+  .ago{margin-left:auto;font-size:12px;color:var(--muted)}
+  .big{font:inherit;font-size:12px;padding:4px 8px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .now{padding:8px 14px;font-size:14px;line-height:1.5;background:#F7FAF2}
+  .now b{font-size:15px}
+  .now .stp{color:var(--muted)}
+  .scr{position:relative;height:680px;overflow:hidden;background:#EEF6E4;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .scr iframe{position:absolute;left:0;top:0;width:390px;height:844px;border:0;transform-origin:0 0;pointer-events:none;background:#EEF6E4}
+  .scr .txt{padding:14px;font-size:13px;white-space:pre-wrap;color:var(--muted)}
+  .ev{padding:8px 14px 12px;font-size:13px}
+  .ev h4{margin:0 0 6px;font-size:12px;color:var(--muted);font-weight:700}
+  .ev ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px}
+  .ev li{display:flex;gap:6px;align-items:baseline}
+  .ev .k{flex:none;width:20px;text-align:center}
+  .ev .w{font-weight:700;font-family:"Arial Rounded MT Bold",Verdana,sans-serif}
+  .ev .a{color:var(--gem)}
+  .ev .s{color:var(--muted);font-size:11px;margin-left:auto;flex:none}
+  .empty{text-align:center;color:var(--muted);padding:60px 10px;line-height:1.8}
+  .focus .grid{grid-template-columns:1fr}
+  .focus .card:not(.sel){display:none}
+  .focus .scr{height:860px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🖥️ はらぺこ ライブ</h1>
+  <span class="st" id="st">—</span>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="onlyLive" checked> いま やっている人だけ</label>
+  <button id="out" hidden>ログアウト</button>
+</header>
+<main id="main"></main>
+<script>
+(function(){
+  var EXEC="https://script.google.com/macros/s/AKfycbxXxNHogj9Rs5oVNbGio-xJLOPy-jmix20MLfGuqf0gW7tkv5sC9EGQKDyD7icAWCg/exec";
+  var APP="../harapeko/";
+  var KEY="hrpk_live_teacher";
+  var main=document.getElementById("main"), st=document.getElementById("st");
+  var cred=null; try{ cred=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
+  var APPCSS="", FOCUS=null, busy=false, timer=null, frames={};
+  function esc(x){ return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+  function rpc(fn,args){ return fetch(EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"rpc",fn:fn,args:args})}).then(function(r){return r.json();}); }
+  // アプリの見た目（CSS）を そのまま つかって、生徒の画面を 再現する
+  fetch(APP+"index.html",{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){
+    var m=t.match(/<style[^>]*>[\s\S]*?<\/style>/gi)||[]; APPCSS=m.join("\n"); frames={}; if(LAST) draw(LAST);
+  }).catch(function(){});
+
+  function showLogin(msg){
+    document.getElementById("out").hidden=true; clearTimeout(timer);
+    main.innerHTML='<div class="login"><h2>先生用 ログイン</h2><p>はらぺこの 先生用の 名前と 合言葉で 入ります（この PC に おぼえます）</p>'+
+      '<input id="ln" placeholder="名前" value="'+esc(cred&&cred.n||"荒川ひろみ")+'"><input id="lp" type="password" placeholder="合言葉">'+
+      '<div class="err" id="le">'+esc(msg||"")+'</div><button id="lb">はじめる</button></div>';
+    var go=function(){ cred={n:document.getElementById("ln").value.trim(), p:document.getElementById("lp").value};
+      document.getElementById("lb").textContent="つないでいます…"; poll(true); };
+    document.getElementById("lb").onclick=go;
+    document.getElementById("lp").onkeydown=function(e){ if(e.key==="Enter") go(); };
+  }
+  document.getElementById("out").onclick=function(){ localStorage.removeItem(KEY); cred=null; showLogin(); };
+  document.getElementById("onlyLive").onchange=function(){ if(LAST) draw(LAST); };
+
+  var LAST=null;
+  function poll(first){
+    if(busy) return; busy=true;
+    rpc("liveGet",[cred.n,cred.p]).then(function(j){
+      busy=false;
+      if(!j.ok){ st.textContent="つながらない（"+(j.error||"")+"）"; return; }
+      if(j.r && j.r.error==="auth"){ localStorage.removeItem(KEY); showLogin("名前か 合言葉が ちがうみたい"); return; }
+      if(first) localStorage.setItem(KEY, JSON.stringify(cred));
+      document.getElementById("out").hidden=false;
+      LAST=j.r; draw(j.r);
+      st.textContent="さいごの 更新 "+new Date().toLocaleTimeString("ja-JP");
+    }).catch(function(){ busy=false; st.textContent="つながらない…（もう一度 ためします）"; })
+      .then(function(){ clearTimeout(timer); timer=setTimeout(function(){ if(cred) poll(false); }, document.hidden?15000:3000); });
+  }
+
+  var KMARK={perfect:"⭕",ok:"🙆",treasure:"💎"};
+  var STN={read:"読む",meaning:"意味",say:"言う",write:"書く"};
+  function ago(ms){ var s=Math.round(ms/1000); if(s<60) return s+"びょう前"; var m=Math.round(s/60); if(m<60) return m+"分前"; return Math.round(m/60)+"時間前"; }
+  function scrName(id){ return {lessons:"レッスン一覧",home:"レッスンの中（ステップをえらぶ）",stage:"問題をといている",login:"ログイン画面"}[id]||id||"—"; }
+
+  function draw(r){
+    var now=r.now||Date.now(), only=document.getElementById("onlyLive").checked;
+    var list=(r.list||[]).filter(function(x){ return x && x.d && !/^テスト_/.test(x.n); }).sort(function(a,b){ return b.t-a.t; });
+    if(only) list=list.filter(function(x){ return now-x.t<10*60000; });
+    document.body.classList.toggle("focus", !!FOCUS && list.some(function(x){return x.n===FOCUS;}));
+    if(!list.length){ main.innerHTML='<div class="empty">いま アプリを ひらいている 生徒は いません。<br>生徒が はらぺこを ひらくと、ここに 出てきます（さいしょは 30びょうほど かかることが あります）。</div>'; frames={}; return; }
+    var grid=main.querySelector(".grid"); if(!grid){ main.innerHTML='<div class="grid"></div>'; grid=main.querySelector(".grid"); frames={}; }
+    var seen={};
+    list.forEach(function(x){
+      seen[x.n]=1; var d=x.d, age=now-x.t;
+      var id="c_"+encodeURIComponent(x.n).replace(/%/g,"_");
+      var c=document.getElementById(id);
+      if(!c){ c=document.createElement("div"); c.className="card"; c.id=id;
+        c.innerHTML='<div class="ch"><span class="dot"></span><span class="nm"></span><span class="ago"></span><button class="big">大きく</button></div>'+
+          '<div class="now"></div><div class="scr"><iframe sandbox="allow-same-origin" scrolling="no"></iframe><div class="txt" hidden></div></div><div class="ev"><h4>さいきんの こたえ</h4><ul></ul></div>';
+        c.querySelector(".big").onclick=function(){ FOCUS=(FOCUS===x.n)?null:x.n; draw(LAST); };
+        grid.appendChild(c); }
+      grid.appendChild(c); // 新しい順
+      c.className="card"+(age<90000?" live":age<10*60000?" mid":" old")+(FOCUS===x.n?" sel":"");
+      c.querySelector(".nm").textContent=x.n;
+      c.querySelector(".ago").textContent=ago(age);
+      c.querySelector(".big").textContent=(FOCUS===x.n)?"もどす":"大きく";
+      c.querySelector(".now").innerHTML='<div><b>'+esc(d.les||"（レッスン未選択）")+'</b></div><div class="stp">'+esc(scrName(d.scr))+(d.step?'　'+esc(d.step)+'　'+esc(d.cnt||""):'')+(d.word?'　いまの単語：<b>'+esc(d.word)+'</b>':'')+'</div>';
+      // 画面
+      var html=(d.html||"")+(d.modal?'<div id="overlay" class="on" style="position:absolute"><div id="modal">'+d.modal+'</div></div>':'');
+      var sig=html+"|"+(d.scr||"");
+      var ifr=c.querySelector("iframe"), tx=c.querySelector(".txt");
+      if(html && APPCSS){
+        ifr.hidden=false; tx.hidden=true;
+        if(frames[x.n]!==sig){ frames[x.n]=sig;
+          ifr.srcdoc='<!DOCTYPE html><html data-theme="light"><head><meta charset="utf-8"><base href="'+new URL(APP,location.href).href+'">'+APPCSS+
+            '<style>body{background:var(--bg)} #app{max-width:390px} .screen{animation:none!important} *{animation-duration:0s!important;transition:none!important}</style></head>'+
+            '<body><div id="app"><section class="screen on" id="'+esc(d.scr)+'">'+html+'</section></div></body></html>'; }
+        var w=c.querySelector(".scr").clientWidth; ifr.style.transform="scale("+Math.min(1.6,w/390)+")";
+      } else { ifr.hidden=true; tx.hidden=false; tx.textContent=d.txt||scrName(d.scr); }
+      // こたえ
+      var ev=(d.ev||[]).slice().reverse();
+      c.querySelector(".ev ul").innerHTML=ev.length?ev.map(function(e){
+        var a=(e.k==="treasure"&&e.a)?' <span class="a">→ えらんだ「'+esc(e.a)+'」</span>':'';
+        return '<li><span class="k">'+(KMARK[e.k]||"・")+'</span><span class="w">'+esc(e.w)+'</span>'+(e.ja?'<span>'+esc(e.ja)+'</span>':'')+a+'<span class="s">'+esc((e.sn||"").replace(/^\S+\s/,""))+' '+ago(now-e.t)+'</span></li>';
+      }).join(""):'<li style="color:var(--muted)">まだ ありません</li>';
+    });
+    [].slice.call(grid.children).forEach(function(c){ var nm=c.querySelector(".nm").textContent; if(!seen[nm]){ grid.removeChild(c); delete frames[nm]; } });
+  }
+  window.addEventListener("resize", function(){ if(LAST) draw(LAST); });
+  if(cred && cred.p) poll(false); else showLogin();
+})();
+</script>
+</body>
+</html>

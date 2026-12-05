@@ -13,7 +13,7 @@
 // fetch(POST {action:'rpc', fn, args}) で Apps Script の doPost（handleRpc_）に送る。
 (function(){
   var EXEC="https://script.google.com/macros/s/AKfycbxXxNHogj9Rs5oVNbGio-xJLOPy-jmix20MLfGuqf0gW7tkv5sC9EGQKDyD7icAWCg/exec";
-  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos"];
+  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend"];
   function Runner(ok,ng){ this._ok=ok||null; this._ng=ng||null; }
   Runner.prototype.withSuccessHandler=function(f){ return new Runner(f,this._ng); };
   Runner.prototype.withFailureHandler=function(f){ return new Runner(this._ok,f); };
@@ -1758,11 +1758,46 @@
   // ⭐合計：L を渡すと必須ステージ分だけ（おまけ・旧「きく」の⭐は数えない）。L なしは全部
   function lessonStars(ls,L){ var t=0; if(L){ reqStages(L).forEach(function(s){t+=ls.cleared[s.id]||0}); return t; } for(var k in ls.cleared)t+=ls.cleared[k]; return t; }
   // 2026-12-05 ひろみさん：やっている あいだも「どの レッスンか」を 上に 大きく 出す（子どもが まよわない）
-  function setStageLes(meta){ var e=$("#stageLes"); if(!e) return; if(!LES){ e.style.display="none"; return; } e.style.display="";
-    var t=String(LES.title||""), u=String(LES.unit||"");
+  function lesName(L){ var t=String(L.title||""), u=String(L.unit||"");
     var name=(/^L\d/.test(t) || (u && t.indexOf(u)>=0) || !u) ? t : (u+" "+t);
-    if(LES.lnum && t.indexOf(LES.lnum)<0) name=LES.lnum+"「"+t+"」";
+    if(L.lnum && t.indexOf(L.lnum)<0) name=L.lnum+"「"+t+"」"; return name; }
+  function setStageLes(meta){ var e=$("#stageLes"); if(!e) return; if(!LES){ e.style.display="none"; return; } e.style.display="";
+    var name=lesName(LES);
     e.innerHTML='<span class="sl-b">'+(LES.badge||"📖")+'</span><span class="sl-t">'+escT(name)+'</span>'+(meta?'<span class="sl-s">'+meta.fr+' '+meta.nm+'</span>':''); }
+
+  // ===== 🖥️ ライブ（2026-12-05 ひろみさん「レッスン中に 生徒の画面を 先生のPCで 見たい」）=====
+  // いまの画面（レッスン名・ステップ・問題の画面そのもの）と さいきんの こたえを サーバーへ。先生ページ sensei-live/ が 数秒ごとに よむ。
+  // 先生が 見ている間（watch）は かわるたびに 送る／見ていない時は 30びょうに1回だけ（サーバーを おもくしない）
+  var LIVE_ANS=null, LIVE_EV=[], LIVE_WATCH=true, LIVE_LAST=0, LIVE_SIG="", LIVE_BUSY=false;
+  function liveEv(kind){ try{
+    var it=cur&&cur.items?cur.items[cur.i]:null;
+    LIVE_EV.push({t:Date.now(), st:(cur&&cur.id)||"", w:it?String(it.en||""):"", ja:it?String(it.ja||""):"", k:kind, a:LIVE_ANS, sn:($("#stageName")||{}).textContent||""});
+    if(LIVE_EV.length>20) LIVE_EV.shift(); LIVE_ANS=null; liveTick(true);
+  }catch(e){} }
+  function liveSnap(){
+    var on=document.querySelector("#app .screen.on"), scr=on?on.id:"", ov=$("#overlay").classList.contains("on");
+    var d={scr:scr, les:LES?(LES.badge||"")+" "+lesName(LES):"",
+      step:scr==="stage"?(($("#stageName")||{}).textContent||""):"", cnt:scr==="stage"?(($("#stageCount")||{}).textContent||""):"",
+      word:(scr==="stage"&&cur&&cur.items&&cur.items[cur.i])?String(cur.items[cur.i].en||""):"", ev:LIVE_EV.slice(-12)};
+    var h=""; if(on){ h=on.innerHTML; }
+    if(ov){ d.modal=$("#modal").innerHTML; if(d.modal.length>30000) d.modal=""; }
+    if(h.length>60000) h=""; // 大きすぎる画面（一覧など）は 文字だけ
+    d.html=h; if(!h && on) d.txt=on.innerText.slice(0,800);
+    return d;
+  }
+  function liveTick(force){
+    try{
+      if(!USER || !(CONFIG.backend && window.google && google.script && google.script.run) || LIVE_BUSY) return;
+      if(document.hidden && !force) return;
+      var d=liveSnap(), sig=JSON.stringify(d), now=Date.now();
+      var changed=sig!==LIVE_SIG;
+      if(!(LIVE_WATCH ? (changed || now-LIVE_LAST>30000) : (now-LIVE_LAST>30000))) return;
+      LIVE_BUSY=true; LIVE_SIG=sig; LIVE_LAST=now;
+      google.script.run.withSuccessHandler(function(r){ LIVE_BUSY=false; LIVE_WATCH=!!(r&&r.watch); })
+        .withFailureHandler(function(){ LIVE_BUSY=false; }).liveSend(USER, d);
+    }catch(e){ LIVE_BUSY=false; }
+  }
+  setInterval(function(){ liveTick(false); }, 1500);
   function fullTitle(L){ return [L.book,L.unit,L.title].filter(Boolean).join(" "); }
 
   // ===== 🔥 毎日つづけたくなる：ログインボーナス（こんしゅう＝月〜日にやった日数ベース） =====
@@ -2267,6 +2302,7 @@
   // kind: 'perfect'（一発正解）/ 'ok'（正解・連続ボーナスなし）/ 'treasure'（まちがい＝お宝）
   // ★減点は一切なし。まちがいは💎おたからとして集める。
   function award(kind){
+    liveEv(kind);
     if(kind==="perfect"){ cur.combo++; if(cur.combo>state.best)state.best=cur.combo; }
     else if(kind==="treasure"){ cur.combo=0; cur.missed.push(cur.items[cur.i]); if(!cur.isReview) gemsAdd(1); }
     if(kind!=="treasure") cur.firstTry++;
@@ -2303,7 +2339,7 @@
   function next(){ stopVoice(); cur.i++; updateBar(); if(cur.i>=cur.total) finishStage(); else { saveResume(); renderStep(); } }
   // 2026-12-05 ひろみさん：いみの 問題。まちがえたら せいかいの ボタンを 大きく「👉 これが こたえ！」と しめし、その ボタンを おしたら つぎへ（わかった！ボタンは なし）
   function meaningPick(b, btn, w, wait){
-    if(cur.stepDone) return; var ok=btn.dataset.c===w.ja;
+    if(cur.stepDone) return; var ok=btn.dataset.c===w.ja; LIVE_ANS=btn.dataset.c;
     if(cur.mWrong){ if(!ok) return; cur.stepDone=true; sfx.correct(); say(w.en); btn.classList.remove("mhere"); setTimeout(next,600); return; } // まちがえた あと：せいかいを おしたら すすむ
     if(ok){ cur.stepDone=true;
       b.querySelectorAll(".choice").forEach(function(x){ x.style.pointerEvents="none"; if(x.dataset.c===w.ja)x.classList.add("right"); });
@@ -2658,6 +2694,7 @@
     });
     function check(){
       if(cur.stepDone || filled.indexOf(null)>=0) return; var fb=$("#fb"), ok=true;
+      LIVE_ANS=filled.map(function(t){ return t?t.textContent:"_"; }).join(" ");
       slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; if(got.toLowerCase()!==want.toLowerCase()) ok=false; });
       // 2026-12-05 ひろみさん：1つずつの ○×は 出さない。ぜんぶ あっていたら せいかい
       if(ok){ slots.forEach(function(s){ s.classList.add("ok"); });
