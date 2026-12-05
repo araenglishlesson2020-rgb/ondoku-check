@@ -142,10 +142,16 @@
   .tile b{font-size:17px}
   .tile .tn{font-size:11px; color:var(--muted)}
   .bonusline{font-family:var(--font-round); font-size:13px; font-weight:700; color:var(--leaf-deep); text-align:center; margin-top:8px}
-  .booktiles{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-bottom:8px}
-  .btile{background:var(--surface); border:2px solid var(--line); border-radius:18px; padding:12px 4px 10px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:var(--ink); min-height:86px}
-  .btile .bi{font-size:30px; line-height:1.1}
-  .btile .bn{font-family:var(--font-round); font-size:12.5px; font-weight:700; text-align:center; line-height:1.2}
+  .booktiles{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:8px}
+  .btile{background:var(--surface); border:3px solid var(--leaf); border-radius:22px; padding:20px 6px 16px; display:flex; flex-direction:column; align-items:center; gap:6px; cursor:pointer; color:var(--ink); min-height:140px; box-shadow:var(--shadow-sm)}
+  .btile .bi{font-size:56px; line-height:1.1}
+  .btile .bn{font-family:var(--font-round); font-size:19px; font-weight:800; text-align:center; line-height:1.2}
+  .jrwrap{margin:14px 0 4px; padding:10px 10px 10px; border-radius:18px; background:color-mix(in srgb,var(--plum) 8%, var(--surface2)); border:2px dashed color-mix(in srgb,var(--plum) 45%, transparent)}
+  .jrlbl{font-family:var(--font-round); font-size:13px; font-weight:800; color:var(--plum); margin:0 2px 8px}
+  .booktiles.jr{gap:8px; margin-bottom:0}
+  .booktiles.jr .btile{border:2px solid color-mix(in srgb,var(--plum) 40%, var(--line)); border-radius:16px; padding:10px 4px 8px; min-height:80px; box-shadow:none}
+  .booktiles.jr .btile .bi{font-size:28px}
+  .booktiles.jr .btile .bn{font-size:13px}
   .btile.on{border-color:var(--leaf); background:color-mix(in srgb, var(--leaf) 12%, var(--surface))}
   .btile.locked{opacity:.55}
   /* 2026-12-05 ほんを ひらいたら その中身だけ（上に「‹ ほかの ほん」） */
@@ -486,6 +492,8 @@
   .wb-prev{width:100%; max-height:240px; object-fit:contain; border-radius:12px; border:1.5px solid var(--line); margin-top:10px; background:#fff}
   .footbar{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; box-shadow:var(--shadow-sm); padding:10px 14px; margin:10px 0 0; font-family:var(--font-round); font-weight:800; font-size:15.5px; color:var(--leaf); text-align:center; line-height:1.6}
   .footbar .fb2{display:block; font-size:13.5px; color:var(--ink); font-weight:700}
+  .herofoot{font-family:var(--font-round); font-size:13px; font-weight:700; opacity:.9; margin-top:8px; min-height:0}
+  .herofoot:empty{display:none}
 </style>
 
 <div id="app">
@@ -520,17 +528,19 @@
         <div class="kicker" id="lsKicker">New Horizon 2 · 単語トレーニング</div>
         <div class="catbig" id="catBig">🥚</div>
         <div class="catline" id="catLine"></div>
+        <div class="herofoot" id="footBar"></div>
       </div>
       <div id="lineBar"></div>
-      <div id="footBar"></div>
       <div id="contBar"></div>
-      <div class="tiles" id="tiles"></div>
       <div id="pendBar"></div>
-      <div class="sec-label" id="secLbl">📚 ほんを えらぼう</div>
+      <div class="sec-label" id="secLbl">📚 どっちを やる？</div>
       <div class="booktiles" id="bookbar"></div>
+      <div class="jrwrap" id="jrbar"></div>
       <div id="bookHead"></div>
       <div class="unitbar" id="unitbar"></div>
       <div id="lessonList"></div>
+      <div class="sec-label" id="tilesLbl">📊 きろく</div>
+      <div class="tiles" id="tiles"></div>
     </section>
 
     <!-- HOWTO（❓あそびかた 絵カード4枚・⏰タイマー・せってい） -->
@@ -1450,8 +1460,7 @@
     var fb=$("#footBar"); if(!fb) return;
     if(!USER || !FOOT){ fb.innerHTML=""; return; }
     var now=Number(FOOT.now)||0;
-    fb.innerHTML='<div class="footbar">🐾 きょう '+(Number(FOOT.rank)||1)+'番のり！'+
-      (now>0?'<span class="fb2">👫 今 おともだちも '+now+'人 やってる！</span>':'')+'</div>';
+    fb.innerHTML='🐾 きょう '+(Number(FOOT.rank)||1)+'番のり'+(now>0?'　👫 おともだちも '+now+'人 やってる':'');
   }
   // 5分ごとに取り直す（見ている間だけ）→「今やってる」が合う
   VISIT_TMR=setInterval(function(){ if(USER && document.visibilityState==="visible") fetchVisit(); }, 5*60000);
@@ -1834,6 +1843,7 @@
   // 表紙のタイル4つ（🔥こんしゅう／🌳なかま／🌍ごちそう／📼ろくおん）＋えらべる時だけ光るボタン
   function renderTiles(){
     var tl=$("#tiles"), pb=$("#pendBar"); if(!tl||!pb) return;
+    var tlb=$("#tilesLbl"); if(tlb) tlb.style.display=USER?"":"none";
     if(!USER){ tl.innerHTML=""; pb.innerHTML=""; return; }
     var w=Math.max((GROWTH&&GROWTH.wdays!=null)?GROWTH.wdays:0, weekDays());
     var comp=(typeof COMP!=="undefined"&&COMP)?(COMP.list||[]).length:null, cpend=(typeof COMP!=="undefined"&&COMP&&COMP.pending)||0;
@@ -1980,16 +1990,23 @@
     var CT=continueTarget(); // ▶ つづきのレッスン（初期表示の教科書・級はこれに合わせる）
     if(!state.selectedBook || books.indexOf(state.selectedBook)<0) state.selectedBook=(CT&&books.indexOf(CT.book||"その他")>=0)?(CT.book||"その他"):books[0];
     // 教材＝絵つきタイル3つ（📖UFLI BOOK／🩷ハートワード／🏫New Horizon）。コース外は🔒（タップで案内）
-    var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖","UFLI BOOK"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
+    var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖",courseRank()<3?"ブック":"UFLI BOOK"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
     // 2026-12-05 ひろみさん：ほんを えらぶ画面 と その ほんの中身 を わける（UFLI BOOK を おしたら UFLI BOOK だけ・ほかの タイルは 出さない）
     if(books.length<=1) BOOK_OPEN=true;
-    var bb=$("#bookbar"); bb.innerHTML=""; bb.style.display = (!BOOK_OPEN && books.length>1) ? "grid" : "none";
-    $("#secLbl").style.display = BOOK_OPEN ? "none" : "";
+    // 2026-12-05 ひろみさん：小学生用（📖ブック／🩷ハートワード）を 大きく2つ、中学生用（🏫New Horizon／🎒中学651）は 別の 小さな 段に
+    var isJr=function(b){ return !(b==="UFLI BOOK" || b.indexOf("ハートワード")>=0 || b.indexOf("Heart")>=0); };
+    var bb=$("#bookbar"), jb=$("#jrbar"); bb.innerHTML=""; jb.innerHTML="";
+    var showPick=(!BOOK_OPEN && books.length>1);
+    bb.style.display = showPick ? "grid" : "none"; jb.style.display = showPick && books.some(isJr) ? "" : "none";
+    $("#secLbl").style.display = showPick ? "" : "none";
+    if(showPick && books.some(isJr)){ var jl=document.createElement("div"); jl.className="jrlbl"; jl.textContent="🏫 中学生用"; jb.appendChild(jl);
+      var jg=document.createElement("div"); jg.className="booktiles jr"; jb.appendChild(jg); }
     books.forEach(function(b){ var t=document.createElement("button"); var bi=bookIcon(b); var lk=bookRank(b)>courseRank();
       t.className="btile"+(lk?" locked":"");
       t.innerHTML='<span class="bi">'+(lk?'🔒':bi[0])+'</span><span class="bn">'+bi[1]+'</span>';
       t.onclick=function(){ if(lk){ showLockedModal({book:b}); return; } if(state.selectedBook!==b){ state.selectedBook=b; state.selectedUnit=null; } BOOK_OPEN=true; UNIT_OPEN=false; save(); renderLessons();
-        try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }; bb.appendChild(t); });
+        try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} };
+      var tgt=isJr(b) ? jb.querySelector(".booktiles.jr") : bb; if(tgt) tgt.appendChild(t); });
     var bh=$("#bookHead"); bh.innerHTML="";
     if(!BOOK_OPEN){ $("#unitbar").innerHTML=""; $("#unitbar").style.display="none"; return; } // ほんを えらぶ画面：タイルだけ
     if(books.length>1){ var bi0=bookIcon(state.selectedBook);
@@ -2124,7 +2141,7 @@
       cb.appendChild(b); return; }
     var nx=nextStageOf(L);
     var c=document.createElement("button"); c.className="bigcont";
-    c.innerHTML='<span class="bc-k">▶ きょうの つづき</span><span class="bc-t">'+(L.badge||"📖")+' '+lessonLabel(L)+'</span>'+
+    c.innerHTML='<span class="bc-k">▶ 前回の つづき</span><span class="bc-t">'+(L.badge||"📖")+' '+lessonLabel(L)+'</span>'+
       (nx?('<span class="bc-s">'+stageLabel(nx.L,nx.s)+' '+nx.s.fr+' '+nx.s.nm+'</span>'):'');
     c.onclick=function(){ state.selectedBook=L.book||"その他"; state.selectedUnit=L.unit||"その他"; state.jumpN=null; save(); openLesson(L.id); };
     cb.appendChild(c);
@@ -2384,7 +2401,7 @@
           '<div class="stp hidden" id="st2"><span class="n">2</span><span class="stx">こたえを きこう</span><button class="btn go stpb" id="rdHear">🔊 きく</button></div>'+
           '<div class="stp-arrow hidden" id="ar3">⬇</div>'+
           '<div class="stp stp-col hidden" id="st3"><div class="stp-h"><span class="n">3</span><span class="stx">どうだった？ どっちか おしてね</span></div>'+
-            '<div class="stp-btns"><button class="btn go" id="a1">パッと よめた！</button><button class="btn ghost" id="a2">きいてから よめた</button></div></div>'+
+            '<div class="stp-btns"><button class="btn ghost" id="a2">きいてから よめた</button><button class="btn go" id="a1">パッと よめた！</button></div></div>'+
         '</div></div>';
       // 2026-12-05 ひろみさん「どこを おすか わからない」→ 1・2・3 の わくの 中に おすボタン。おすと つぎの わくが でる
       function rdStep(n){ ["st1","st2","st3"].forEach(function(id,i){ var e=$("#"+id); e.classList.toggle("now", i===n-1); e.classList.toggle("dim", i<n-1); }); }
