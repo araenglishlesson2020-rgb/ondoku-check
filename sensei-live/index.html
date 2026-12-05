@@ -48,9 +48,14 @@
   .ev .a{color:var(--gem)}
   .ev .s{color:var(--muted);font-size:11px;margin-left:auto;flex:none}
   .empty{text-align:center;color:var(--muted);padding:60px 10px;line-height:1.8}
-  .focus .grid{grid-template-columns:1fr}
+  header .pick select{font:inherit;font-size:14px;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:#fff}
+  .focus .grid{grid-template-columns:1fr;max-width:720px;margin:0 auto}
   .focus .card:not(.sel){display:none}
   .focus .scr{height:860px}
+  .focus .nofocus{display:none}
+  .noev .ev{display:none}
+  .wait{max-width:720px;margin:40px auto;background:#fff;border-radius:16px;padding:40px 20px;text-align:center;font-size:18px;line-height:1.9;box-shadow:0 4px 14px rgba(0,0,0,.07)}
+  .wait b{font-size:22px}
 </style>
 </head>
 <body>
@@ -58,7 +63,9 @@
   <h1>🖥️ はらぺこ ライブ</h1>
   <span class="st" id="st">—</span>
   <span class="sp"></span>
-  <label><input type="checkbox" id="onlyLive" checked> いま やっている人だけ</label>
+  <label class="pick">📺 うつす人 <select id="who"><option value="">ぜんいん</option></select></label>
+  <label class="nofocus"><input type="checkbox" id="onlyLive" checked> いま やっている人だけ</label>
+  <label><input type="checkbox" id="showEv" checked> こたえの一覧</label>
   <button id="out" hidden>ログアウト</button>
 </header>
 <main id="main"></main>
@@ -69,7 +76,11 @@
   var KEY="hrpk_live_teacher";
   var main=document.getElementById("main"), st=document.getElementById("st");
   var cred=null; try{ cred=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e){}
-  var APPCSS="", FOCUS=null, busy=false, timer=null, frames={};
+  var APPCSS="", FOCUS=sessionStorage.getItem("hrpk_live_focus")||null, busy=false, timer=null, frames={};
+  var who=document.getElementById("who");
+  function setFocus(n){ FOCUS=n||null; if(FOCUS) sessionStorage.setItem("hrpk_live_focus",FOCUS); else sessionStorage.removeItem("hrpk_live_focus"); if(LAST) draw(LAST); }
+  who.onchange=function(){ setFocus(who.value); };
+  document.getElementById("showEv").onchange=function(){ document.body.classList.toggle("noev", !document.getElementById("showEv").checked); };
   function esc(x){ return String(x==null?"":x).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
   function rpc(fn,args){ return fetch(EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"rpc",fn:fn,args:args})}).then(function(r){return r.json();}); }
   // アプリの見た目（CSS）を そのまま つかって、生徒の画面を 再現する
@@ -113,8 +124,16 @@
   function draw(r){
     var now=r.now||Date.now(), only=document.getElementById("onlyLive").checked;
     var list=(r.list||[]).filter(function(x){ return x && x.d && !/^テスト_/.test(x.n); }).sort(function(a,b){ return b.t-a.t; });
-    if(only) list=list.filter(function(x){ return now-x.t<10*60000; });
-    document.body.classList.toggle("focus", !!FOCUS && list.some(function(x){return x.n===FOCUS;}));
+    // 📺 うつす人の えらびかた（ひらいている人の名前・えらんでいる人は いなくなっても のこす）
+    var names=list.map(function(x){return x.n;}); if(FOCUS && names.indexOf(FOCUS)<0) names.push(FOCUS);
+    var optSig=names.join("|"); if(who.dataset.sig!==optSig){ who.dataset.sig=optSig;
+      who.innerHTML='<option value="">ぜんいん</option>'+names.map(function(n){ return '<option value="'+esc(n)+'">'+esc(n)+'</option>'; }).join(""); }
+    who.value=FOCUS||"";
+    if(only && !FOCUS) list=list.filter(function(x){ return now-x.t<10*60000; });
+    // 2026-12-05 ひろみさん：共有する時は えらんだ人だけ（ほかの人は 名前も 出さない・その人が まだ ひらいていなくても 全員には もどらない）
+    document.body.classList.toggle("focus", !!FOCUS);
+    if(FOCUS){ list=list.filter(function(x){ return x.n===FOCUS; });
+      if(!list.length){ main.innerHTML='<div class="wait"><b>'+esc(FOCUS)+'</b> さんを まっています…<br><span style="font-size:14px;color:var(--muted)">はらぺこを ひらくと ここに うつります</span></div>'; frames={}; return; } }
     if(!list.length){ main.innerHTML='<div class="empty">いま アプリを ひらいている 生徒は いません。<br>生徒が はらぺこを ひらくと、ここに 出てきます（さいしょは 30びょうほど かかることが あります）。</div>'; frames={}; return; }
     var grid=main.querySelector(".grid"); if(!grid){ main.innerHTML='<div class="grid"></div>'; grid=main.querySelector(".grid"); frames={}; }
     var seen={};
@@ -125,7 +144,7 @@
       if(!c){ c=document.createElement("div"); c.className="card"; c.id=id;
         c.innerHTML='<div class="ch"><span class="dot"></span><span class="nm"></span><span class="ago"></span><button class="big">大きく</button></div>'+
           '<div class="now"></div><div class="scr"><iframe sandbox="allow-same-origin" scrolling="no"></iframe><div class="txt" hidden></div></div><div class="ev"><h4>さいきんの こたえ</h4><ul></ul></div>';
-        c.querySelector(".big").onclick=function(){ FOCUS=(FOCUS===x.n)?null:x.n; draw(LAST); };
+        c.querySelector(".big").onclick=function(){ setFocus(FOCUS===x.n?null:x.n); };
         grid.appendChild(c); }
       grid.appendChild(c); // 新しい順
       c.className="card"+(age<90000?" live":age<10*60000?" mid":" old")+(FOCUS===x.n?" sel":"");
@@ -155,6 +174,7 @@
     [].slice.call(grid.children).forEach(function(c){ var nm=c.querySelector(".nm").textContent; if(!seen[nm]){ grid.removeChild(c); delete frames[nm]; } });
   }
   window.addEventListener("resize", function(){ if(LAST) draw(LAST); });
+  if(FOCUS) who.innerHTML+='<option value="'+esc(FOCUS)+'">'+esc(FOCUS)+'</option>';
   if(cred && cred.p) poll(false); else showLogin();
 })();
 </script>
