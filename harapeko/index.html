@@ -963,7 +963,7 @@
       '<button class="btn go" id="ok" style="margin-top:12px">やったー！</button>';
     sfx.boom(); setTimeout(sfx.win, 380); confetti();
     $("#overlay").classList.add("on");
-    $("#hSay").onclick=function(){ sayEn(sp.en, 0.9); };
+    $("#hSay").onclick=function(){ say(sp.en); }; // 2026-12-05 iOS更新で端末の読み上げが鳴らない報告→Jennyの単語ファイルを使う
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); if(after) setTimeout(after,300); };
   }
   // 🦋 ちょうちょ図鑑：うまれたもの（すんだサイクル＋いまのサイクルで3日目以降）を表示、まだのは❓
@@ -1616,18 +1616,27 @@
   function fixSpoken(t){ return String(t).replace(/\bA\b/g,"a"); }
   function sayTts_(t){ try{ if(!window.speechSynthesis)return; speechSynthesis.resume(); var u=new SpeechSynthesisUtterance(fixSpoken(t.replace(/\.\.\.\??/,"")));
     u.lang="en-US"; u.rate=.88; u.pitch=1; var v=pickVoice(); if(v)u.voice=v; speechSynthesis.cancel(); speechSynthesis.resume(); speechSynthesis.speak(u);}catch(e){} }
-  var WORD_AUD_CACHE={};
+  // 単語は1つのプレーヤーを使い回す（2026-12-05）：iPhone は「タップで一度も鳴らしていない音声」の自動再生を断るので、
+  // 最初のタップで無音再生して解錠しておき、以後は src を差し替えるだけにする（自動読み上げ・250ms後の再生でも鳴る）
+  var WORD_PLAYER=null, WORD_UNLOCKED=false, WORD_SEQ=0;
+  function wordPlayer(){ if(!WORD_PLAYER){ WORD_PLAYER=new Audio(); WORD_PLAYER.preload="auto"; } return WORD_PLAYER; }
+  function unlockWordPlayer(){ if(WORD_UNLOCKED) return; var u=WORD_AUDIO&&(WORD_AUDIO["the"]||WORD_AUDIO[Object.keys(WORD_AUDIO)[0]]); if(!u) return;
+    try{ var a=wordPlayer(); if(!a.paused) return; var seq=WORD_SEQ; a.muted=true; a.src=u; var p=a.play();
+      var ok=function(){ WORD_UNLOCKED=true; if(WORD_SEQ!==seq) return; try{ a.pause(); a.currentTime=0; }catch(e){} a.muted=false; }; // 同じタップで単語が鳴りはじめていたら止めない
+      if(p&&p.then) p.then(ok,function(){ if(WORD_SEQ===seq) a.muted=false; }); else ok(); }catch(e){} }
+  document.addEventListener("pointerdown", unlockWordPlayer, true);
+  document.addEventListener("touchend", unlockWordPlayer, true);
   function say(t){
-    // 単語の音声ファイル（of/said等・Jenny）があればそちらを再生。なければ端末の合成音声
+    // 単語の音声ファイル（Jenny）があればそちらを再生。なければ端末の合成音声
     try{
       var key=normEnA(String(t).replace(/\.\.\.\??/,""));
       var url=(WORD_AUDIO&&WORD_AUDIO[key])||null;
       if(url){
         try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e0){}
-        var a=WORD_AUD_CACHE[url]; if(!a){ a=new Audio(url); a.preload="auto"; WORD_AUD_CACHE[url]=a; }
-        a.currentTime=0;
+        WORD_SEQ++; var a=wordPlayer(); a.muted=false;
+        if(a.src!==url){ a.src=url; } else { a.currentTime=0; }
         var p=a.play();
-        if(p&&p.catch) p.catch(function(){ sayTts_(t); });
+        if(p&&p.catch) p.catch(function(e){ if(e&&e.name==="AbortError") return; sayTts_(t); }); // 次の単語に切り替わって中断された時は代読しない
         return;
       }
     }catch(e){}
