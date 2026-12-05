@@ -433,6 +433,8 @@
   .ttile.drag{position:fixed; z-index:200; pointer-events:none; transform:scale(1.12); box-shadow:0 10px 20px rgba(0,0,0,.25); margin:0}
   .tslots.sm .tslot{width:36px; height:48px; font-size:26px}
   .ttray.sm .ttile{width:42px; height:50px; font-size:26px}
+  .okwrap .okgo{font-size:19px; padding:17px 10px; animation:okpop .9s ease-in-out infinite}
+  @keyframes okpop{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   /* 2026-12-05 音のかたまり（sh・ee…）は はばを ひろく */
   /* はこ（スロット）は 1つの音に 1つ・はばは みんな同じ（はばが ヒントに ならないように）→ 中身に あわせて のびる */
   .tslot[data-i]{width:auto; min-width:46px; padding:0 4px} .tslots.sm .tslot[data-i]{min-width:36px}
@@ -2217,6 +2219,13 @@
     setTimeout(function(){ if(el.parentNode)el.parentNode.removeChild(el); },1150);
   }
   function next(){ stopVoice(); cur.i++; updateBar(); if(cur.i>=cur.total) finishStage(); else { saveResume(); renderStep(); } }
+  // 2026-12-05 ひろみさん：まちがえた時は せいかいを 見せたまま とまる →「わかった！」を おしたら すすむ（かってに きえない）
+  function okBtn(label, fn){
+    var a=document.createElement("div"); a.className="actions okwrap"; a.innerHTML='<button class="btn go okgo">'+label+'</button>';
+    $("#stageBody").appendChild(a); var bt=a.querySelector("button");
+    bt.onclick=function(){ if(bt.disabled) return; bt.disabled=true; if(a.parentNode) a.parentNode.removeChild(a); fn(); };
+    try{ a.scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
+  }
 
   function renderStep(){
     updateBar();
@@ -2266,7 +2275,7 @@
           $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
           $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
           if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-          setTimeout(next, ok?950:1500);
+          if(ok) setTimeout(next,950); else okBtn("わかった！ つぎへ ▶", next);
         };
       });
     }
@@ -2390,7 +2399,7 @@
         $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
         $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
         if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-        setTimeout(next,1300);
+        if(ok) setTimeout(next,1300); else okBtn("わかった！ つぎへ ▶", next);
       };
     });
   }
@@ -2499,8 +2508,9 @@
       return true;
     }
     function unplace(si){ var t=filled[si]; if(!t || slots[si].classList.contains("lock")) return; filled[si]=null; t.classList.remove("used"); slots[si].textContent=""; slots[si].className="tslot"; }
-    slots.forEach(function(s,si){ s.onclick=function(){ if(!cur.stepDone) unplace(si); }; });
-    $("#tClr").onclick=function(){ if(cur.stepDone) return; slots.forEach(function(_,si){ unplace(si); }); };
+    var waiting=function(){ return !!b.querySelector(".okwrap"); }; // 「わかった！」まち
+    slots.forEach(function(s,si){ s.onclick=function(){ if(!cur.stepDone && !waiting()) unplace(si); }; });
+    $("#tClr").onclick=function(){ if(cur.stepDone || waiting()) return; slots.forEach(function(_,si){ unplace(si); }); };
     function slotAt(x,y){ var el=document.elementFromPoint(x,y); el=(el&&el.closest)?el.closest(".tslot[data-i]"):null; return el?slots.indexOf(el):-1; }
     b.querySelectorAll(".ttile").forEach(function(t){
       t.addEventListener("pointerdown", function(e){
@@ -2536,7 +2546,9 @@
         if(!cur.stepWrong){ cur.stepWrong=true; sfx.treasure(); }
         fb.className="fb gem"; fb.innerHTML="💎 あかい ところを なおそう（せいかいは これ）";
         $("#hans").innerHTML=modelBig('font-size:44px');
-        setTimeout(function(){ slots.forEach(function(s,si){ if(s.classList.contains("ng")) unplace(si); else s.classList.add("lock"); }); },900);
+        var tray=$("#tTray"); tray.style.pointerEvents="none"; tray.style.opacity=".45"; // 「わかった！」まで タイルは おやすみ
+        okBtn("わかった！ もう一回 ならべる", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
+          slots.forEach(function(s,si){ if(s.classList.contains("ng")) unplace(si); else s.classList.add("lock"); }); });
       }
     }
   }
