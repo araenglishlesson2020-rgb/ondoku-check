@@ -2278,7 +2278,7 @@
           $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
           $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
           if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-          if(ok) setTimeout(next,950); else okBtn("わかった！ つぎへ ▶", next);
+          if(ok) setTimeout(next,950); else okBtn("💎 おたから ゲット！ つぎへ ▶", next);
         };
       });
     }
@@ -2402,7 +2402,7 @@
         $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
         $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
         if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-        if(ok) setTimeout(next,1300); else okBtn("わかった！ つぎへ ▶", next);
+        if(ok) setTimeout(next,1300); else okBtn("💎 おたから ゲット！ つぎへ ▶", next);
       };
     });
   }
@@ -2490,11 +2490,21 @@
     if(!HEART_HW){ HEART_HW={}; LESSONS.forEach(function(L){ if(L.mode==="heart") (L.words||[]).forEach(function(x){ if(x.hw && x.hw.length) HEART_HW[String(x.en).toLowerCase()]=x.hw; }); }); }
     return HEART_HW[String(en).toLowerCase()]||null;
   }
+  // UFLI の 教え方：♥の ところは 1つの音＝1まいの タイル・1つの はこ（said＝s｜ai♥｜d・could＝c｜oul♥｜d）
+  //   1つの♥に 音が 2ついじょう ある ものだけ 音ごとに わける（was＝w｜a♥｜s♥ など）。♥いがいは ふつうの かたまり
+  var HEART_SPLIT={as:["a","s"],of:["o","f"],who:["wh","o"],whose:["wh","o","se"],fort:["f","or","t"],hou:["h","ou"],usi:["u","s","i"],achi:["a","ch","i"],chara:["ch","a","r","a"],
+    here:["h","ere"],once:["o","n","ce"],one:["o","n","e"],su:["s","u"],ho:["h","o"],dn:["d","n"],bt:["b","t"],say:["s","ay"]};
+  function heartUnits(word, hw){
+    var out=[], i=0, sp=hw.slice().sort(function(a,b){return a[0]-b[0];});
+    var plain=function(t){ if(t) tileUnits(t, true).forEach(function(u){ out.push(u); }); };
+    sp.forEach(function(p){ plain(word.slice(i,p[0])); var h=word.slice(p[0],p[1]), parts=HEART_SPLIT[h.toLowerCase()]||[h], k=p[0];
+      parts.forEach(function(x){ out.push({t:word.substr(k,x.length),l:true,hh:true}); k+=x.length; }); i=p[1]; });
+    plain(word.slice(i)); return out;
+  }
   function renderTileWrite(w){
     var b=$("#stageBody"), word=String(w.en);
     var hw=(w.hw && w.hw.length)?w.hw:heartHw(word); // ハートワードは 1もじずつ＋♥
-    var inHw=function(i){ return !!hw && hw.some(function(p){ return i>=p[0] && i<p[1]; }); };
-    var units=tileUnits(word, LES.mode!=="heart" && !hw);
+    var units=hw?heartUnits(word,hw):tileUnits(word, LES.mode!=="heart");
     var letters=[]; units.forEach(function(u,i){ if(u.l) letters.push({c:u.t,i:i}); });
     var nReal=letters.length;
     tileDecoys(units,2).forEach(function(x){ letters.push({c:x,i:-1}); }); // ひっかけ（data-k が nReal いじょう）
@@ -2504,7 +2514,7 @@
     var wcls=function(t){ return t.length>=3?" w3":(t.length===2?" w2":""); };
     var modelBig=function(st){ return '<div class="word big heartword" style="'+st+'">'+(hw?heartHTML({en:word,hw:hw}):(ufliHTML(w)||heartHTML(w)))+'</div>'; };
     b.innerHTML='<div class="card"><div class="q" style="font-size:18px;font-weight:700;color:var(--ink)">🔊 きいて、もじを ならべて ことばを つくろう</div>'+
-      '<div class="tslots'+sm+'" id="tSlots">'+units.map(function(u,i){ return u.l?'<div class="tslot'+(inHw(i)?' hh':'')+'" data-i="'+i+'"></div>':(u.gap?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(u.t)+'</div>'); }).join("")+'</div>'+
+      '<div class="tslots'+sm+'" id="tSlots">'+units.map(function(u,i){ return u.l?'<div class="tslot'+(u.hh?' hh':'')+'" data-i="'+i+'"></div>':(u.gap?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(u.t)+'</div>'); }).join("")+'</div>'+
       '<div class="fb" id="fb"></div><div id="hans"></div>'+
       '<div class="ttray'+sm+'" id="tTray">'+order.map(function(k){ return '<button class="ttile'+wcls(letters[k].c)+'" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div></div>'+
       '<div class="actions"><button class="btn ghost" id="wh">🔊 もう一回 きく</button><button class="btn ghost" id="tClr">↩ やりなおす</button></div>';
@@ -2545,9 +2555,9 @@
     });
     function check(){
       if(cur.stepDone || filled.indexOf(null)>=0) return; var fb=$("#fb"), ok=true;
-      slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; var good=got.toLowerCase()===want.toLowerCase();
-        s.classList.toggle("ok",good); s.classList.toggle("ng",!good); if(!good) ok=false; });
-      if(ok){
+      slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; if(got.toLowerCase()!==want.toLowerCase()) ok=false; });
+      // 2026-12-05 ひろみさん：1つずつの ○×は 出さない。ぜんぶ あっていたら せいかい
+      if(ok){ slots.forEach(function(s){ s.classList.add("ok"); });
         cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
         fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":"せいかい！ 🎉";
         $("#hans").innerHTML=modelBig('font-size:52px;color:var(--good)');
@@ -2555,11 +2565,11 @@
         award(k); (k==="treasure"?sfx.treasure:sfx.correct)(); setTimeout(next,1400);
       } else {
         if(!cur.stepWrong){ cur.stepWrong=true; sfx.treasure(); }
-        fb.className="fb gem"; fb.innerHTML="💎 あかい ところを なおそう（せいかいは これ）";
+        fb.className="fb gem"; fb.innerHTML="💎 おしい！ せいかいは これ";
         $("#hans").innerHTML=modelBig('font-size:44px');
         var tray=$("#tTray"); tray.style.pointerEvents="none"; tray.style.opacity=".45"; // 「わかった！」まで タイルは おやすみ
         okBtn("💎 おたから ゲット！ もう一回 やってみよう", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
-          slots.forEach(function(s,si){ if(s.classList.contains("ng")) unplace(si); else s.classList.add("lock"); }); });
+          slots.forEach(function(s,si){ unplace(si); }); $("#hans").innerHTML=""; say(w.en); }); // ぜんぶ もどして もう一回
       }
     }
   }
