@@ -433,6 +433,10 @@
   .ttile.drag{position:fixed; z-index:200; pointer-events:none; transform:scale(1.12); box-shadow:0 10px 20px rgba(0,0,0,.25); margin:0}
   .tslots.sm .tslot{width:36px; height:48px; font-size:26px}
   .ttray.sm .ttile{width:42px; height:50px; font-size:26px}
+  /* 2026-12-05 音のかたまり（sh・ee…）は はばを ひろく */
+  /* はこ（スロット）は 1つの音に 1つ・はばは みんな同じ（はばが ヒントに ならないように）→ 中身に あわせて のびる */
+  .tslot[data-i]{width:auto; min-width:46px; padding:0 4px} .tslots.sm .tslot[data-i]{min-width:36px}
+  .ttile.w2{width:70px} .ttile.w3{width:92px} .ttray.sm .ttile.w2{width:58px} .ttray.sm .ttile.w3{width:76px}
   @keyframes tshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
   .od-full{min-height:calc(100dvh - 270px); display:flex; flex-direction:column; justify-content:center; padding:24px 14px}
   .od-huge{font-family:var(--font-en); font-size:clamp(30px, 8.5vw, 46px); line-height:1.35; font-weight:700; word-break:break-word; color:var(--ink)}
@@ -2093,7 +2097,7 @@
       var sentAt=(state.recSent||{})[RL.id];
       var RS=lstate(RL.id), reads=RS.reads||0, rb=RS.readsBy||{};
       var due = foodUnits(RL.id)%3===2; // あと1回で🌍 → 🎙️でも とどくよ、と光らせる
-      rx.innerHTML='<div class="reads-line">📖 この本を よんだ回数 <b>'+reads+'回</b>'+(reads?('<span class="rb">🔁'+(rb.repeat||0)+'・🌊'+(rb.shadow||0)+'・🎤'+(rb.check||0)+'</span>'):'')+
+      rx.innerHTML='<div class="reads-line">📖 この本を よんだ回数 <b>'+reads+'回</b>'+(reads?('<span class="rb">🔁'+(rb.repeat||0)+'・🥷'+(rb.shadow||0)+'・🎤'+(rb.check||0)+'</span>'):'')+
         '<span class="rb">🌍 ごちそうまで '+foodDots(RL.id)+'</span></div>'+
         '<button class="btn go'+(due?' rec-due':'')+'" id="recOpen" style="width:100%">'+(due?'🎙️ ろくおんを おくると 🌍 ごちそう！':'🎙️ ろくおんして 先生に おくる')+'</button>'+
         '<div style="font-family:var(--font-round); font-size:12px; color:var(--muted); text-align:center; margin-top:6px">'+
@@ -2432,18 +2436,57 @@
   // ===== きいて ならべる（2026-12-05 ひろみさん：きいて書くは 小学生に むずかしい → もじタイルを スライドして ことばを つくる） =====
   //   タイルは 指で スライドして わくへ もっていく（タップでも つぎの あいている わくへ 入る）。わくを タップすると もどる。
   //   ぜんぶ うまったら 自動で こたえあわせ。まちがえた わくは 赤 → タイルが もどる（あっている わくは そのまま）。
+  // 2026-12-05 ひろみさん：もじタイルを「音のかたまり（音素）」ごとに＋ひっかけタイル2つ
+  //   UFLI BOOK＝音のかたまり（sh・ck・ee・ai・ng・ll…は 1まい）／ハートワード（つづりが ふきそく）＝1もじずつ
+  // [かたまり, UFLIで ならう レッスン]（そのレッスンより前は 1もじずつ＝まだ ならっていない かたまりは 出さない）・長いものから
+  var TILE_CHUNKS=[["eigh",114],["aigh",114],["ough",116],["augh",93],["tion",119],["sion",119],["ture",120],
+    ["tch",69],["dge",70],["igh",87],["air",112],["are",112],["ear",112],
+    ["ck",41],["ll",42],["ss",42],["ff",42],["zz",42],["sh",45],["th",46],["ch",48],["wh",50],["ph",50],["ng",51],["nk",52],["qu",32],["kn",98],["wr",98],
+    ["ar",77],["or",78],["er",80],["ir",81],["ur",81],["ai",84],["ay",84],["ee",85],["ea",85],["oa",86],["ow",86],["igh",87],["oo",89],["ew",91],["ue",91],["au",93],["aw",93],["oi",95],["oy",95],["ou",96]];
+  function tileUnits(word, chunk){ // → [{t:"sh",l:true}|{t:" ",gap:true}|{t:"'",l:false}]
+    var out=[], lo=word.toLowerCase(), i=0, ln=(chunk && LES)?lessonNum(LES):null, upto=ln?ln.n:999;
+    while(i<word.length){
+      var c=word.charAt(i);
+      if(c===" "){ out.push({t:" ",gap:true}); i++; continue; }
+      if(!/[A-Za-z]/.test(c)){ out.push({t:c,l:false}); i++; continue; }
+      var hit=null;
+      if(chunk){
+        for(var k=0;k<TILE_CHUNKS.length;k++){ var g=TILE_CHUNKS[k][0]; if(TILE_CHUNKS[k][1]>upto || lo.substr(i,g.length)!==g) continue;
+          var nx=lo.charAt(i+g.length), nx2=lo.charAt(i+g.length+1);
+          if((g==="ir"||g==="er"||g==="ur") && nx==="e" && (!/[a-z]/.test(nx2||"") || /[sdm]/.test(nx2))) continue; // fire・here・retirement は i_e／e_e
+          if((g==="ng"||g==="nk") && i===1 && /^(un|in)/.test(lo) && lo.length>4) continue; // un-kind・in-gredients
+          hit=g; break; }
+        if(!hit && upto>=87 && lo.substr(i,2)==="ie" && !/[a-z]/.test(lo.charAt(i+2)||"")) hit="ie"; // pie・tie（ことばの さいご だけ）
+      }
+      var n=hit?hit.length:1; out.push({t:word.substr(i,n),l:true}); i+=n;
+    }
+    return out;
+  }
+  var TILE_LOOKS={a:["e","u","o"],e:["i","a"],i:["e","a"],o:["u","a"],u:["o","a"],b:["d","p"],d:["b","t"],p:["b","q"],q:["p"],m:["n"],n:["m"],f:["v"],v:["f","b"],s:["z","c"],z:["s"],c:["k","s"],k:["c","ck"],g:["j"],j:["g"],l:["r"],r:["l"],t:["d"],w:["wh"],y:["i"],
+    ck:["k","c"],sh:["ch","s"],ch:["sh","tch"],th:["t","f"],wh:["w"],ng:["nk","n"],nk:["ng","n"],ee:["ea","e"],ea:["ee","e"],ai:["ay","a"],ay:["ai","a"],oa:["ow","o"],ow:["ou","oa"],ou:["ow"],oi:["oy"],oy:["oi"],au:["aw"],aw:["au"],
+    ar:["or","er"],or:["ar","er"],er:["ir","ur"],ir:["er","ur"],ur:["er","ir"],oo:["u","ew"],ew:["ue","oo"],ue:["ew"],ll:["l"],ss:["s"],ff:["f"],zz:["z"],tch:["ch"],dge:["ge","j"],igh:["i","ie"],qu:["kw","q"],kn:["n"],wr:["r"],ie:["y","ee"]};
+  function tileDecoys(units, num){ // まぎらわしい音を 2つ（ことばの中に ない もの）
+    var have=units.filter(function(u){return u.l;}).map(function(u){return u.t.toLowerCase();}), cand=[];
+    shuffle(have).forEach(function(t){ (TILE_LOOKS[t]||[]).forEach(function(x){ if(have.indexOf(x)<0 && cand.indexOf(x)<0) cand.push(x); }); });
+    var out=shuffle(cand).slice(0,num), pool="abcdefghijklmnoprstuvw".split("");
+    while(out.length<num){ var x=pool[Math.floor(Math.random()*pool.length)]; if(have.indexOf(x)<0 && out.indexOf(x)<0) out.push(x); }
+    return out;
+  }
   function renderTileWrite(w){
     var b=$("#stageBody"), word=String(w.en);
-    var chars=word.split(""), isL=function(c){ return /[A-Za-z]/.test(c); };
-    var letters=[]; chars.forEach(function(c,i){ if(isL(c)) letters.push({c:c,i:i}); });
+    var units=tileUnits(word, LES.mode!=="heart");
+    var letters=[]; units.forEach(function(u,i){ if(u.l) letters.push({c:u.t,i:i}); });
+    var nReal=letters.length;
+    tileDecoys(units,2).forEach(function(x){ letters.push({c:x,i:-1}); }); // ひっかけ（data-k が nReal いじょう）
     var order=shuffle(letters.map(function(_,k){return k;}));
-    if(letters.length>1 && order.every(function(v,k){ return letters[v].c.toLowerCase()===letters[k].c.toLowerCase(); })) order.push(order.shift()); // そのままの順は さける
-    var sm=letters.length>7?" sm":"";
+    if(nReal>1 && order.slice(0,nReal).every(function(v,k){ return v===k; })) order.push(order.shift()); // そのままの順は さける
+    var sm=letters.length>8?" sm":"";
+    var wcls=function(t){ return t.length>=3?" w3":(t.length===2?" w2":""); };
     var modelBig=function(st){ return '<div class="word big heartword" style="'+st+'">'+(ufliHTML(w)||heartHTML(w))+'</div>'; };
     b.innerHTML='<div class="card"><div class="q" style="font-size:18px;font-weight:700;color:var(--ink)">🔊 きいて、もじを ならべて ことばを つくろう</div>'+
-      '<div class="tslots'+sm+'" id="tSlots">'+chars.map(function(c,i){ return isL(c)?'<div class="tslot" data-i="'+i+'"></div>':(c===" "?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(c)+'</div>'); }).join("")+'</div>'+
+      '<div class="tslots'+sm+'" id="tSlots">'+units.map(function(u,i){ return u.l?'<div class="tslot" data-i="'+i+'"></div>':(u.gap?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(u.t)+'</div>'); }).join("")+'</div>'+
       '<div class="fb" id="fb"></div><div id="hans"></div>'+
-      '<div class="ttray'+sm+'" id="tTray">'+order.map(function(k){ return '<button class="ttile" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div></div>'+
+      '<div class="ttray'+sm+'" id="tTray">'+order.map(function(k){ return '<button class="ttile'+wcls(letters[k].c)+'" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div></div>'+
       '<div class="actions"><button class="btn ghost" id="wh">🔊 もう一回 きく</button><button class="btn ghost" id="tClr">↩ やりなおす</button></div>';
     setTimeout(function(){ say(w.en); },250);
     $("#wh").onclick=function(){ say(w.en); };
@@ -2481,7 +2524,7 @@
     });
     function check(){
       if(cur.stepDone || filled.indexOf(null)>=0) return; var fb=$("#fb"), ok=true;
-      slots.forEach(function(s,si){ var want=word.charAt(+s.dataset.i), got=filled[si]?filled[si].textContent:""; var good=got.toLowerCase()===want.toLowerCase();
+      slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; var good=got.toLowerCase()===want.toLowerCase();
         s.classList.toggle("ok",good); s.classList.toggle("ng",!good); if(!good) ok=false; });
       if(ok){
         cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
@@ -2733,10 +2776,10 @@
   }
   // いま ひらいた チェックが「えらんだ文だけ」だったか（同じ本・30分いない）
   function odPartialFor(id){ var p=state.odPart; if(!p || p.id!==id || !(p.n<p.total) || Date.now()-(p.t||0)>30*60000) return null; return p; }
-  // 2026-12-05 ひろみさん：3ぶんの1／はんぶん／ぜんぶ の3つ。えらんだら すぐ チェックが はじまる（「はじめる」を 2回 おさない）
+  // 2026-12-05 ひろみさん：はんぶん／ぜんぶ の2つ（3ぶんの1は なし）。えらんだら すぐ チェックが はじまる。はんぶんでも 📖よんだ回数 +1（3回で🌍）
   function odCheckOpts(total){
     if(total<=3) return [{k:"all",n:total,lb:"ぜんぶ"}];
-    var o=[{k:"third",n:Math.ceil(total/3),lb:"3ぶんの1"},{k:"half",n:Math.ceil(total/2),lb:"はんぶん"}], out=[];
+    var o=[{k:"half",n:Math.ceil(total/2),lb:"はんぶん"}], out=[];
     o.forEach(function(x){ if(x.n<total && !out.some(function(y){return y.n===x.n;})) out.push(x); });
     out.push({k:"all",n:total,lb:"ぜんぶ"}); return out;
   }
@@ -2747,7 +2790,7 @@
       '<h2 style="font-size:22px">音読チェック</h2>'+
       '<div class="od-note" style="text-align:center;font-size:17px;margin-top:6px"><b>どれだけ よむ？</b><br>おすと すぐ はじまるよ</div>'+
       '<div class="odpick">'+opts.map(function(o){ return '<button class="btn '+(o.k==="all"?"go":"ghost")+'" data-k="'+o.k+'">🎤 '+o.lb+'（'+o.n+'文）</button>'; }).join('')+'</div>'+
-      '<div class="od-note" style="text-align:left;font-size:15px;line-height:1.8">・「マイクの使用を許可しますか？」と でたら <b>許可</b> を おしてね<br>・おわったら、この画面に もどってきてね<br>・📖 ぜんぶ よむと「よんだ回数」が ふえるよ</div></div>';
+      '<div class="od-note" style="text-align:left;font-size:15px;line-height:1.8">・「マイクの使用を許可しますか？」と でたら <b>許可</b> を おしてね<br>・おわったら、この画面に もどってきてね<br>・📖 はんぶんでも ぜんぶでも「よんだ回数」が ふえるよ（3回で 🌍ごちそう）</div></div>';
     b.querySelectorAll(".odpick .btn").forEach(function(btn){ btn.onclick=function(){
       var o=opts.filter(function(x){ return x.k===btn.dataset.k; })[0]; if(!o) return;
       var picked=(o.k==="all")?S.slice():odPickSents(LES,o.n);
@@ -2921,8 +2964,9 @@
     var readsTxt="";
     var foodGot=0;
     var odp=(LES.mode==="ondoku" && meta.id==="check")?odPartialFor(LES.id):null;
-    if(odp){ state.odPart=null; extra=(extra?extra+"<br>":"")+"🎯 "+odp.n+"文の チェック（ぜんぶ よむと 📖よんだ回数が ふえるよ）"; } // 2026-10-16 えらんだ文だけ
+    if(odp && odp.n<Math.ceil(odp.total/2)){ state.odPart=null; extra=(extra?extra+"<br>":"")+"🎯 "+odp.n+"文の チェック（はんぶん いじょう よむと 📖よんだ回数が ふえるよ）"; } // 2026-10-16 えらんだ文だけ（2026-12-05 はんぶん以上は かぞえる）
     else if(LES.mode==="ondoku"){
+      if(odp){ state.odPart=null; extra=(extra?extra+"<br>":"")+"🎯 はんぶん（"+odp.n+"文）の チェック"; }
       if(odSess && odSess.counted && odSess.id===LES.id) LS.part=Math.max(0,(LS.part||0)-1); // 1分カウント済み→「さいごまで」に おきかえ（二重に数えない）
       odSess=null;
       LS.reads=(LS.reads||0)+1; LS.readsBy=LS.readsBy||{}; LS.readsBy[meta.id]=(LS.readsBy[meta.id]||0)+1;
@@ -2988,8 +3032,9 @@
       "<br>スコア +"+pts+(g?("　💎おたから +"+g):"");
     var foodGot=0;
     var odp=(L.mode==="ondoku")?odPartialFor(L.id):null;
-    if(odp){ state.odPart=null; extra+="<br>🎯 "+odp.n+"文の チェック（ぜんぶ よむと 📖よんだ回数が ふえるよ）"; } // 2026-10-16 えらんだ文だけ
+    if(odp && odp.n<Math.ceil(odp.total/2)){ state.odPart=null; extra+="<br>🎯 "+odp.n+"文の チェック（はんぶん いじょう よむと 📖よんだ回数が ふえるよ）"; } // 2026-10-16 えらんだ文だけ（2026-12-05 はんぶん以上は かぞえる）
     else if(L.mode==="ondoku"){
+      if(odp){ state.odPart=null; extra+="<br>🎯 はんぶん（"+odp.n+"文）の チェック"; }
       if(odSess && odSess.counted && odSess.id===L.id){ ls.part=Math.max(0,(ls.part||0)-1); odSess=null; }
       ls.reads=(ls.reads||0)+1; ls.readsBy=ls.readsBy||{}; ls.readsBy[meta.id]=(ls.readsBy[meta.id]||0)+1;
       foodGot=foodCheck(L.id);
