@@ -41,8 +41,9 @@
   .wd.ok{color:var(--good); background:color-mix(in srgb,var(--good) 13%, transparent)}
   .wd.ng{color:var(--bad); background:color-mix(in srgb,var(--bad) 13%, transparent); text-decoration:underline wavy}
   .ja{font-size:13px; color:var(--muted); margin-top:8px; font-family:var(--font-round)}
-  .heard{font-size:13px; color:var(--muted); margin-top:12px; min-height:18px; line-height:1.5}
-  .heard .en{font-family:var(--font-en)}
+  .heard{font-size:17px; color:var(--muted); margin-top:14px; min-height:26px; line-height:1.6; font-family:var(--font-round)}
+  .heard .en{font-family:var(--font-en); font-size:24px; font-weight:700; color:var(--ink)} /* 2026-12-05 きこえた英語を 大きく */
+  .heard .hsm{font-size:15px}
   .fb{font-family:var(--font-round); font-weight:700; font-size:16px; min-height:24px; margin-top:8px}
   .fb.ok{color:var(--good)} .fb.tr{color:var(--plum)}
   .mic{width:104px; height:104px; border-radius:50%; border:none; background:linear-gradient(160deg,var(--leaf),var(--leaf-deep));
@@ -50,7 +51,7 @@
   .mic:active{transform:translateY(3px); box-shadow:0 2px 0 var(--leaf-deep)}
   .mic.listening{animation:pulse 1.1s ease-in-out infinite; background:linear-gradient(160deg,var(--apple),#c23a15)}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
-  .miclbl{font-family:var(--font-round); font-size:13px; color:var(--muted); margin-top:8px}
+  .miclbl{font-family:var(--font-round); font-size:16px; color:var(--muted); margin-top:8px}
   .actions{display:flex; gap:10px; margin-top:14px}
   .btn{flex:1; border:none; border-radius:16px; padding:15px 10px; font-size:16px; font-family:var(--font-round); font-weight:700; cursor:pointer}
   .btn:active{transform:translateY(2px)}
@@ -69,7 +70,14 @@
   .err{background:color-mix(in srgb,var(--sun) 18%, transparent); border:1.5px solid var(--sun); border-radius:16px;
     padding:12px 14px; font-size:13px; line-height:1.7; text-align:left; margin-top:12px; font-family:var(--font-round)}
   .hidden{display:none !important}
-  .sum-sent{text-align:left; font-family:var(--font-en); font-size:16px; line-height:1.8; padding:8px 0; border-bottom:1px dashed var(--line)}
+  .sum-sent{text-align:left; font-family:var(--font-en); font-size:22px; line-height:1.7; padding:8px 0; border-bottom:1px dashed var(--line)}
+  /* 2026-12-05 ろくおんの 文字を 大きく・ろくおんしたら「先生に おくる」が 赤く 光って うごく */
+  #recCard .rc-ttl{font-family:var(--font-round); font-weight:700; font-size:20px; line-height:1.5}
+  #recCard .note{font-size:16px}
+  #recLbl{font-size:19px; font-weight:700; color:var(--ink); line-height:1.6}
+  #recSt{font-size:17px; font-weight:700}
+  .btn.sendglow{background:#E4572E !important; color:#fff !important; box-shadow:0 4px 0 #a8351a; animation:sendglow 1s ease-in-out infinite; font-size:19px}
+  @keyframes sendglow{0%,100%{transform:scale(1); box-shadow:0 4px 0 #a8351a, 0 0 0 0 rgba(228,87,46,.75)}50%{transform:scale(1.07); box-shadow:0 4px 0 #a8351a, 0 0 0 14px rgba(228,87,46,0)}}
 </style>
 </head>
 <body>
@@ -137,7 +145,7 @@
       <div id="sumList"></div>
     </div>
     <div class="card" id="recCard">
-      <div style="font-family:var(--font-round); font-weight:700">🎙️ さいごに、音読を ろくおんして 先生に おくろう！</div>
+      <div class="rc-ttl">🎙️ さいごに、音読を ろくおんして 先生に おくろう！</div>
       <div class="note">上の文を さいしょから 声に出して 読んでね。先生が あとで きいてくれるよ。</div>
       <button class="mic" id="recBtn">🎙️</button>
       <div class="miclbl" id="recLbl">ボタンを おして ろくおん スタート</div>
@@ -391,7 +399,7 @@
     $("#heard").textContent="";
     $("#btnJudge").classList.add("hidden");
     $("#btnNext").classList.toggle("hidden", !s.best);
-    $("#micLbl").textContent="マイクをおして、読んでみよう";
+    $("#micLbl").textContent=(pos===0 && !s.tries)?"🎤 を おして 読んでみよう（はじめは「許可」を おしてね）":"マイクをおして、読んでみよう";
   }
 
   // 表示単語ごとの ✓✗ を求める（部分トークンが全部読めていたら✓）
@@ -484,7 +492,7 @@
       else{
         fb.className="fb tr";
         fb.textContent="✓ "+hit.ok+" / "+total+"　🎯チャレンジ "+s.tries+" / 3";
-        $("#heard").innerHTML='🔍 きこえた英語：<span class="en">'+escT(cands[0])+'</span><br><span style="font-size:12px">お手本🔊と 聞きくらべて、ちがいを けんきゅうしてみよう</span>';
+        $("#heard").innerHTML='🔍 きこえた英語：<span class="en">'+escT(cands[0])+'</span><br><span class="hsm">お手本🔊と 聞きくらべて、ちがいを けんきゅうしてみよう</span>';
         $("#micLbl").textContent="もう一回よむ？（いいほうのけっかが のこるよ）";
       }
       $("#btnNext").classList.remove("hidden");
@@ -615,6 +623,12 @@
     ORDER=ng; pos=0; showStep();
   };
   $("#btnClose").onclick=backToQuest;
+  // 2026-12-05 ひろみさん：ステップを へらす → 「はじめる ▶」の 画面を とばして すぐ 1文目へ（マイクの 案内・警告は 1文目の 下に うつす）
+  if(DATA.mode!=="rec"){
+    var runSec=$("#scrRun"); runSec.appendChild($("#permTip")); runSec.appendChild($("#srWarn"));
+    $("#micLbl").textContent="マイクをおして、読んでみよう";
+    $("#btnStart").onclick();
+  }
 
   // ---- 🎙️ ろくおんだけモード（クエストの「🎙️ろくおんして先生におくる」から。チェックなしでいつでも） ----
   if(DATA.mode==="rec"){
@@ -623,18 +637,18 @@
     document.querySelector(".wrap").appendChild(recSec);
     // 🎙️は文より上：マイクを押してから、スクロールしながら読む（2026-07-29ひろみ指示）
     recSec.appendChild($("#recCard"));
-    $("#recCard").querySelector("div").textContent="🎙️ ろくおんして 先生に おくろう！";
+    $("#recCard").querySelector(".rc-ttl").textContent="🎙️ ろくおんして 先生に おくろう！";
     var rn=$("#recCard").querySelector(".note");
     if(rn) rn.textContent="🎙️を おしてから、下の文を さいしょから 声に出して 読んでね。よみおわったら ⏹（右下にも あるよ）。";
     var sentCard=document.createElement("div"); sentCard.className="card"; sentCard.style.textAlign="left";
-    sentCard.innerHTML='<div style="font-family:var(--font-round); font-weight:700">📖 きょう おくる文</div>'+
-      '<div class="note">文をタップすると お手本が きけるよ。</div>'+
+    sentCard.innerHTML='<div style="font-family:var(--font-round); font-weight:700; font-size:19px">📖 きょう おくる文</div>'+
+      '<div class="note" style="font-size:15px">文をタップすると お手本が きけるよ。</div>'+
       '<div id="recSents"></div>';
     recSec.appendChild(sentCard);
     var recList=sentCard.querySelector("#recSents");
     SENTS.forEach(function(s,i){
       var d=document.createElement("div"); d.className="sum-sent"; d.style.cursor="pointer";
-      d.innerHTML='<span class="en" style="font-family:var(--font-en); font-size:23px; font-weight:700; line-height:1.6; display:block">'+escT(s.en)+'</span>'+(s.ja?'<div class="ja" style="margin-top:2px">'+escT(s.ja)+'</div>':'');
+      d.innerHTML='<span class="en" style="font-family:var(--font-en); font-size:28px; font-weight:700; line-height:1.55; display:block">'+escT(s.en)+'</span>'+(s.ja?'<div class="ja" style="margin-top:2px; font-size:15px">'+escT(s.ja)+'</div>':'');
       d.onclick=function(){ playModel(i); };
       recList.appendChild(d);
     });
@@ -680,7 +694,8 @@
           $("#recBtn").classList.remove("listening"); $("#recBtn").textContent="🎙️";
           blob=new Blob(chunks,{type:mr.mimeType||"audio/mp4"});
           var a=$("#recPlay"); a.src=URL.createObjectURL(blob); a.style.display="block";
-          $("#recActions").classList.remove("hidden"); $("#recSend").disabled=false;
+          $("#recActions").classList.remove("hidden"); $("#recSend").disabled=false; $("#recSend").classList.add("sendglow");
+          try{ $("#recActions").scrollIntoView({behavior:"smooth", block:"center"}); }catch(e){}
           if(!/がめんが きえた/.test($("#recLbl").textContent)) $("#recLbl").textContent=(recElapsed()>=MAXSEC?"10分になったので じどうで とめたよ。":"")+"きいてみて、よければ「先生に おくる」";
         };
         var sec=0; recT0=Date.now();
@@ -696,7 +711,7 @@
       }).catch(function(){ recStream=null; $("#recLbl").textContent="マイクが つかえなかった…もう一回 おしてね"; });
     };
     $("#recRedo").onclick=function(){
-      blob=null; $("#recPlay").style.display="none"; $("#recActions").classList.add("hidden");
+      blob=null; $("#recPlay").style.display="none"; $("#recActions").classList.add("hidden"); $("#recSend").classList.remove("sendglow");
       $("#recLbl").textContent="ボタンを おして ろくおん スタート"; $("#recSt").textContent=""; $("#recSend").disabled=false;
     };
     // ---- 📮 おくる（2026-10-02 ひろみさん指示：まち時間なし）----
@@ -734,7 +749,7 @@
       if(!DATA.exec){ $("#recSt").textContent="⚠️ おくり先が ないみたい（先生に 画面を 見せてね）"; return; }
       var theBlob=blob; sentBlob=theBlob;
       $("#recSt").textContent="✅ 先生に おくったよ！";
-      $("#recSend").disabled=true;
+      $("#recSend").disabled=true; $("#recSend").classList.remove("sendglow");
       // クエスト本体に「おくったよ」を すぐ 知らせる（提出ボーナス＋✉️記録）。おなじ ろくおんで 2回は 知らせない
       if(notifiedBlob!==theBlob){ notifiedBlob=theBlob;
         try{ if(window.opener) window.opener.postMessage({type:"ondokuRecSent", lessonId:DATA.lessonId||"", lessonTitle:DATA.lessonTitle||""}, "*"); }catch(e){} }
@@ -750,11 +765,11 @@
           sending--;
           saved.then(function(){
             if(kept){ if(sentBlob===theBlob) $("#recSt").textContent="✅ おくったよ！（でんぱが よわいみたい。つぎに ひらいた時に じどうで とどけるね）"; }
-            else if(sentBlob===theBlob){ sentBlob=null; $("#recSt").textContent="⚠️ とどかなかった…もう一回「先生に おくる」を おしてね"; $("#recSend").disabled=false; }
+            else if(sentBlob===theBlob){ sentBlob=null; $("#recSt").textContent="⚠️ とどかなかった…もう一回「先生に おくる」を おしてね"; $("#recSend").disabled=false; $("#recSend").classList.add("sendglow"); }
           });
         }).then(closeIfWaiting);
       };
-      fr.onerror=function(){ sending--; sentBlob=null; $("#recSt").textContent="⚠️ とどかなかった…もう一回「先生に おくる」を おしてね"; $("#recSend").disabled=false; closeIfWaiting(); };
+      fr.onerror=function(){ sending--; sentBlob=null; $("#recSt").textContent="⚠️ とどかなかった…もう一回「先生に おくる」を おしてね"; $("#recSend").disabled=false; $("#recSend").classList.add("sendglow"); closeIfWaiting(); };
       fr.readAsDataURL(theBlob);
     };
     // 📮 まえに とどかなかった ろくおんを おくりなおす（3分より前のものだけ＝いま おくっている とちゅうのものは さわらない。14日より前は すてる）

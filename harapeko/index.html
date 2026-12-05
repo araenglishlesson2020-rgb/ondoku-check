@@ -148,6 +148,10 @@
   .btile .bn{font-family:var(--font-round); font-size:12.5px; font-weight:700; text-align:center; line-height:1.2}
   .btile.on{border-color:var(--leaf); background:color-mix(in srgb, var(--leaf) 12%, var(--surface))}
   .btile.locked{opacity:.55}
+  /* 2026-12-05 ほんを ひらいたら その中身だけ（上に「‹ ほかの ほん」） */
+  .bookhead{display:flex; align-items:center; gap:10px; margin:10px 0 10px}
+  .bookhead .bh-back{flex:none; padding:11px 14px; font-size:15px}
+  .bookhead .bh-name{font-family:var(--font-round); font-size:21px; font-weight:800; color:var(--ink)}
   /* ❓ あそびかたページ */
   .hcards{display:flex; overflow-x:auto; scroll-snap-type:x mandatory; gap:12px; -webkit-overflow-scrolling:touch; scrollbar-width:none; margin:0 -4px; padding:0 4px}
   .hcards::-webkit-scrollbar{display:none}
@@ -403,6 +407,39 @@
   .od-sent .ja{font-size:12px; color:var(--muted); margin-top:3px; font-family:var(--font-round)}
   .od-sent.on{border-color:var(--leaf); background:color-mix(in srgb,var(--leaf) 12%, var(--surface))}
   .od-big{font-family:var(--font-en); font-size:25px; line-height:1.5; font-weight:700; word-break:break-word}
+  /* ===== 2026-12-05 つかいやすさ見直し（ひろみさん） ===== */
+  .choices.bigc .choice{font-size:22px; padding:16px 8px; line-height:1.55; min-height:80px}
+  .choices.bigc .choice ruby rt{font-size:.5em; opacity:.85}
+  .steps{font-family:var(--font-round); text-align:left; margin-top:14px}
+  .stp{display:flex; align-items:center; gap:10px; font-size:18px; font-weight:700; color:var(--ink); padding:10px 12px; border-radius:16px; background:var(--surface2); border:2px solid var(--line)}
+  .stp .n{flex:none; width:32px; height:32px; border-radius:50%; background:var(--leaf); color:#fff; display:flex; align-items:center; justify-content:center; font-size:17px}
+  .stp.dim{opacity:.4}
+  .stp.now{border-color:var(--leaf); background:color-mix(in srgb,var(--leaf) 12%, var(--surface))}
+  .stp-arrow{text-align:center; font-size:26px; color:var(--leaf); line-height:1.1; margin:4px 0}
+  .stp .spk{margin:0 0 0 auto; font-size:17px; padding:10px 16px}
+  .readans{margin-top:8px; font-family:var(--font-round); font-size:24px; font-weight:700; color:var(--leaf-deep)}
+  .readans ruby rt{font-size:.5em}
+  .tslots{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:16px 0 6px}
+  .tslot{width:46px; height:56px; border-radius:12px; border:2.5px dashed rgba(38,51,27,.3); background:var(--surface2); display:flex; align-items:center; justify-content:center; font-family:var(--font-en); font-size:32px; font-weight:700; color:var(--ink); cursor:pointer}
+  .tslot.fill{border-style:solid; border-color:var(--leaf); background:var(--surface)}
+  .tslot.fixed{border:none; background:none; width:auto; min-width:14px; cursor:default}
+  .tslot.gap{width:18px; border:none; background:none; cursor:default}
+  .tslot.ok{border-color:var(--good); color:var(--good)}
+  .tslot.ng{border-color:var(--bad); color:var(--bad); animation:tshake .35s}
+  .tslot.hot{border-color:var(--sun); border-style:solid; background:color-mix(in srgb,var(--sun) 22%, var(--surface))}
+  .ttray{display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; min-height:64px}
+  .ttile{width:52px; height:60px; border-radius:14px; border:none; background:linear-gradient(160deg,#fff7d6,#ffe39a); box-shadow:0 4px 0 #d9b44a; font-family:var(--font-en); font-size:32px; font-weight:700; color:#5a4300; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; cursor:grab; padding:0}
+  .ttile.used{visibility:hidden}
+  .ttile.drag{position:fixed; z-index:200; pointer-events:none; transform:scale(1.12); box-shadow:0 10px 20px rgba(0,0,0,.25); margin:0}
+  .tslots.sm .tslot{width:36px; height:48px; font-size:26px}
+  .ttray.sm .ttile{width:42px; height:50px; font-size:26px}
+  @keyframes tshake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .od-full{min-height:calc(100dvh - 270px); display:flex; flex-direction:column; justify-content:center; padding:24px 14px}
+  .od-huge{font-family:var(--font-en); font-size:clamp(30px, 8.5vw, 46px); line-height:1.35; font-weight:700; word-break:break-word; color:var(--ink)}
+  .od-phase{font-family:var(--font-round); font-size:20px; font-weight:800; margin-bottom:14px; color:var(--leaf-deep)}
+  .od-phase.say{color:var(--apple)}
+  .odpick{display:flex; flex-direction:column; gap:10px; margin-top:12px}
+  .odpick .btn{font-size:20px; padding:18px 10px}
   .od-note{font-family:var(--font-round); font-size:12.5px; color:var(--muted); margin-top:10px; line-height:1.7}
   /* ===== 2026-10-13 新機能3つ：🎬動画みた✅／📷ホワイトボード／🐾あしあと ===== */
   .vid-row,.wb-row{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:10px 12px; margin:0 0 10px; box-shadow:var(--shadow-sm)}
@@ -458,8 +495,9 @@
       <div id="contBar"></div>
       <div class="tiles" id="tiles"></div>
       <div id="pendBar"></div>
-      <div class="sec-label">📚 ほかの レッスン</div>
+      <div class="sec-label" id="secLbl">📚 ほんを えらぼう</div>
       <div class="booktiles" id="bookbar"></div>
+      <div id="bookHead"></div>
       <div class="unitbar" id="unitbar"></div>
       <div id="lessonList"></div>
     </section>
@@ -616,6 +654,9 @@
     {id:"hw_上級_5",book:"UFLI ハートワード",unit:"上級",title:"上級⑤",sub:"♥＝心で覚える文字",badge:"🫐",mode:"heart",words:[{en:"guy",hw:[[1, 3]],ja:"男の人",ex:"that guy",spell:true},{en:"guard",hw:[[1, 4]],ja:"守る",ex:"",spell:true},{en:"journey",hw:[[1, 4]],ja:"旅",ex:"",spell:true},{en:"journal",hw:[[1, 4], [5, 6]],ja:"日記",ex:"",spell:true},{en:"muscle",hw:[[2, 4]],ja:"筋肉",ex:"",spell:true},{en:"answer",hw:[[3, 4]],ja:"答え",ex:"the right answer",spell:true},{en:"island",hw:[[1, 2], [3, 4]],ja:"島",ex:"",spell:true},{en:"science",hw:[[0, 2], [3, 4], [5, 6]],ja:"科学",ex:"",spell:true},{en:"machine",hw:[[1, 5], [6, 7]],ja:"機械",ex:"",spell:true},{en:"character",hw:[[0, 5]],ja:"せいかく／文字",ex:"",spell:true}]},
     {id:"hw_上級_6",book:"UFLI ハートワード",unit:"上級",title:"上級⑥",sub:"♥＝心で覚える文字",badge:"🍓",mode:"heart",words:[{en:"favorite",hw:[[3, 5], [7, 8]],ja:"お気に入りの",ex:"",spell:true},{en:"breakfast",hw:[[2, 4]],ja:"朝ごはん",ex:"",spell:true},{en:"February",hw:[[5, 7]],ja:"2月",ex:"in February",spell:true}]}
   ];
+  // 2026-12-05 ハートワードも 入門/初級/中級/上級 → Level 1〜4（表示名だけ。レッスンID hw_入門_1 等＝記録のキーは そのまま）
+  (function(){ var LV={"入門":"Level 1","初級":"Level 2","中級":"Level 3","上級":"Level 4"};
+    HEART_LESSONS.forEach(function(l){ var u=LV[l.unit]; if(!u) return; l.title=String(l.title).replace(l.unit,u+" "); l.unit=u; }); })();
   LESSONS=LESSONS.concat(HEART_LESSONS);
 
   // ===== 音読クエスト（本文はシート「音読」が正。これは通信失敗時のフォールバック） =====
@@ -645,7 +686,7 @@
       else if(bk!=="UFLI BOOK" || !/^l\d/.test(String(l.id||""))) return; // 単語：UFLI BOOK（id l8〜）だけ（中学651・NH2は触らない）
       var m=String(l.unit||"").match(/(\d+)([a-z]?)/), n=m?+m[1]:(+l.order||0), br=m?m[2]:"";
       if(n){ l.lnum="L"+n+br;
-        l.unit = n<=32?"入門":n<=55?"初級":n<=94?"中級":"上級";
+        l.unit = n<=32?"Book 1":n<=55?"Book 2":n<=94?"Book 3":"Book 4"; // 2026-12-05 小学生は漢字が読めない→ 入門/初級/中級/上級 を Book 1〜4 に
         if(String(l.title).indexOf("L"+n)!==0) l.title="L"+n+br+"「"+l.title+"」";
       }
     });
@@ -678,7 +719,7 @@
   // 旧「きく」ステージは「きく＆リピート」の入口（ぜんぶ聞く画面→そのままリピートへ）に統合
   var STAGES_ONDOKU=[
     {id:"repeat",nm:"きく＆リピート",sb:"聞いて 1文ずつまねる",fr:"🔁",day:"Step1"},
-    {id:"shadow",nm:"シャドー",sb:"かぶせて言う",fr:"🌊",day:"Step2"},
+    {id:"shadow",nm:"忍者読み",sb:"お手本に かくれて ついていく",fr:"🥷",day:"Step2"}, // 2026-12-05 シャドー→忍者読み
     {id:"check",nm:"チェック",sb:"🎤 読めたか判定",fr:"🎤",day:"Step3"}
   ];
   // 中学651ワードクエスト（UFLI読み順・レッスンID uf01〜）は5レベル：読む→意味→きいて書く→言う→書く
@@ -1845,11 +1886,20 @@
     if(!state.selectedBook || books.indexOf(state.selectedBook)<0) state.selectedBook=(CT&&books.indexOf(CT.book||"その他")>=0)?(CT.book||"その他"):books[0];
     // 教材＝絵つきタイル3つ（📖UFLI BOOK／🩷ハートワード／🏫New Horizon）。コース外は🔒（タップで案内）
     var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖","UFLI BOOK"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
-    var bb=$("#bookbar"); bb.innerHTML=""; bb.style.display = books.length>1 ? "grid" : "none";
+    // 2026-12-05 ひろみさん：ほんを えらぶ画面 と その ほんの中身 を わける（UFLI BOOK を おしたら UFLI BOOK だけ・ほかの タイルは 出さない）
+    if(books.length<=1) BOOK_OPEN=true;
+    var bb=$("#bookbar"); bb.innerHTML=""; bb.style.display = (!BOOK_OPEN && books.length>1) ? "grid" : "none";
+    $("#secLbl").style.display = BOOK_OPEN ? "none" : "";
     books.forEach(function(b){ var t=document.createElement("button"); var bi=bookIcon(b); var lk=bookRank(b)>courseRank();
-      t.className="btile"+(b===state.selectedBook?" on":"")+(lk?" locked":"");
+      t.className="btile"+(lk?" locked":"");
       t.innerHTML='<span class="bi">'+(lk?'🔒':bi[0])+'</span><span class="bn">'+bi[1]+'</span>';
-      t.onclick=function(){ if(lk){ showLockedModal({book:b}); return; } state.selectedBook=b; state.selectedUnit=null; save(); renderLessons(); }; bb.appendChild(t); });
+      t.onclick=function(){ if(lk){ showLockedModal({book:b}); return; } if(state.selectedBook!==b){ state.selectedBook=b; state.selectedUnit=null; } BOOK_OPEN=true; save(); renderLessons();
+        try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }; bb.appendChild(t); });
+    var bh=$("#bookHead"); bh.innerHTML="";
+    if(!BOOK_OPEN){ $("#unitbar").innerHTML=""; $("#unitbar").style.display="none"; return; } // ほんを えらぶ画面：タイルだけ
+    if(books.length>1){ var bi0=bookIcon(state.selectedBook);
+      bh.innerHTML='<div class="bookhead"><button class="btn ghost bh-back" id="bhBack">‹ ほかの ほん</button><div class="bh-name">'+bi0[0]+' '+bi0[1]+'</div></div>';
+      $("#bhBack").onclick=function(){ BOOK_OPEN=false; state.jumpN=null; save(); renderLessons(); try{ $("#secLbl").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} }; }
     // Lv2：選択中の教科書のユニット チップ
     var inBook=ordered.filter(function(L){return (L.book||"その他")===state.selectedBook;});
     var units=[]; inBook.forEach(function(L){ var u=L.unit||"その他"; if(units.indexOf(u)<0)units.push(u); });
@@ -1922,7 +1972,9 @@
   }
   function toastMsg(t){ var m=$("#modal"); m.innerHTML='<div class="big-fruit">🔎</div><h2>'+t+'</h2><button class="btn go" id="ok" style="margin-top:12px">わかった！</button>'; $("#overlay").classList.add("on"); $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); }; }
 
-  function openLesson(id){ var L=LESSONS.filter(function(l){return l.id===id})[0]; if(!L) return; if(lockedLesson(L)){ showLockedModal(L); return; } state.lastLesson=id; save(); LES=L; LS=lstate(id); renderHome(); show("home"); }
+  var BOOK_OPEN=false; // 一覧で ほんを ひらいているか（ひらいたら その ほんの中身だけ）
+  function openLesson(id){ var L=LESSONS.filter(function(l){return l.id===id})[0]; if(!L) return; if(lockedLesson(L)){ showLockedModal(L); return; } state.lastLesson=id;
+    var W0=pairedWord(L)||L; state.selectedBook=W0.book||"その他"; state.selectedUnit=W0.unit||"その他"; BOOK_OPEN=true; /* もどったら その ほんの中身 */ save(); LES=L; LS=lstate(id); renderHome(); show("home"); }
   // ===== ▶ つづきから（2026-09-10）：さいごにやったレッスンが🦋前ならそれ、🦋済みならその次の未完了。何もなければ一覧の先頭の未完了 =====
   function lessonCandidates(){ return orderedLessons().filter(function(L){ return !pairedWord(L) && !lockedLesson(L); }); }
   function lessonNum(L){ var m=/^(?:od_)?l(\d+)([a-z]?)$/.exec(String(L.id||"")); return m?{n:+m[1],br:m[2]}:null; }
@@ -2168,34 +2220,49 @@
     var w=cur.items[cur.i], b=$("#stageBody"); cur.stepDone=false; cur.stepWrong=false;
     var myStep=++stepSeq;
     if(LES.mode==="heart"){
-      if(cur.id==="read")renderReadHeart(w); else if(cur.id==="meaning")renderMeaningHeart(w); else renderWriteHeart(w);
+      if(cur.id==="read")renderReadHeart(w); else if(cur.id==="meaning")renderMeaningHeart(w); else renderTileWrite(w); // 書く＝もじタイル（2026-12-05）
       $("#stageBody").querySelectorAll("[data-say]").forEach(function(x){x.onclick=function(){say(x.dataset.say)}});
       return;
     }
     if(cur.id==="read"){
+      // 2026-12-05 ひろみさん：①こえに だして よむ → ②こたえを きいて たしかめる → ③どっちだった？
+      //   こたえを きくまで ③の ボタンは 出さない（きかずに「よめた」に しない）
       b.innerHTML='<div class="card"><div class="ipa en">'+w.ipa+'</div>'+
         '<div class="word big">'+wordHTML(w)+'</div>'+
         (w.hint?'<div class="hint">💡 '+w.hint+'</div>':'')+
-        '<button class="spk" data-say="'+w.en+'">🔊 答えを聞く</button>'+
-        '<div class="ja small">'+w.ja+'</div></div>'+
-        '<div class="actions"><button class="btn ghost" id="a2">聞いてから読めた</button>'+
-        '<button class="btn go" id="a1">パッと読めた！</button></div>';
+        '<div id="rdAns" class="hidden">'+(w.ja?'<div class="readans">'+rubyJa(w.ja)+'</div>':'')+'</div>'+
+        '<div class="steps">'+
+          '<div class="stp now" id="st1"><span class="n">1</span>こえに だして よんでみよう</div>'+
+          '<div class="stp-arrow">⬇</div>'+
+          '<div class="stp" id="st2"><span class="n">2</span>こたえを きこう<button class="spk" id="rdHear">🔊 きく</button></div>'+
+          '<div class="stp-arrow hidden" id="ar3">⬇</div>'+
+          '<div class="stp now hidden" id="st3"><span class="n">3</span>どうだった？ えらんでね</div>'+
+        '</div></div>'+
+        '<div class="actions hidden" id="rdAct"><button class="btn ghost" id="a2">きいてから よめた</button>'+
+        '<button class="btn go" id="a1">パッと よめた！</button></div>';
+      $("#rdHear").onclick=function(){ say(w.en);
+        if(!$("#rdAct").classList.contains("hidden")) return;
+        $("#rdAns").classList.remove("hidden"); $("#st1").classList.remove("now"); $("#st2").classList.remove("now");
+        $("#ar3").classList.remove("hidden"); $("#st3").classList.remove("hidden"); $("#rdAct").classList.remove("hidden");
+        clearNudge(); try{ $("#rdAct").scrollIntoView({behavior:"smooth", block:"nearest"}); }catch(e){} };
       $("#a1").onclick=function(){ if(cur.stepDone)return; cur.stepDone=true; award("perfect"); sfx.correct(); next(); };
       $("#a2").onclick=function(){ if(cur.stepDone)return; cur.stepDone=true; award("ok"); sfx.correct(); next(); };
     }
     else if(cur.id==="meaning"){
-      var others=shuffle(LES.words.filter(function(x){return x.ja!==w.ja})).slice(0,3).map(function(x){return x.ja});
+      var others=[]; shuffle(LES.words).forEach(function(x){ if(x.ja && x.ja!==w.ja && others.indexOf(x.ja)<0) others.push(x.ja); }); others=others.slice(0,3); // 2026-12-05 訳のない語（空ボタン）・同じ訳の重複を出さない
       var choices=shuffle([w.ja].concat(others));
       b.innerHTML='<div class="card"><div class="word big">'+wordHTML(w)+'</div>'+
-        '<button class="spk" data-say="'+w.en+'">🔊</button><div class="q">意味はどれ？</div></div>'+
-        '<div class="choices">'+choices.map(function(c){return '<button class="choice" data-c="'+c.replace(/"/g,'&quot;')+'">'+c+'</button>'}).join('')+'</div>';
+        '<button class="spk" data-say="'+w.en+'">🔊</button><div class="q" id="mq" style="font-size:17px">いみは どれ？</div><div id="mans" class="hidden"></div></div>'+
+        '<div class="choices bigc">'+choices.map(function(c){return '<button class="choice" data-c="'+c.replace(/"/g,'&quot;')+'">'+rubyJa(c)+'</button>'}).join('')+'</div>';
       say(w.en);
       b.querySelectorAll(".choice").forEach(function(btn){
         btn.onclick=function(){
           if(cur.stepDone)return; cur.stepDone=true; var ok=btn.dataset.c===w.ja;
           b.querySelectorAll(".choice").forEach(function(x){ x.style.pointerEvents="none"; if(x.dataset.c===w.ja)x.classList.add("right"); });
+          $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
+          $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
           if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
-          setTimeout(next,850);
+          setTimeout(next, ok?950:1500);
         };
       });
     }
@@ -2212,7 +2279,7 @@
       };
     }
     else if(cur.id==="listenwrite"){ renderWriteHeart(w); }
-    else if(cur.id==="write"){ if(isBook(LES) || !String(w.ja||"").trim()) renderWriteHeart(w); else renderWrite(w); } // UFLI BOOKの単語・訳なし語は「🔊聞いて書く」（NH2は日本語→英語）
+    else if(cur.id==="write"){ if(isBook(LES)) renderTileWrite(w); else if(!String(w.ja||"").trim()) renderWriteHeart(w); else renderWrite(w); } // UFLI BOOK＝🔊きいて もじタイルを ならべる（2026-12-05）／NH2は日本語→英語 // UFLI BOOKの単語・訳なし語は「🔊聞いて書く」（NH2は日本語→英語）
     $("#stageBody").querySelectorAll("[data-say]").forEach(function(x){ x.onclick=function(){ say(x.dataset.say); }; });
   }
 
@@ -2298,15 +2365,18 @@
     }
     return out;
   }
+  // 2026-12-05：意味の ふりがなは audio/ruby.json（単語シートの 意味から 自動で 作る・auto_audio.py）。無い時は 上の辞書
+  var JA_RUBY=null;
+  function rubyJa(s){ s=String(s==null?"":s); return (JA_RUBY && JA_RUBY[s]) || jaRuby(escH(s)); }
   function renderMeaningHeart(w){
     var b=$("#stageBody");
     var pool=[]; LESSONS.forEach(function(L){ if(L.mode==="heart") L.words.forEach(function(x){ if(x.ja && x.ja!==w.ja && pool.indexOf(x.ja)<0) pool.push(x.ja); }); });
     var others=shuffle(pool).slice(0,3);
     var choices=shuffle([w.ja].concat(others));
     b.innerHTML='<div class="card"><div class="word big heartword" style="font-size:34px">'+heartHTML(w)+'</div>'+
-      '<button class="spk" data-say="'+w.en+'">🔊</button><div class="q" id="mq">意味はどれ？</div>'+
+      '<button class="spk" data-say="'+w.en+'">🔊</button><div class="q" id="mq" style="font-size:17px">いみは どれ？</div>'+
       '<div id="mans" class="hidden"></div></div>'+
-      '<div class="choices">'+choices.map(function(c){return '<button class="choice" data-c="'+String(c).replace(/"/g,'&quot;')+'">'+jaRuby(c)+'</button>'}).join('')+'</div>';
+      '<div class="choices bigc">'+choices.map(function(c){return '<button class="choice" data-c="'+String(c).replace(/"/g,'&quot;')+'">'+rubyJa(c)+'</button>'}).join('')+'</div>';
     say(w.en);
     b.querySelectorAll(".choice").forEach(function(btn){
       btn.onclick=function(){
@@ -2314,7 +2384,7 @@
         b.querySelectorAll(".choice").forEach(function(x){ x.style.pointerEvents="none"; if(x.dataset.c===w.ja)x.classList.add("right"); });
         // 正解でも間違いでも、正答（日本語の意味）を大きくハッキリ見せる
         $("#mq").textContent = ok ? "せいかい！ 🎉" : "せいかいは こちら 💎";
-        $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+jaRuby(w.ja)+'</div>';
+        $("#mans").className=""; $("#mans").innerHTML='<div class="ja big" style="color:var(--good);margin-top:2px">'+rubyJa(w.ja)+'</div>';
         if(ok){ award("perfect"); sfx.correct(); } else{ btn.classList.add("gem"); award("treasure"); sfx.treasure(); }
         setTimeout(next,1300);
       };
@@ -2359,6 +2429,75 @@
     $("#wc").onclick=check; inp.onkeydown=function(e){ if(e.key==="Enter")check(); }; // onkeydown=置き換え（再利用でも重複しない）
   }
 
+  // ===== きいて ならべる（2026-12-05 ひろみさん：きいて書くは 小学生に むずかしい → もじタイルを スライドして ことばを つくる） =====
+  //   タイルは 指で スライドして わくへ もっていく（タップでも つぎの あいている わくへ 入る）。わくを タップすると もどる。
+  //   ぜんぶ うまったら 自動で こたえあわせ。まちがえた わくは 赤 → タイルが もどる（あっている わくは そのまま）。
+  function renderTileWrite(w){
+    var b=$("#stageBody"), word=String(w.en);
+    var chars=word.split(""), isL=function(c){ return /[A-Za-z]/.test(c); };
+    var letters=[]; chars.forEach(function(c,i){ if(isL(c)) letters.push({c:c,i:i}); });
+    var order=shuffle(letters.map(function(_,k){return k;}));
+    if(letters.length>1 && order.every(function(v,k){ return letters[v].c.toLowerCase()===letters[k].c.toLowerCase(); })) order.push(order.shift()); // そのままの順は さける
+    var sm=letters.length>7?" sm":"";
+    var modelBig=function(st){ return '<div class="word big heartword" style="'+st+'">'+(ufliHTML(w)||heartHTML(w))+'</div>'; };
+    b.innerHTML='<div class="card"><div class="q" style="font-size:18px;font-weight:700;color:var(--ink)">🔊 きいて、もじを ならべて ことばを つくろう</div>'+
+      '<div class="tslots'+sm+'" id="tSlots">'+chars.map(function(c,i){ return isL(c)?'<div class="tslot" data-i="'+i+'"></div>':(c===" "?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(c)+'</div>'); }).join("")+'</div>'+
+      '<div class="fb" id="fb"></div><div id="hans"></div>'+
+      '<div class="ttray'+sm+'" id="tTray">'+order.map(function(k){ return '<button class="ttile" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div></div>'+
+      '<div class="actions"><button class="btn ghost" id="wh">🔊 もう一回 きく</button><button class="btn ghost" id="tClr">↩ やりなおす</button></div>';
+    setTimeout(function(){ say(w.en); },250);
+    $("#wh").onclick=function(){ say(w.en); };
+    var slots=[].slice.call(b.querySelectorAll(".tslot[data-i]")), filled=slots.map(function(){return null;});
+    function place(tile, si){
+      if(si==null || si<0) si=filled.indexOf(null);
+      if(si<0 || filled[si]) return false;
+      filled[si]=tile; tile.classList.add("used"); slots[si].textContent=tile.textContent; slots[si].classList.add("fill"); sfx.tap();
+      if(filled.indexOf(null)<0) setTimeout(check,250);
+      return true;
+    }
+    function unplace(si){ var t=filled[si]; if(!t || slots[si].classList.contains("lock")) return; filled[si]=null; t.classList.remove("used"); slots[si].textContent=""; slots[si].className="tslot"; }
+    slots.forEach(function(s,si){ s.onclick=function(){ if(!cur.stepDone) unplace(si); }; });
+    $("#tClr").onclick=function(){ if(cur.stepDone) return; slots.forEach(function(_,si){ unplace(si); }); };
+    function slotAt(x,y){ var el=document.elementFromPoint(x,y); el=(el&&el.closest)?el.closest(".tslot[data-i]"):null; return el?slots.indexOf(el):-1; }
+    b.querySelectorAll(".ttile").forEach(function(t){
+      t.addEventListener("pointerdown", function(e){
+        if(cur.stepDone || t.classList.contains("used")) return;
+        e.preventDefault();
+        var r=t.getBoundingClientRect(), sx=e.clientX, sy=e.clientY, moved=false, ghost=null, hot=null;
+        function mv(ev){ var dx=ev.clientX-sx, dy=ev.clientY-sy;
+          if(!moved && Math.abs(dx)+Math.abs(dy)>8){ moved=true; ghost=t.cloneNode(true); ghost.classList.add("drag");
+            ghost.style.left=r.left+"px"; ghost.style.top=r.top+"px"; ghost.style.width=r.width+"px"; ghost.style.height=r.height+"px";
+            document.body.appendChild(ghost); t.style.opacity=".3"; }
+          if(moved){ ghost.style.left=(r.left+dx)+"px"; ghost.style.top=(r.top+dy)+"px";
+            if(hot!=null) slots[hot].classList.remove("hot");
+            var si=slotAt(ev.clientX,ev.clientY); hot=(si>=0 && !filled[si])?si:null; if(hot!=null) slots[hot].classList.add("hot"); } }
+        function up(ev){ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.removeEventListener("pointercancel",up);
+          if(ghost && ghost.parentNode) ghost.parentNode.removeChild(ghost); t.style.opacity=""; if(hot!=null) slots[hot].classList.remove("hot");
+          if(ev.type==="pointercancel") return;
+          if(!moved){ place(t,null); return; }
+          var si=slotAt(ev.clientX,ev.clientY); if(si>=0 && !filled[si]) place(t,si); }
+        document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); document.addEventListener("pointercancel",up);
+      });
+    });
+    function check(){
+      if(cur.stepDone || filled.indexOf(null)>=0) return; var fb=$("#fb"), ok=true;
+      slots.forEach(function(s,si){ var want=word.charAt(+s.dataset.i), got=filled[si]?filled[si].textContent:""; var good=got.toLowerCase()===want.toLowerCase();
+        s.classList.toggle("ok",good); s.classList.toggle("ng",!good); if(!good) ok=false; });
+      if(ok){
+        cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
+        fb.className=k==="treasure"?"fb gem":"fb ok"; fb.innerHTML=k==="treasure"?"できた！ 💎おたからGET":"せいかい！ 🎉";
+        $("#hans").innerHTML=modelBig('font-size:52px;color:var(--good)');
+        say(w.en); flashOK(k==="treasure"?"💎 できた！":"⭕ せいかい！");
+        award(k); (k==="treasure"?sfx.treasure:sfx.correct)(); setTimeout(next,1400);
+      } else {
+        if(!cur.stepWrong){ cur.stepWrong=true; sfx.treasure(); }
+        fb.className="fb gem"; fb.innerHTML="💎 あかい ところを なおそう（せいかいは これ）";
+        $("#hans").innerHTML=modelBig('font-size:44px');
+        setTimeout(function(){ slots.forEach(function(s,si){ if(s.classList.contains("ng")) unplace(si); else s.classList.add("lock"); }); },900);
+      }
+    }
+  }
+
   // ===== 音読クエスト（きく・リピート・シャドー・チェック） =====
   // 🎤チェックだけは、GASの画面内でマイクが使えない（Google側の制限）ため、
   // GitHub Pages の判定ページを新しいタブで開く。結果は postMessage とシート送信で戻る。
@@ -2383,6 +2522,7 @@
         (j[k]||[]).forEach(function(e){ if(e&&e.en&&e.f) m[normEnA(e.en)]={f:AUDIO_BASE+e.f, s:(e.s?AUDIO_BASE+e.s:null)}; });
       });
       AUDIO_MAP=m;
+      fetch(AUDIO_BASE+"audio/ruby.json?t="+Date.now(), {cache:"no-store"}).then(function(r){return r.json()}).then(function(rj){ JA_RUBY=rj||null; }).catch(function(){});
       var w={}; Object.keys((j&&j._words)||{}).forEach(function(k){ w[k]=AUDIO_BASE+j._words[k]; });
       WORD_AUDIO=w;
     }).catch(function(){});
@@ -2486,8 +2626,7 @@
     cur=null; // 単語ステージの残り状態でナッジ判定が誤作動しないように
     sfx.start(); show("stage");
     // 「きく」は独立ステージから「きく＆リピート」の入口に統合（はじめから のときだけ ぜんぶ聞く画面→そのままリピートへ）
-    if(id==="repeat" && !(start>0) && !rz) odListen(meta, 0, function(){ odRepeat(meta, 0, null); });
-    else if(id==="repeat") odRepeat(meta, start, rz);
+    if(id==="repeat") odRepeat(meta, start, rz); // 2026-12-05「ぜんぶ聞く」は なし → 1文きいて 1文まねる
     else if(id==="listen") odListen(meta, start);
     else if(id==="shadow") odShadow(meta, start);
     else odCheck(meta);
@@ -2530,15 +2669,19 @@
     var S=LES.sents, i=start||0, hard=(rz&&rz.hard)||0;
     (function step(){
       if(i>=S.length){ save(); odFinish(meta, hard===0?3:2, (hard>0?("💎 むずかしかった文が "+hard+" つ。もう一回やると ⭐⭐⭐！"):"ぜんぶ言えた！すごい 🎉")+"<br>スコア +"+(S.length*10)+(hard>0?("　💎おたから +"+hard):"")); return; }
-      var s=S[i], b=$("#stageBody"); odSetBar(i,S.length,meta); odSaveResume("repeat", i, S.length, {hard:hard}); armNudge();
+      var s=S[i], b=$("#stageBody"); odSetBar(i,S.length,meta); odSaveResume("repeat", i, S.length, {hard:hard}); clearNudge();
+      var g=++odGen; // 2026-12-05 1文ずつ 画面いっぱいに 大きく：👂きく → 🔁まねして いう
       b.innerHTML=rateBar()+
-        '<div class="card"><div class="q">👂 聞いて → 🔁 まねして言おう</div>'+
-        '<div class="od-big en">'+escT(s.en)+'</div>'+(s.ja?'<div class="ja small">'+escT(s.ja)+'</div>':'')+
-        '<button class="spk" id="odAgain">🔊 もう一回聞く</button></div>'+
-        '<div class="actions"><button class="btn ghost" id="odHard">むずかしい 💎</button><button class="btn go" id="odSaid">言えた ⭕</button></div>';
+        '<div class="card od-full"><div class="od-phase" id="odPh">👂 きいてね</div>'+
+        '<div class="od-huge">'+escT(s.en)+'</div>'+(s.ja?'<div class="ja small" style="font-size:17px;margin-top:12px">'+escT(s.ja)+'</div>':'')+
+        '<button class="spk" id="odAgain" style="margin-top:18px;font-size:17px">🔊 もう一回 きく</button></div>'+
+        '<div class="actions"><button class="btn ghost" id="odHard">むずかしい 💎</button><button class="btn go" id="odSaid">いえた ⭕</button></div>';
       bindRate();
-      setTimeout(function(){ sayEn(s.en); },250);
-      $("#odAgain").onclick=function(){ sayEn(s.en); };
+      var sayNow=function(){ if(g!==odGen) return; var ph=$("#odPh"); if(ph){ ph.className="od-phase"; ph.textContent="👂 きいてね"; }
+        sayEn(s.en, state.odRate, function(){ if(g!==odGen) return; var p=$("#odPh"); if(p){ p.className="od-phase say"; p.textContent="🔁 まねして いってみよう！"; }
+          var d=$("#odSaid"); if(d) d.classList.add("nudge"); }); };
+      setTimeout(sayNow,250);
+      $("#odAgain").onclick=sayNow;
       $("#odSaid").onclick=function(){ sfx.correct(); state.score+=10; popPoints(10,0); LS.grow++; i++; step(); };
       $("#odHard").onclick=function(){ sfx.treasure(); gemsAdd(1); popGem(); state.score+=10; hard++; LS.grow++; i++; step(); };
     })();
@@ -2548,8 +2691,8 @@
   function odShadow(meta, start){
     var S=LES.sents, b=$("#stageBody"), laps=0; odSetBar(start||0,S.length,meta);
     b.innerHTML=rateBar()+
-      '<div class="card"><div class="q">🌊 音のすぐうしろを、影みたいについて言おう</div>'+
-      '<div class="od-big en" id="odNow" style="min-height:80px">'+(start>0?'▶ をおすと '+(start+1)+'ぶんめから':'▶ をおしてスタート')+'</div>'+
+      '<div class="card"><div class="q" style="font-size:16px;font-weight:700;color:var(--ink)">🥷 忍者みたいに、お手本の すぐうしろに かくれて ついて よもう</div>'+
+      '<div class="od-huge" id="odNow" style="min-height:120px;margin-top:10px">'+(start>0?'▶ をおすと '+(start+1)+'ぶんめから':'▶ をおしてスタート')+'</div>'+
       '<div class="ja small" id="odNowJa"></div></div>'+
       '<div class="actions"><button class="btn go" id="odGo">▶ スタート</button><button class="btn ghost" id="odStop2">⏹ とめる</button></div>'+
       '<div class="od-note">💡 はじめは 🐢ゆっくり がおすすめ。とちゅうで止まらず、ついていくのがコツ。さいごまで言えた回数：<b id="odLaps">0</b></div>'+
@@ -2590,43 +2733,28 @@
   }
   // いま ひらいた チェックが「えらんだ文だけ」だったか（同じ本・30分いない）
   function odPartialFor(id){ var p=state.odPart; if(!p || p.id!==id || !(p.n<p.total) || Date.now()-(p.t||0)>30*60000) return null; return p; }
+  // 2026-12-05 ひろみさん：3ぶんの1／はんぶん／ぜんぶ の3つ。えらんだら すぐ チェックが はじまる（「はじめる」を 2回 おさない）
+  function odCheckOpts(total){
+    if(total<=3) return [{k:"all",n:total,lb:"ぜんぶ"}];
+    var o=[{k:"third",n:Math.ceil(total/3),lb:"3ぶんの1"},{k:"half",n:Math.ceil(total/2),lb:"はんぶん"}], out=[];
+    o.forEach(function(x){ if(x.n<total && !out.some(function(y){return y.n===x.n;})) out.push(x); });
+    out.push({k:"all",n:total,lb:"ぜんぶ"}); return out;
+  }
   function odCheck(meta){
     var b=$("#stageBody"), S=LES.sents||[], total=S.length; odSetBar(0,total,meta);
-    var opts=OD_PICKS.filter(function(k){return k<total});
-    var n=state.odPickN; if(n!=null && n!=="all" && opts.indexOf(n)<0) n=null;
-    if(n==null) n=(total>5?5:"all"); // はじめては 5文（5文いかの本は ぜんぶ）
-    if(!opts.length) n="all";
-    var chips=opts.map(function(k){ return '<button class="uchip" data-n="'+k+'">'+k+'文</button>'; }).join("")+
-      '<button class="uchip" data-n="all">ぜんぶ（'+total+'文）</button>';
+    var opts=odCheckOpts(total);
     b.innerHTML='<div class="card"><div style="font-size:52px">🎤</div>'+
-      '<h2 style="font-size:20px">音読チェック</h2>'+
-      (opts.length?('<div class="od-note" style="text-align:center;margin-top:4px"><b>なん文 よむ？</b></div>'+
-        '<div class="od-tools" id="odPick" style="justify-content:center;margin-top:6px">'+chips+'</div>'+
-        '<div id="odPickList" class="od-note" style="text-align:left"></div>'):'')+
-      '<div class="od-note" style="text-align:left">1文ずつマイクにむかって読むよ。<b>どの単語が読めたか</b>、みどり✓と赤✗でわかる！<br><br>'+
-      '① ボタンをおすと <b>新しい画面</b> がひらくよ<br>'+
-      '② 「マイクの使用を許可しますか？」→ <b>許可</b> をえらんでね（まいかい きかれる ときは、その画面の 🔔 を見てね）<br>'+
-      '③ おわったら、この画面にもどってきてね</div></div>'+
-      '<div class="actions"><button class="btn go" id="odOpen">🎤 チェックをはじめる</button></div>';
-    var picked=S.slice();
-    function setPick(k){
-      n=k; if(state.odPickN!==k){ state.odPickN=k; save(); }
-      picked=(k==="all")?S.slice():odPickSents(LES,k);
-      document.querySelectorAll("#odPick .uchip").forEach(function(c){ c.classList.toggle("on", String(c.dataset.n)===String(k)); });
-      var lst=$("#odPickList");
-      if(lst){ lst.innerHTML=(k==="all")
-        ? '📖 お話を ぜんぶ よむよ（'+total+'文）。さいごまで よむと 📖よんだ回数が ふえるよ'
-        : '🎯 きょう よむ '+picked.length+'文（このレッスンの ことばが 入っている文）<br>'+picked.map(function(s){ return '・<span class="en">'+escT(s.en)+'</span>'; }).join('<br>')+
-          '<br><span style="opacity:.8">ぜんぶ よむと 📖よんだ回数が ふえるよ</span>'; }
-      var btn=$("#odOpen"); if(btn) btn.textContent=(k==="all")?'🎤 チェックをはじめる（ぜんぶ）':'🎤 '+picked.length+'文で チェックをはじめる';
-    }
-    document.querySelectorAll("#odPick .uchip").forEach(function(c){ c.onclick=function(){ setPick(c.dataset.n==="all"?"all":Number(c.dataset.n)); }; });
-    setPick(n);
-    $("#odOpen").onclick=function(){
+      '<h2 style="font-size:22px">音読チェック</h2>'+
+      '<div class="od-note" style="text-align:center;font-size:17px;margin-top:6px"><b>どれだけ よむ？</b><br>おすと すぐ はじまるよ</div>'+
+      '<div class="odpick">'+opts.map(function(o){ return '<button class="btn '+(o.k==="all"?"go":"ghost")+'" data-k="'+o.k+'">🎤 '+o.lb+'（'+o.n+'文）</button>'; }).join('')+'</div>'+
+      '<div class="od-note" style="text-align:left;font-size:15px;line-height:1.8">・「マイクの使用を許可しますか？」と でたら <b>許可</b> を おしてね<br>・おわったら、この画面に もどってきてね<br>・📖 ぜんぶ よむと「よんだ回数」が ふえるよ</div></div>';
+    b.querySelectorAll(".odpick .btn").forEach(function(btn){ btn.onclick=function(){
+      var o=opts.filter(function(x){ return x.k===btn.dataset.k; })[0]; if(!o) return;
+      var picked=(o.k==="all")?S.slice():odPickSents(LES,o.n);
       var part=(picked.length<total);
-      state.odPart=part?{id:LES.id, n:picked.length, total:total, t:Date.now()}:null; save();
+      state.odPickN=o.k; state.odPart=part?{id:LES.id, n:picked.length, total:total, t:Date.now()}:null; save();
       openCheckPage("", null, part?picked:null);
-    };
+    }; });
   }
   // この画面（クエスト本体）に もどるためのURL（2026-10-14）：判定ページの「クエストにもどる」が window.close() で もどれない時
   //   （LINEの中から Safari に うつった時・ホーム画面の入口から ひらいた時 など＝10/14 保護者さんの報告）に、判定ページが ここへ 自分で もどる。
