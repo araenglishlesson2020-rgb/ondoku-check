@@ -978,7 +978,7 @@
         : '<div class="zk"><span class="ze">❓</span><span class="zn">？？？</span><span class="zc">'+sp.c+'</span></div>'; }).join('')+'</div>'+
       '<button class="btn go" id="ok" style="margin-top:12px">とじる</button>';
     $("#overlay").classList.add("on");
-    m.querySelectorAll(".zk.on").forEach(function(z){ z.onclick=function(){ sayEn(z.dataset.en, 0.9); }; });
+    m.querySelectorAll(".zk.on").forEach(function(z){ z.onclick=function(){ say(z.dataset.en); }; });
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); };
   }
   function renderGrowth(){
@@ -1158,7 +1158,7 @@
         : '<div class="zk"><span class="ze">❓</span><span class="zn">？？？</span><span class="zc">'+f.c+'</span></div>'; }).join('')+'</div>'+
       '<button class="btn go" id="ok" style="margin-top:12px">とじる</button>';
     $("#overlay").classList.add("on");
-    m.querySelectorAll(".zk.on").forEach(function(z){ z.onclick=function(){ sayEn(z.dataset.en, 0.9); }; });
+    m.querySelectorAll(".zk.on").forEach(function(z){ z.onclick=function(){ say(z.dataset.en); }; });
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); };
   }
   function showFoodModal(f, after){
@@ -1169,7 +1169,7 @@
       '<button class="btn go" id="ok" style="margin-top:12px">🔊 いってみる → つぎへ</button>';
     sfx.win(); confetti(); $("#overlay").classList.add("on");
     var said=false;
-    $("#ok").onclick=function(){ if(!said){ said=true; sayEn(f.en, 0.9); $("#ok").textContent="とじる"; return; } $("#overlay").classList.remove("on"); renderFoodBar(); if(after) after(); };
+    $("#ok").onclick=function(){ if(!said){ said=true; say(f.en); $("#ok").textContent="とじる"; return; } $("#overlay").classList.remove("on"); renderFoodBar(); if(after) after(); };
   }
   // ===== 🌳 なかまのもり（週3日で1匹なかまに。集めたなかまはサーバー保存＝消えない） =====
   // 通信に失敗しても なかまバーが消えないよう、最後にもらった一覧を端末にも控えておく
