@@ -419,7 +419,7 @@
   .stp .spk{margin:0 0 0 auto; font-size:17px; padding:10px 16px}
   .readans{margin-top:8px; font-family:var(--font-round); font-size:24px; font-weight:700; color:var(--leaf-deep)}
   .readans ruby rt{font-size:.5em}
-  .tslots{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:16px 0 6px}
+  .tslots{display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:24px 0 6px}
   .tslot{width:46px; height:56px; border-radius:12px; border:2.5px dashed rgba(38,51,27,.3); background:var(--surface2); display:flex; align-items:center; justify-content:center; font-family:var(--font-en); font-size:32px; font-weight:700; color:var(--ink); cursor:pointer}
   .tslot.fill{border-style:solid; border-color:var(--leaf); background:var(--surface)}
   .tslot.fixed{border:none; background:none; width:auto; min-width:14px; cursor:default}
@@ -433,6 +433,9 @@
   .ttile.drag{position:fixed; z-index:200; pointer-events:none; transform:scale(1.12); box-shadow:0 10px 20px rgba(0,0,0,.25); margin:0}
   .tslots.sm .tslot{width:36px; height:48px; font-size:26px}
   .ttray.sm .ttile{width:42px; height:50px; font-size:26px}
+  /* ♥＝心で おぼえる ところ（ハートワード） */
+  .tslot.hh{position:relative} .tslot.hh:not(.ok):not(.ng){border-color:#E85D75} .tslot.hh::before{content:"♥"; position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-size:16px; color:#E85D75; line-height:1}
+  .tslot.hh.fill:not(.ok):not(.ng){color:#E85D75}
   .okwrap .okgo{font-size:19px; padding:17px 10px; animation:okpop .9s ease-in-out infinite}
   @keyframes okpop{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   /* 2026-12-05 音のかたまり（sh・ee…）は はばを ひろく */
@@ -2481,9 +2484,17 @@
     while(out.length<num){ var x=pool[Math.floor(Math.random()*pool.length)]; if(have.indexOf(x)<0 && out.indexOf(x)<0) out.push(x); }
     return out;
   }
+  // ハートワード（said・was…）の ♥の ところ：ハートワードの レッスンの データ（hw）を UFLI BOOK の 同じ 単語にも つかう
+  var HEART_HW=null;
+  function heartHw(en){
+    if(!HEART_HW){ HEART_HW={}; LESSONS.forEach(function(L){ if(L.mode==="heart") (L.words||[]).forEach(function(x){ if(x.hw && x.hw.length) HEART_HW[String(x.en).toLowerCase()]=x.hw; }); }); }
+    return HEART_HW[String(en).toLowerCase()]||null;
+  }
   function renderTileWrite(w){
     var b=$("#stageBody"), word=String(w.en);
-    var units=tileUnits(word, LES.mode!=="heart");
+    var hw=(w.hw && w.hw.length)?w.hw:heartHw(word); // ハートワードは 1もじずつ＋♥
+    var inHw=function(i){ return !!hw && hw.some(function(p){ return i>=p[0] && i<p[1]; }); };
+    var units=tileUnits(word, LES.mode!=="heart" && !hw);
     var letters=[]; units.forEach(function(u,i){ if(u.l) letters.push({c:u.t,i:i}); });
     var nReal=letters.length;
     tileDecoys(units,2).forEach(function(x){ letters.push({c:x,i:-1}); }); // ひっかけ（data-k が nReal いじょう）
@@ -2491,9 +2502,9 @@
     if(nReal>1 && order.slice(0,nReal).every(function(v,k){ return v===k; })) order.push(order.shift()); // そのままの順は さける
     var sm=letters.length>8?" sm":"";
     var wcls=function(t){ return t.length>=3?" w3":(t.length===2?" w2":""); };
-    var modelBig=function(st){ return '<div class="word big heartword" style="'+st+'">'+(ufliHTML(w)||heartHTML(w))+'</div>'; };
+    var modelBig=function(st){ return '<div class="word big heartword" style="'+st+'">'+(hw?heartHTML({en:word,hw:hw}):(ufliHTML(w)||heartHTML(w)))+'</div>'; };
     b.innerHTML='<div class="card"><div class="q" style="font-size:18px;font-weight:700;color:var(--ink)">🔊 きいて、もじを ならべて ことばを つくろう</div>'+
-      '<div class="tslots'+sm+'" id="tSlots">'+units.map(function(u,i){ return u.l?'<div class="tslot" data-i="'+i+'"></div>':(u.gap?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(u.t)+'</div>'); }).join("")+'</div>'+
+      '<div class="tslots'+sm+'" id="tSlots">'+units.map(function(u,i){ return u.l?'<div class="tslot'+(inHw(i)?' hh':'')+'" data-i="'+i+'"></div>':(u.gap?'<div class="tslot gap"></div>':'<div class="tslot fixed">'+escH(u.t)+'</div>'); }).join("")+'</div>'+
       '<div class="fb" id="fb"></div><div id="hans"></div>'+
       '<div class="ttray'+sm+'" id="tTray">'+order.map(function(k){ return '<button class="ttile'+wcls(letters[k].c)+'" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div></div>'+
       '<div class="actions"><button class="btn ghost" id="wh">🔊 もう一回 きく</button><button class="btn ghost" id="tClr">↩ やりなおす</button></div>';
@@ -2547,7 +2558,7 @@
         fb.className="fb gem"; fb.innerHTML="💎 あかい ところを なおそう（せいかいは これ）";
         $("#hans").innerHTML=modelBig('font-size:44px');
         var tray=$("#tTray"); tray.style.pointerEvents="none"; tray.style.opacity=".45"; // 「わかった！」まで タイルは おやすみ
-        okBtn("わかった！ もう一回 ならべる", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
+        okBtn("💎 おたから ゲット！ もう一回 やってみよう", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
           slots.forEach(function(s,si){ if(s.classList.contains("ng")) unplace(si); else s.classList.add("lock"); }); });
       }
     }
