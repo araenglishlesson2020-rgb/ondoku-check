@@ -150,6 +150,16 @@
   .tile b{font-size:17px}
   .tile .tn{font-size:11px; color:var(--muted)}
   .bonusline{font-family:var(--font-round); font-size:13px; font-weight:700; color:var(--leaf-deep); text-align:center; margin-top:4px}
+  /* 🏅 メダル（2026-12-05 ひろみさん：絵が ちいさくて コンプリートが わからない → 大きく・回数ぶん ならべる・きろくに 数を出す） */
+  .medals{display:inline-flex; flex-wrap:wrap; gap:2px; align-items:center; font-size:26px; line-height:1; vertical-align:middle}
+  .medals.big{font-size:44px; gap:4px; justify-content:center}
+  .medals .mx{font-family:var(--font-round); font-size:15px; font-weight:800; color:#a86a00; margin-left:4px}
+  .lesson-card.done .badge{background:linear-gradient(160deg,#ffe9a3,#ffc83d); font-size:34px}
+  .tiles.five{grid-template-columns:repeat(5,1fr); gap:6px}
+  .tile.medal{background:linear-gradient(160deg,#fff5cf,#ffe08a); border-color:#f0c24a}
+  .tile.medal b{font-size:20px; color:#7a4f00}
+  .medal-row{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 2px; border-bottom:1px solid var(--line); font-family:var(--font-round)}
+  .medal-row .nm{font-size:14px; font-weight:700; text-align:left; color:var(--ink)}
   .booktiles{display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:8px}
   .btile{background:var(--surface); border:3px solid var(--leaf); border-radius:22px; padding:14px 6px 12px; display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer; color:var(--ink); min-height:118px; box-shadow:var(--shadow-sm)}
   .btile .bi{font-size:50px; line-height:1.1}
@@ -815,6 +825,20 @@
   // レッスンの「できた回数」＝必須ステージ（単語→本文）ぜんぶを通した回数（いちばん少ないステージの回数）
   function lessonRounds(L){ var P=pairedOndoku(L); var groups=[[L,lstate(L.id)]]; if(P) groups.push([P,lstate(P.id)]);
     var mn=null; groups.forEach(function(g){ reqStages(g[0]).forEach(function(s){ var n=stagePlays(g[1],s.id); mn=(mn===null)?n:Math.min(mn,n); }); }); return mn||0; }
+  // 🏅 メダル（2026-12-05 ひろみさん）：1レッスン コンプリート＝1こ。3回やれば 3こ ならぶ。big＝ホーム/モーダル用の大きいの
+  function medalRow(n,big){ n=Math.max(0,n|0); if(!n) return ""; var MAXS=big?5:6; var s='<span class="medals'+(big?' big':'')+'">';
+    for(var i=0;i<Math.min(n,MAXS);i++) s+='🏅'; if(n>MAXS) s+='<span class="mx">×'+n+'</span>'; return s+'</span>'; }
+  // ぜんぶの レッスンの メダルの合計（やったことの ある レッスンだけ 見る・単語＋本文の ペアは 1つに数える）
+  function totalMedals(){ var t=0, rows=[];
+    orderedLessons().forEach(function(L){ if(pairedWord(L)) return; if(!state.lessons||!state.lessons[L.id]) return; if(!mergedAllDone(L)) return;
+      var n=lessonRounds(L); if(n>0){ t+=n; rows.push({L:L,n:n}); } });
+    return {total:t, rows:rows}; }
+  function showMedals(md){ var m=$("#modal"); md=md||totalMedals();
+    m.innerHTML='<div class="big-fruit">🏅</div><h2>メダル '+md.total+'こ</h2><div class="rscore" style="margin-bottom:6px">レッスンを さいごまで やると 1こ。おなじ レッスンを もう一回 やると ふえるよ</div>'+
+      (md.rows.length?'<div style="max-height:50vh;overflow:auto">'+md.rows.map(function(r){ return '<div class="medal-row"><span class="nm">'+esc(lessonLabel(r.L))+'</span>'+medalRow(r.n)+'</div>'; }).join('')+'</div>'
+        :'<div class="rscore">まだ メダルは ないよ。レッスンを さいごまで やると 1こ もらえるよ</div>')+
+      '<button class="btn go" id="ok" style="margin-top:12px">とじる</button>';
+    $("#overlay").classList.add("on"); $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); }; }
   // 🏅のあとの「🔁 もう一回」＝回数がいちばん少ない必須ステージ（同じなら上から）→ 単語→本文の順で もう一周できる
   function nextRepeatOf(L){ if(nextStageOf(L)) return null; var P=pairedOndoku(L); var groups=[[L,lstate(L.id)]]; if(P) groups.push([P,lstate(P.id)]);
     var best=null; groups.forEach(function(g){ reqStages(g[0]).forEach(function(s){ var n=stagePlays(g[1],s.id); if(!best || n<best.n) best={L:g[0], s:s, n:n}; }); }); return best; }
@@ -1174,7 +1198,7 @@
   function foodPic(f, size){ return '<span class="fpic" style="width:'+size+'px;height:'+size+'px"><img src="'+FOOD_IMG_BASE+f.id+'.png" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.e" data-e="'+f.e+'"></span>'.replace('class="fpic"','class="fpic" data-e="'+f.e+'"'); }
   function foodById(id){ return FOODS.filter(function(f){return f.id===id})[0]; }
   function ownedFoods(){ return (state.foods||[]).map(function(f){return foodById(f.id)}).filter(Boolean); }
-  function foodUnits(id){ var L=(state.lessons||{})[id]||{}; return (L.reads||0)+(L.part||0)+((state.recN||{})[id]||0); }
+  function foodUnits(id){ var L=(state.lessons||{})[id]||{}; return (L.reads||0)+(L.part||0)+((state.recN||{})[id]||0)+(L.wbUnits||0); } // wbUnits＝📷ホワイトボードを おくった数（2026-12-05 ひろみさん「おくると いいことが」）
   // 3回ごとに えらべる数（foodPending）を ふやす。ふえた数を返す（save は よぶ側で）
   function foodCheck(id){
     state.foodClaims=state.foodClaims||{};
@@ -1543,7 +1567,7 @@
     var wb=LS.wb||{}; var msg=PHOTO_MSG[fullTitle(LES)]||"";
     box.innerHTML='<div class="wb-row"><div class="ttl"><span>📷 ホワイトボードを 先生に おくる</span>'+(wb.n?'<span class="cnt">✉️ '+wb.n+'まい</span>':'')+'</div>'+
       '<button class="btn go" id="wbOpen" style="width:100%">📷 しゃしんを とって おくる</button>'+
-      '<div class="wb-note">'+(wb.at?('✉️ '+esc(wb.at)+' に おくったよ（何まいでも おくれるよ）'):'ホワイトボードに かいた字を 先生に 見せよう（いつでもOK）')+
+      '<div class="wb-note">'+(wb.at?('✉️ '+esc(wb.at)+' に おくったよ（何まいでも おくれるよ）'):'ホワイトボードに かいた字を 先生に 見せよう（いつでもOK）')+'<br>📷 1まい おくると 🌍ごちそうに 1つ ちかづくよ'+
       (msg?'<br>💬 先生から：「'+esc(msg)+'」':'')+'</div></div>';
     $("#wbOpen").onclick=openPhoto;
   }
@@ -1579,16 +1603,21 @@
         var d=new Date(); var at=(d.getMonth()+1)+"/"+d.getDate()+" "+d.getHours()+":"+("0"+d.getMinutes()).slice(-2);
         LS.wb={n:((LS.wb&&LS.wb.n)||0)+1, at:at};
         var bonus=(LS.wbDay!==todayStr(0)); if(bonus){ LS.wbDay=todayStr(0); gemsAdd(3); }
-        save(); showPhotoSent(bonus);
+        // 2026-12-05 ひろみさん「おくると いいことが おこるように」：📷1まい＝📖よんだ1回ぶんとして 🌍ごちそうに 近づく（本文のレッスンと 同じ入れもの・3つで ごちそう1つ）
+        var PO=pairedOndoku(LES), FT=PO?lstate(PO.id):LS, FID=PO?PO.id:LES.id;
+        FT.wbUnits=(FT.wbUnits||0)+1; var foodGot=foodCheck(FID);
+        save(); showPhotoSent(bonus, foodGot, FID);
       }).withFailureHandler(fail).savePhoto({name:USER, lesson:fullTitle(LES), word:"ホワイトボード", dataUrl:DU}); }catch(e){ fail(); }
     };
     $("#wbClose").onclick=function(){ $("#overlay").classList.remove("on"); };
   }
-  function showPhotoSent(bonus){
+  function showPhotoSent(bonus, foodGot, fid){
     var m=$("#modal");
-    m.innerHTML='<div class="big-fruit">✅</div><h2>先生に おくったよ！</h2><div class="rscore">'+(bonus?'💎 おたから <b>+3</b><br>':'')+'つぎは クエストへ すすもう</div><button class="btn go" id="ok" style="margin-top:12px">クエストへ すすむ ▶</button>';
-    sfx.win(); $("#overlay").classList.add("on");
-    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); renderHome(); };
+    m.innerHTML='<div class="big-fruit">📬</div><h2>先生に とどいたよ！</h2><div class="rscore" style="line-height:1.8">'+(bonus?'💎 おたから <b>+3</b><br>':'')+
+      (foodGot>0?'🌍 <b>ごちそうを えらべるよ！</b>':('🌍 ごちそうまで '+foodDots(fid)))+'<br>先生が 見て ひとことを おくるよ 💬</div>'+
+      '<button class="btn go" id="ok" style="margin-top:12px">'+(foodGot>0?'🌍 ごちそうを えらぶ ▶':'クエストへ すすむ ▶')+'</button>';
+    sfx.win(); confetti(); $("#overlay").classList.add("on");
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); if(foodGot>0) showFoodPick(function(){ renderHome(); }); else renderHome(); };
   }
 
   // ===== 状態（レッスン別に保存） =====
@@ -1664,6 +1693,7 @@
       if(L1.vidsBonus||L2.vidsBonus) m.vidsBonus=1;
       if(L1.wb||L2.wb){ var w1=L1.wb||{}, w2=L2.wb||{}; m.wb={n:mx(w1.n,w2.n), at:(String(w1.at||"")>=String(w2.at||"")?(w1.at||w2.at||""):w2.at)}; }
       if(L1.wbDay||L2.wbDay) m.wbDay=(String(L1.wbDay||"")>=String(L2.wbDay||""))?(L1.wbDay||L2.wbDay):L2.wbDay;
+      if(L1.wbUnits||L2.wbUnits) m.wbUnits=mx(L1.wbUnits,L2.wbUnits); // 📷→🌍ごちそうの数（2026-12-05）
       if(LN.resume) m.resume=LN.resume; else if((L1.resume||L2.resume)) m.resume=L1.resume||L2.resume;
       out.lessons[id]=m;
     }
@@ -1864,11 +1894,14 @@
     var comp=(typeof COMP!=="undefined"&&COMP)?(COMP.list||[]).length:null, cpend=(typeof COMP!=="undefined"&&COMP&&COMP.pending)||0;
     var own=ownedFoods().length, fpend=state.foodPending||0;
     var recN=(typeof REC_LIST!=="undefined"&&REC_LIST)?REC_LIST.length:Object.keys(state.recSent||{}).length;
+    var md=totalMedals(); tl.classList.add("five"); // 🏅 メダルの数（2026-12-05 ひろみさん）
     tl.innerHTML=
+      '<button class="tile medal" id="tlMedal"><span class="ti">🏅</span><b>'+md.total+'</b><span class="tn">メダル</span></button>'+
       '<button class="tile" id="tlWeek"><span class="ti">🔥</span><b>'+w+'</b><span class="tn">こんしゅう</span></button>'+
       '<button class="tile" id="tlComp"><span class="ti">🌳</span><b>'+(comp==null?'…':comp)+'</b><span class="tn">なかま</span></button>'+
       '<button class="tile" id="tlFood"><span class="ti">🌍</span><b>'+own+'</b><span class="tn">ごちそう</span></button>'+
       '<button class="tile" id="tlRec"><span class="ti">📼</span><b>'+recN+'</b><span class="tn">ろくおん</span></button>';
+    $("#tlMedal").onclick=function(){ showMedals(md); };
     $("#tlWeek").onclick=function(){ if(GROWTH) showGrowthDetail(growthMsg(GROWTH)); else toastMsg("きょう 1つ やると そだつよ"); };
     $("#tlComp").onclick=function(){ if(typeof COMP!=="undefined"&&COMP) showZukan(); else toastMsg("よみこみ中…"); };
     $("#tlFood").onclick=showFoodZukan;
@@ -2103,7 +2136,7 @@
       var starsN=lessonStars(ls,L), starMax=reqStages(L).length*3, gemsN=ls.gems||0;
       if(P){ starsN+=lessonStars(ps,P); starMax+=reqStages(P).length*3; gemsN+=ps.gems||0; }
       var rounds=done?lessonRounds(L):0;
-      var prog = (done?'<span class="rep">🏅 '+rounds+'回 できた</span>':fruits+'　') + '⭐'+starsN+'/'+starMax+'　💎'+gemsN;
+      var prog = (done?medalRow(rounds)+' <span class="rep">'+rounds+'回 できた</span>':fruits+'　') + '⭐'+starsN+'/'+starMax+'　💎'+gemsN; // 🏅は回数ぶん ならべる（2026-12-05）
       var rdN=(P?ps:(L.mode==="ondoku"?ls:null)); if(rdN && rdN.reads) prog+='　📖'+rdN.reads+'回';
       var nxL=nextStageOf(L); if(nxL) prog+='<div class="lc-next">▶ つぎは '+stageLabel(nxL.L,nxL.s)+' '+nxL.s.fr+' '+nxL.s.nm+'</div>';
       else { var rpL=nextRepeatOf(L); if(rpL) prog+='<div class="lc-next">🔁 もう一回（'+(rounds+1)+'回目）→ '+stageLabel(rpL.L,rpL.s)+' '+rpL.s.fr+' '+rpL.s.nm+'</div>'; }
@@ -2194,8 +2227,8 @@
   // ===== ステージホーム =====
   function drawCat(popNew){
     var el=$("#cat"), cc=$("#catcount");
-    if(mergedAllDone(LES,LS)){ el.innerHTML='<div class="bfly">🏅</div>'; var rp0=nextRepeatOf(LES); // 🔁 2回目3回目も くり返す前提の文（2026-10-08）
-      cc.textContent="🏅 "+lessonRounds(LES)+"回 できた！"+(rp0?("　🔁 もう一回 "+stageLabel(rp0.L,rp0.s)+" "+rp0.s.fr+"「"+rp0.s.nm+"」から"):""); $("#goalIcon").textContent="🏅"; return; }
+    if(mergedAllDone(LES,LS)){ var rN=lessonRounds(LES); el.innerHTML=medalRow(rN,true)||'<div class="bfly">🏅</div>'; var rp0=nextRepeatOf(LES); // 🔁 2回目3回目も くり返す前提の文（2026-10-08）／🏅は回数ぶん 大きく（2026-12-05）
+      cc.textContent="🏅 メダル "+rN+"こ（"+rN+"回 できた！）"+(rp0?("　🔁 もう一回 "+stageLabel(rp0.L,rp0.s)+" "+rp0.s.fr+"「"+rp0.s.nm+"」から"):""); $("#goalIcon").textContent="🏅"; return; }
     var n=Math.min(LS.grow,14); var html='<div class="seg head"></div>';
     for(var i=0;i<n;i++){ html+='<div class="seg'+(popNew&&i===n-1?' pop':'')+'"></div>'; }
     el.innerHTML=html;
@@ -3193,8 +3226,9 @@
     var isAll=mergedAllDone(LES,LS) && !isOpt; // 統合レッスンは単語＋本文の必須ぜんぶで🦋（おまけの後には出し直さない）
     var W2=pairedWord(LES), BLS=W2?lstate(W2.id):LS; // 🦋ボーナスの旗は統合レッスンで1つ（単語側に持つ）
     if(isAll && !BLS.masterBonus){ BLS.masterBonus=1; state.score+=50; save(); extra=(extra?extra+"<br>":"")+"🏅 "+(W2?"レッスン":kind)+"マスターボーナス <b>+50</b>"; }
-    var m=$("#modal");
-    m.innerHTML='<div class="big-fruit">'+(isAll?'🏅':meta.fr)+'</div><h2>'+(isAll?kind+'マスター！':meta.nm+' クリア！')+'</h2>'+
+    var m=$("#modal"); var rA=isAll?lessonRounds(LES):0;
+    m.innerHTML='<div class="big-fruit">'+(isAll?(medalRow(rA,true)||'🏅'):meta.fr)+'</div><h2>'+(isAll?kind+'マスター！':meta.nm+' クリア！')+'</h2>'+
+      (isAll?'<div class="rscore">🏅 メダル <b>'+rA+'こめ</b>！</div>':'')+
       '<div class="rstars">'+stars(LS.cleared[meta.id])+'</div>'+
       (extra?'<div class="rscore">'+extra+'</div>':'')+
       '<button class="btn go" id="ok">つぎへ ▶</button>';
@@ -3262,10 +3296,11 @@
     if(isAll && !BLS.masterBonus){ BLS.masterBonus=1; state.score+=50; save(); extra+="<br>🏅 "+(W2?"レッスン":kind)+"マスターボーナス <b>+50</b>"; }
     var showIt=function(){
       if($("#overlay").classList.contains("on")){ setTimeout(showIt, 2500); return; } // ほかの お知らせが 出ている間は 待つ
-      var m=$("#modal");
-      m.innerHTML='<div class="big-fruit">'+(isAll?'🏅':meta.fr)+'</div>'+
+      var m=$("#modal"); var rB=isAll?lessonRounds(L):0;
+      m.innerHTML='<div class="big-fruit">'+(isAll?(medalRow(rB,true)||'🏅'):meta.fr)+'</div>'+
         (fromSheet?'<div class="rscore">🎤 チェックの けっかが とどいたよ！<br><b>'+escT(fullTitle(L))+'</b></div>':'')+
         '<h2>'+(isAll?kind+'マスター！':meta.nm+' クリア！')+'</h2>'+
+        (isAll?'<div class="rscore">🏅 メダル <b>'+rB+'こめ</b>！</div>':'')+
         '<div class="rstars">'+stars(ls.cleared[meta.id])+'</div>'+
         '<div class="rscore">'+extra+'</div>'+
         '<button class="btn go" id="ok">つぎへ ▶</button>';
@@ -3381,8 +3416,9 @@
     if(isAll){
       var mb=""; // ハートワード・統合レッスン（単語＋本文）は最後がどのステージでも🦋ボーナス+50
       if((LES.mode==="heart"||pairedOndoku(LES)||isUfli(LES)) && !LS.masterBonus){ LS.masterBonus=1; state.score+=50; save(); mb="<br>🏅 マスターボーナス <b>+50</b>"; }
-      m.innerHTML='<div class="big-fruit">🏅</div><h2>レッスン コンプリート！</h2><div class="rstars">'+stars(st)+'</div>'+
-        '<div class="rscore">'+fullTitle(LES)+' 全クリア！ スコア '+state.score+mb+'<br>🔁 もう一回やると「◯回できた」が ふえるよ</div><button class="btn go" id="ok">メニューへ 🏡</button>';
+      var rC=lessonRounds(LES);
+      m.innerHTML='<div class="big-fruit">'+(medalRow(rC,true)||'🏅')+'</div><h2>レッスン コンプリート！</h2><div class="rscore">🏅 メダル <b>'+rC+'こめ</b>！</div><div class="rstars">'+stars(st)+'</div>'+
+        '<div class="rscore">'+fullTitle(LES)+' 全クリア！ スコア '+state.score+mb+'<br>🔁 もう一回やると メダルが ふえるよ</div><button class="btn go" id="ok">メニューへ 🏡</button>';
       sfx.win(); confetti();
     } else {
       var ob=""; if(isOpt){ gemsAdd(3); save(); ob="<br>💎 おまけクリア おたから <b>+3</b>"; } // おまけは⭐上限に入れず💎で
