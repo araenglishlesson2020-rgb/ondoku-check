@@ -1807,7 +1807,7 @@
     }catch(e){ LIVE_BUSY=false; }
   }
   setInterval(function(){ liveTick(false); }, 1500);
-  function fullTitle(L){ return [L.book,L.unit,L.title].filter(Boolean).join(" "); }
+  function fullTitle(L){ return [L.book==="UFLI BOOK"?"BOOK":L.book,L.unit,L.title].filter(Boolean).join(" "); } // 2026-12-05 ひろみさん：見せる名前は「BOOK」だけ（データの book 名は UFLI BOOK のまま）
 
   // ===== 🔥 毎日つづけたくなる：ログインボーナス（こんしゅう＝月〜日にやった日数ベース） =====
   // 「れんぞく」は1日あくと1に戻って事実とずれるので廃止。週のくぎりは月曜＝あおむし・なかま配布と同じ。
@@ -1986,11 +1986,11 @@
     var books=[]; ordered.forEach(function(L){ var b=L.book||"その他"; if(books.indexOf(b)<0)books.push(b); });
     var bookPri=function(b){ if(b==="UFLI BOOK")return 0; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return 1; if(b.indexOf("New Horizon")>=0)return 2; return 3; };
     books.sort(function(a,b){ return bookPri(a)-bookPri(b); });
-    var bookLabel=function(b){ if(b==="UFLI BOOK")return "📖 UFLI BOOK（音読）"; if(b.indexOf("ハートワード")>=0)return "🩷 "+b; return "📚 "+b; };
+    var bookLabel=function(b){ if(b==="UFLI BOOK")return "📖 BOOK"; if(b.indexOf("ハートワード")>=0)return "🩷 "+b; return "📚 "+b; };
     var CT=continueTarget(); // ▶ つづきのレッスン（初期表示の教科書・級はこれに合わせる）
     if(!state.selectedBook || books.indexOf(state.selectedBook)<0) state.selectedBook=(CT&&books.indexOf(CT.book||"その他")>=0)?(CT.book||"その他"):books[0];
     // 教材＝絵つきタイル3つ（📖UFLI BOOK／🩷ハートワード／🏫New Horizon）。コース外は🔒（タップで案内）
-    var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖",courseRank()<3?"ブック":"UFLI BOOK"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
+    var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖","BOOK"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
     // 2026-12-05 ひろみさん：ほんを えらぶ画面 と その ほんの中身 を わける（UFLI BOOK を おしたら UFLI BOOK だけ・ほかの タイルは 出さない）
     if(books.length<=1) BOOK_OPEN=true;
     // 2026-12-05 ひろみさん：小学生用（📖ブック／🩷ハートワード）を 大きく2つ、中学生用（🏫New Horizon／🎒中学651）は 別の 小さな 段に
