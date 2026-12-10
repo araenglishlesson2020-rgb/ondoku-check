@@ -862,6 +862,16 @@
     MASTER_LESSONS.push({id:x[0],book:MS_BOOK,unit:MS_UNIT,title:x[1],sub:x[2],badge:"🐌",words:msW(x[3])});
     MASTER_LESSONS.push({id:"od_"+x[0],book:MS_BOOK,unit:MS_UNIT,title:x[1],sub:"本文",badge:"🐌",mode:"ondoku",sents:[],qa:[]});
   });
+  // 📚 復習3冊（2026-12-10 ひろみさん：お話レッスンの 1分音読を はらぺこの ⏱️タイム音読で・レッスンで パート1→のこりは 家で）
+  //   Jill and Bill（UFLI L42）／Kate and Jake（L54）／Fixed!（L64）。本文・しつもんは サーバー getMaster から（公開ページに 置かない）
+  //   「ぜんぶ」＝本を さいしょから さいごまで ⏱️タイム音読だけ（1分で よみきれるか）
+  var MS_W2={"hill":["hill","おか"],"mill":["mill","こなを ひく 小屋"],"fill":["fill","いっぱいに する"],"pan":["pan","なべ"],"water":["water","水"],"lip":["lip","くちびる"],"sip":["sip","ひとくち のむ"],"dog":["dog","犬"],"ran":["ran","走った"],"hit":["hit","ぶつかった"],"tripped":["tripped","つまずいた"],"fell":["fell","ころんだ・おちた"],"down":["down","下へ"],"frog":["frog","かえる"],"lake":["lake","みずうみ"],"mate":["mate","なかま"],"name":["name","名前"],"swim":["swim","およぐ"],"nice":["nice","すてきな"],"place":["place","ところ"],"bugs":["bugs","むし"],"plan":["plan","けいかく"],"tree":["tree","木"],"fig":["fig","いちじく"],"jumps":["jumps","とぶ"],"grabs":["grabs","つかむ"],"yelled":["yelled","大きな 声で よんだ"],"helped":["helped","手伝った"],"rose":["rose","バラ"],"planned":["planned","けいかくした"],"picked":["picked","ぬいた・つんだ"],"weeds":["weeds","ざっそう"],"planted":["planted","うえた"],"added":["added","たした"],"wanted":["wanted","〜したかった"],"rack":["rack","たな"],"broke":["broke","こわれた"],"fixed":["fixed","なおした"],"played":["played","あそんだ"],"bus":["bus","バス"]};
+  function msW2(a){ return a.map(function(k){ return {en:MS_W2[k][0],syl:MS_W2[k][0],ipa:"",ja:MS_W2[k][1],spell:true}; }); }
+  [["msjb1", "パート1", "p.3 おかの 上の 小屋", ["hill", "mill", "fill"], "🌄", "Jill and Bill"], ["msjb2", "パート2", "p.4 ひとくち のんだ", ["pan", "water", "lip", "sip"], "🌄", "Jill and Bill"], ["msjb3", "パート3", "p.5 犬の キップ", ["dog", "ran", "hit"], "🌄", "Jill and Bill"], ["msjb4", "パート4", "p.6 おかを ころがって", ["tripped", "fell", "down"], "🌄", "Jill and Bill"], ["od_msjb_all", "ぜんぶ", "⏱️ タイム音読（p.3〜p.6）", null, "🌄", "Jill and Bill"], ["mskj1", "パート1", "p.3 みずうみの かえる", ["frog", "lake", "mate", "name"], "🐸", "Kate and Jake"], ["mskj2", "パート2", "p.4 すきな こと", ["swim", "nice", "place", "bugs"], "🐸", "Kate and Jake"], ["mskj3", "パート3", "p.5 新しい けいかく", ["plan", "tree", "fig"], "🐸", "Kate and Jake"], ["mskj4", "パート4", "p.6 木の 上で", ["jumps", "grabs", "down"], "🐸", "Kate and Jake"], ["od_mskj_all", "ぜんぶ", "⏱️ タイム音読（p.3〜p.6）", null, "🐸", "Kate and Jake"], ["msfx1", "パート1", "p.3 バラの 花だん", ["yelled", "helped", "rose", "planned"], "🌹", "Fixed!"], ["msfx2", "パート2", "p.4 なおしたよ！", ["picked", "weeds", "planted", "added"], "🌹", "Fixed!"], ["msfx3", "パート3", "p.5 たなが…", ["wanted", "rack", "broke"], "🌹", "Fixed!"], ["msfx4", "パート4", "p.6 また なおした", ["fixed", "played", "bus"], "🌹", "Fixed!"], ["od_msfx_all", "ぜんぶ", "⏱️ タイム音読（p.3〜p.6）", null, "🌹", "Fixed!"]].forEach(function(x){
+    if(x[3]){ MASTER_LESSONS.push({id:x[0],book:MS_BOOK,unit:x[5],title:x[1],sub:x[2],badge:x[4],words:msW2(x[3])});
+      MASTER_LESSONS.push({id:"od_"+x[0],book:MS_BOOK,unit:x[5],title:x[1],sub:"本文",badge:x[4],mode:"ondoku",sents:[],qa:[]}); }
+    else MASTER_LESSONS.push({id:x[0],book:MS_BOOK,unit:x[5],title:x[1],sub:x[2],badge:"⏱️",mode:"ondoku",timeOnly:true,sents:[],qa:[]});
+  });
   var MS_LOADED=false, MS_LOADING=false;
   function msLoad(){ var c=String(state.course||"").trim(); if(MS_LOADED||MS_LOADING||!USER||(c!=="先生"&&c!=="マスター")) return;
     if(!(window.google&&google.script&&google.script.run)) return; MS_LOADING=true;
@@ -873,13 +883,14 @@
   function withMaster(arr){ var have={}; arr.forEach(function(l){ have[l.id]=1; }); return arr.concat(MASTER_LESSONS.filter(function(l){ return !have[l.id]; })); }
   LESSONS=withMaster(LESSONS);
   var STAGES=STAGES_NH;
-  function stagesFor(L){ if(L&&L.mode==="heart")return STAGES_HEART; if(L&&L.mode==="ondoku")return isMaster(L)?STAGES_MASTER_OD:STAGES_ONDOKU; if(isUfli(L))return STAGES_UFLI; if(isBook(L))return STAGES_BOOK; return STAGES_NH; }
+  var STAGES_TIME_ONLY=[{id:"time",nm:"タイム音読",sb:"さいしょから さいごまで 何びょう？",fr:"⏱️",day:"Time"}];
+  function stagesFor(L){ if(L&&L.timeOnly) return STAGES_TIME_ONLY; if(L&&L.mode==="heart")return STAGES_HEART; if(L&&L.mode==="ondoku")return isMaster(L)?STAGES_MASTER_OD:STAGES_ONDOKU; if(isUfli(L))return STAGES_UFLI; if(isBook(L))return STAGES_BOOK; return STAGES_NH; }
   // 必須ステージだけ（opt:true を除く）：🦋判定・⭐上限・レベル番号はこれで数える
   function reqStages(L){ return stagesFor(L).filter(function(s){return !s.opt}); }
   function optStages(L){ return stagesFor(L).filter(function(s){return !!s.opt}); }
   function isOptStage(L,id){ var m=stagesFor(L).filter(function(s){return s.id===id})[0]; return !!(m&&m.opt); }
   // ステージ見出し（2026-09-10 ひろみさん指示）：単語＝「Word N」／本文（音読）＝「BOOK N」／おまけ＝「おまけ💎」
-  function stageLabel(L,meta){ if(!meta) return ""; if(meta.opt) return "おまけ💎"; if(isMaster(L)){ var RM=reqStages(L); return "ステップ "+(RM.indexOf(meta)+1+(L.mode==="ondoku"?3:0)); } /* 🎓マスター＝1〜8の通し */ var R=reqStages(L); return (L&&L.mode==="ondoku"?"BOOK ":"Word ")+(R.indexOf(meta)+1); }
+  function stageLabel(L,meta){ if(!meta) return ""; if(meta.opt) return "おまけ💎"; if(L&&L.timeOnly) return "⏱️"; if(isMaster(L)){ var RM=reqStages(L); return "ステップ "+(RM.indexOf(meta)+1+(L.mode==="ondoku"?3:0)); } /* 🎓マスター＝1〜8の通し */ var R=reqStages(L); return (L&&L.mode==="ondoku"?"BOOK ":"Word ")+(R.indexOf(meta)+1); }
   // 「つぎにやるステージ」＝単語→本文の順で、まだ1回もクリアしていない最初のステージ（全部済みなら null）
   function nextStageOf(L){
     var P=pairedOndoku(L); var groups=[[L,lstate(L.id)]]; if(P) groups.push([P,lstate(P.id)]);
@@ -3241,11 +3252,12 @@
   function msTime(meta){
     var S=LES.sents, b=$("#stageBody"), words=[]; S.forEach(function(s){ msToks(s.en).forEach(function(t){ if(/[A-Za-z0-9]/.test(t)) words.push(t); }); });
     var t0=0, runT=null, last=null, lastSec=0; LS.timeBest=LS.timeBest||0;
-    var GOAL=100; function goalSec(){ return words.length/GOAL*60; } // 12/10 ひろみさん：もくひょう 1分間に100語・もくひょうタイムを 書く
+    var GOAL=100; function goalSec(){ return words.length/GOAL*60; } var ALL=!!LES.timeOnly; // 12/10 ぜんぶ＝1分で よみきれるか // 12/10 ひろみさん：もくひょう 1分間に100語・もくひょうタイムを 書く
     function draw(msg){
       odSetBar(0,1,meta);
       b.innerHTML='<div class="card"><div class="od-phase">⏱️ タイム音読</div>'+
-        '<div class="ms-goal">🎯 もくひょう：1分間に 100語<br>このパート（'+words.length+'語）なら <b>'+goalSec().toFixed(1)+'びょう</b></div>'+
+        (ALL?'<div class="ms-goal">🎯 さいしょから さいごまで（'+words.length+'語）<br><b>1分（60びょう）</b>で よみきれるかな？</div>':
+        '<div class="ms-goal">🎯 もくひょう：1分間に 100語<br>このパート（'+words.length+'語）なら <b>'+goalSec().toFixed(1)+'びょう</b></div>')+
         (LS.timeBest?'<div style="font-family:var(--font-round);font-size:15px;margin:0 0 8px">じこベスト 1分間に <b>'+LS.timeBest+'語</b></div>':'')+
         '<div class="ms-text">'+S.map(function(s){ return escT(s.en); }).join(" ")+'</div>'+
         '<div class="ms-clock" id="msClock">'+(lastSec||0).toFixed(1)+'<small>びょう</small></div>'+
@@ -3262,7 +3274,7 @@
       bt.onclick=function(){ clearInterval(runT); var sec=Math.max(1,(Date.now()-t0)/1000), wpm=Math.round(words.length/sec*60);
         last=wpm; lastSec=sec; var best=wpm>LS.timeBest; if(best) LS.timeBest=wpm; state.score+=20; popPoints(20,0); save(); (best?sfx.correct:sfx.pop)();
         draw('<span style="font-size:15px">'+sec.toFixed(1)+'びょうで '+words.length+'語</span><br>1分間に <b style="font-size:34px;color:var(--leaf-deep)">'+wpm+'語</b> よめる はやさ'+(best?'<br>🎉 じこベスト！':'')+
-          (wpm>=GOAL?'<br>🎯 もくひょう クリア！':'<br>🎯 もくひょう '+goalSec().toFixed(1)+'びょう まで あと '+(sec-goalSec()).toFixed(1)+'びょう')); };
+          (ALL?(sec<=60?'<br>🎉 1分いないで よみきれた！':'<br>⏱️ 1分まで あと '+(sec-60).toFixed(1)+'びょう'):(wpm>=GOAL?'<br>🎯 もくひょう クリア！':'<br>🎯 もくひょう '+goalSec().toFixed(1)+'びょう まで あと '+(sec-goalSec()).toFixed(1)+'びょう'))); };
     }
     draw();
   }
