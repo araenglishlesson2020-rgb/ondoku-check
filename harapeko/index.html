@@ -523,6 +523,8 @@
   .ms-in{width:100%; box-sizing:border-box; font-family:var(--font-en); font-size:22px; padding:12px; border:2px solid var(--line); border-radius:14px; margin-top:12px}
   .ms-wrap{font-family:var(--font-en); font-size:22px; line-height:1.8}
   .ms-w.ok{color:var(--leaf-deep)} .ms-w.ng{color:#b0136f; background:#ffe0f0; border-radius:6px; padding:0 4px}
+  .ms-goal{font-family:var(--font-round); font-size:18px; line-height:1.6; background:#fff6e0; border:1.5px solid #f0d49a; border-radius:12px; padding:8px 12px; margin:0 0 10px}
+  .ms-clock{font-family:var(--font-en); font-size:44px; font-weight:800; margin-top:12px; color:var(--ink)} .ms-clock small{font-size:16px; margin-left:4px}
   .ms-text{font-family:var(--font-en); font-size:22px; line-height:1.8; text-align:left}
   .ms-text span.lit{background:color-mix(in srgb, var(--leaf) 28%, transparent); border-radius:5px}
   .ms-bar{height:8px; background:var(--line); border-radius:6px; margin-top:10px; overflow:hidden} .ms-bar div{height:100%; width:0; background:var(--leaf)}
@@ -845,7 +847,7 @@
     {id:"shadow",nm:"忍者読み",sb:"本文を見ながら お手本に かくれて ついていく",fr:"🥷",day:"Step5"},
     {id:"arrange",nm:"答えをならべよう",sb:"Yes／No → カードで 答えの文",fr:"🧩",day:"Step6",noRead:true},
     // {id:"dictate",…} 1文の きいて書く は 12/10 本人「大文字・ピリオドで むずかしい」→ やめる（msDictate は のこす）
-    {id:"pittari",nm:"ぴったり読み",sb:"お手本の 速さに ぴったり",fr:"⏱️",day:"Step8"},
+    {id:"time",nm:"タイム音読",sb:"はかって 1分間に 何語 よめるか",fr:"⏱️",day:"Step8"}, // 12/10 ぴったり読み→タイム音読（本人：はやく読めた子が おもしろくない）
     {id:"shadowing",nm:"シャドーイング",sb:"本文を 見ないで 耳だけで かぶせる",fr:"⭐",day:"Star",opt:true,need:"shadow"}
   ];
   // 体験レッスンと同じ「Jake and Gail Go to Spain」（p.3／p.4／p.6／p.8＝パート1〜4・2026-12-10 ひろみさん）
@@ -3005,7 +3007,7 @@
     else if(id==="shadowing") odShadowing(meta);
     else if(id==="arrange") msArrange(meta);
     else if(id==="dictate") msDictate(meta);
-    else if(id==="pittari") msPittari(meta);
+    else if(id==="pittari"||id==="time") msTime(meta);
     else odCheck(meta);
   }
   // 📌 音読の「いま何文目か」を保存（とちゅうでやめても、次はつづきから）
@@ -3235,44 +3237,32 @@
     };
   }
 
-  // ⏱️ ぴったり読み：お手本の速さ（60→80→100語/分）に どれだけ ぴったり 読めるか（±10%で「ぴったり！」）
-  //   ① ガイドで 速さを つかむ（ことばが お手本の速さで 光る）→ ② ひとりで 読む（スタート／おわり）
-  //   ぴったりが 3回 つづいたら 次の段へ。はやすぎも「はやすぎ」と 出す（早口に ならないように）
-  var PITTARI_LV=[["🐢",60],["🚶",80],["🏃",100]];
-  function msPittari(meta){
-    var S=LES.sents, b=$("#stageBody"), words=[]; S.forEach(function(s){ msToks(s.en).forEach(function(t){ words.push(t); }); });
-    state.pittari=state.pittari||{lv:0,streak:0}; var P=state.pittari; if(P.lv>2) P.lv=2;
-    var best=null, gTimer=null, t0=0;
-    function tgt(){ return words.length/PITTARI_LV[P.lv][1]*60; }
+  // ⏱️ タイム音読（2026-12-10 ひろみさん：ぴったり読み→タイム音読）：ただ はかって「1分間に 何語 よめる はやさ」を 出す。じこベストを のこす
+  function msTime(meta){
+    var S=LES.sents, b=$("#stageBody"), words=[]; S.forEach(function(s){ msToks(s.en).forEach(function(t){ if(/[A-Za-z0-9]/.test(t)) words.push(t); }); });
+    var t0=0, runT=null, last=null, lastSec=0; LS.timeBest=LS.timeBest||0;
+    var GOAL=100; function goalSec(){ return words.length/GOAL*60; } // 12/10 ひろみさん：もくひょう 1分間に100語・もくひょうタイムを 書く
     function draw(msg){
       odSetBar(0,1,meta);
-      b.innerHTML='<div class="card"><div class="od-phase">⏱️ お手本の 速さに ぴったり 読もう</div>'+
-        '<div class="od-tools">'+PITTARI_LV.map(function(x,k){ return '<button class="uchip'+(k===P.lv?' on':'')+'" data-lv="'+k+'">'+x[0]+' '+x[1]+'語/分</button>'; }).join("")+'</div>'+
-        '<div style="font-family:var(--font-round);font-size:15px;margin:6px 0 10px">このパート '+words.length+'語 → お手本は <b>'+tgt().toFixed(1)+'びょう</b>（ぴったりの はんい '+(tgt()*0.9).toFixed(1)+'〜'+(tgt()*1.1).toFixed(1)+'びょう）・ぴったり れんぞく <b>'+P.streak+'</b>/3</div>'+
-        '<div class="ms-text" id="msTx">'+words.map(function(w,k){ return '<span data-w="'+k+'">'+escT(w)+'</span>'; }).join(" ")+'</div>'+
-        '<div id="msBar" class="ms-bar"><div></div></div>'+
-        (msg?'<div class="rscore" style="margin-top:10px">'+msg+'</div>':'')+'</div>'+
-        '<div class="actions"><button class="btn ghost" id="msGuide">🐛 ガイドで 速さを みる</button><button class="btn go" id="msStart">▶ スタート</button></div>'+
-        (best?'<div class="actions"><button class="btn go" id="msDone">おわりにする ⭕</button></div>':'')+
-        '<div class="od-note">💡 はやく読む ゲームじゃないよ。お手本と おなじ リズムで、ことばを ていねいに。</div>';
-      b.querySelectorAll("[data-lv]").forEach(function(x){ x.onclick=function(){ P.lv=+x.dataset.lv; P.streak=0; save(); draw(); }; });
-      $("#msGuide").onclick=function(){ guide(); };
-      $("#msStart").onclick=function(){ startRead(); };
-      var d=$("#msDone"); if(d) d.onclick=function(){ clearInterval(gTimer); state.score+=10; save(); odFinish(meta, best==="ok"?3:2, best==="ok"?"🎯 ぴったり！":"つぎは ぴったりを めざそう"); };
+      b.innerHTML='<div class="card"><div class="od-phase">⏱️ タイム音読</div>'+
+        '<div class="ms-goal">🎯 もくひょう：1分間に 100語<br>このパート（'+words.length+'語）なら <b>'+goalSec().toFixed(1)+'びょう</b></div>'+
+        (LS.timeBest?'<div style="font-family:var(--font-round);font-size:15px;margin:0 0 8px">じこベスト 1分間に <b>'+LS.timeBest+'語</b></div>':'')+
+        '<div class="ms-text">'+S.map(function(s){ return escT(s.en); }).join(" ")+'</div>'+
+        '<div class="ms-clock" id="msClock">'+(lastSec||0).toFixed(1)+'<small>びょう</small></div>'+
+        (msg?'<div class="ms-fb">'+msg+'</div>':'')+'</div>'+
+        '<div class="actions"><button class="btn go" id="msStart" style="font-size:24px">▶ スタート</button></div>'+
+        (last?'<div class="actions"><button class="btn ghost" id="msDone">おわりにする ⭕</button></div>':'')+
+        '<div class="od-note">💡 スタートを おして よみはじめ、よみおわったら すぐ おしてね。何回 はかっても いいよ。</div>';
+      $("#msStart").onclick=start;
+      var d=$("#msDone"); if(d) d.onclick=function(){ clearInterval(runT); state.score+=10; save(); odFinish(meta, 3, "⏱️ 1分間に "+last+"語 よめる はやさ"+(LS.timeBest?"<br>じこベスト "+LS.timeBest+"語":"")); };
     }
-    function lightUpTo(k){ b.querySelectorAll("#msTx [data-w]").forEach(function(x){ x.classList.toggle("lit", +x.dataset.w<=k); }); }
-    function guide(){ clearInterval(gTimer); var T=tgt()*1000, st=Date.now(), bar=b.querySelector("#msBar div");
-      gTimer=setInterval(function(){ var f=Math.min(1,(Date.now()-st)/T); bar.style.width=(f*100)+"%"; lightUpTo(Math.floor(f*words.length)-1); if(f>=1){ clearInterval(gTimer); lightUpTo(words.length); } }, 50); }
-    function startRead(){ clearInterval(gTimer); lightUpTo(-1); t0=Date.now(); sfx.start();
+    function start(){ clearInterval(runT); t0=Date.now(); sfx.start();
       var bt=$("#msStart"); bt.textContent="⏹ よみおわった！"; bt.classList.add("nudge");
-      bt.onclick=function(){ var sec=(Date.now()-t0)/1000, T=tgt(), wpm=Math.round(words.length/sec*60), r=sec/T, msg;
-        if(r>=0.9 && r<=1.1){ P.streak++; best="ok"; sfx.correct(); state.score+=20; popPoints(20,0);
-          msg='🎯 ぴったり！ '+sec.toFixed(1)+'びょう（'+wpm+'語/分）';
-          if(P.streak>=3 && P.lv<2){ P.lv++; P.streak=0; msg+='<br>🎉 3回 つづいたので つぎの 速さ '+PITTARI_LV[P.lv][0]+' '+PITTARI_LV[P.lv][1]+'語/分 へ！'; } }
-        else { P.streak=0; if(!best) best="try"; sfx.pop();
-          msg = r<0.9 ? ('🐇 はやすぎ！ '+sec.toFixed(1)+'びょう（'+wpm+'語/分）<br>もう すこし ゆっくり、ガイドと おなじ リズムで')
-                      : ('🐢 もう すこし '+sec.toFixed(1)+'びょう（'+wpm+'語/分）<br>ガイドを みてから もう一回'); }
-        save(); draw(msg); };
+      runT=setInterval(function(){ var c=$("#msClock"); if(c) c.innerHTML=((Date.now()-t0)/1000).toFixed(1)+"<small>びょう</small>"; },100);
+      bt.onclick=function(){ clearInterval(runT); var sec=Math.max(1,(Date.now()-t0)/1000), wpm=Math.round(words.length/sec*60);
+        last=wpm; lastSec=sec; var best=wpm>LS.timeBest; if(best) LS.timeBest=wpm; state.score+=20; popPoints(20,0); save(); (best?sfx.correct:sfx.pop)();
+        draw('<span style="font-size:15px">'+sec.toFixed(1)+'びょうで '+words.length+'語</span><br>1分間に <b style="font-size:34px;color:var(--leaf-deep)">'+wpm+'語</b> よめる はやさ'+(best?'<br>🎉 じこベスト！':'')+
+          (wpm>=GOAL?'<br>🎯 もくひょう クリア！':'<br>🎯 もくひょう '+goalSec().toFixed(1)+'びょう まで あと '+(sec-goalSec()).toFixed(1)+'びょう')); };
     }
     draw();
   }
@@ -3355,7 +3345,7 @@
     var all=L.sents || (L.words||[]).map(function(w){return {en:w.en, ja:w.ja||""}}); // 音読=文／ハートワード=単語
     var items=(sub&&sub.length)?sub:all; // 2026-10-16 えらんだ文だけ（3文／5文／10文）で チェックできる
     var payload={ name:USER||"", lessonId:L.id, lessonTitle:fullTitle(L), mode:mode||"",
-      sents:items.map(function(s){return {en:s.en, ja:s.ja||""}}),
+      sents:items.map(function(s){return {en:s.en, ja:(mode==="rec"?"":(s.ja||""))}}), // 2026-12-10 ひろみさん：ろくおんには 日本語訳は いらない
       audio:items.map(function(s){ var e=audioFor(s.en); return (e&&e.f)||"" }),
       pick:(items.length<all.length)?{n:items.length,total:all.length}:null,
       exec:ex, back:backUrl() };

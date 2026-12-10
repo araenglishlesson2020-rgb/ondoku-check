@@ -666,7 +666,11 @@
     }
     // 2026-09-14 ひろみさん指示：止め忘れても10分で自動停止。iPhoneで画面が消えるとJSタイマーが止まって上限が効かない（実例：17時間の録音）ので、
     //   ①時計（Date.now）で経過をはかる ②1秒ごとのデータ到着時にも確認 ③画面が消えた/別アプリに移ったら その場で停止して保存
-    var mr=null, chunks=[], blob=null, recording=false, timer=null, MAXSEC=600, recStream=null, recT0=0;
+    var mr=null, chunks=[], blob=null, recording=false, timer=null, MAXSEC=600, recStream=null, recT0=0, recDur=0;
+    // 2026-12-10 ひろみさん：おくったあと「1分間に 何語 よめたか」を 生徒にも 見せる（ろくおんの ながさ から。はじめと おわりの しずかな ところも ふくむので「やく」）
+    function recWpmTxt(){ if(DATA.mode!=="rec" || !recDur) return ""; var n=0; (SENTS||[]).forEach(function(s){ String(s.en).split(/\s+/).forEach(function(t){ if(/[A-Za-z0-9]/.test(t)) n++; }); });
+      if(!n) return ""; var w=Math.round(n/recDur*60);
+      return '<div style="margin-top:10px;font-family:var(--font-round);font-size:17px;line-height:1.6">📊 '+Math.round(recDur)+'びょうで '+n+'語<br>1分間に やく <b style="font-size:30px">'+w+'語</b> よめる はやさ<br>🎯 もくひょう 1分間に 100語（'+n+'語なら '+(n/100*60).toFixed(1)+'びょう）'+(w>=100?'<br>🎯 もくひょう クリア！':'')+'</div>'; }
     function recElapsed(){ return Math.floor((Date.now()-recT0)/1000); }
     function recStopIfOver(reason){ if(recording && recElapsed()>=MAXSEC){ try{mr.stop()}catch(e){} return true; } return false; }
     function recStopHidden(){ if(recording){ try{mr.stop()}catch(e){} var l=$("#recLbl"); if(l) l.textContent="がめんが きえたので ここまでを ろくおんしたよ。きいてみて、よければ「先生に おくる」"; } }
@@ -689,7 +693,7 @@
         catch(e){ mr=new MediaRecorder(stream); }
         mr.ondataavailable=function(ev){ if(ev.data && ev.data.size) chunks.push(ev.data); recStopIfOver("data"); };
         mr.onstop=function(){
-          recording=false; clearInterval(timer);
+          recording=false; clearInterval(timer); recDur=(Date.now()-recT0)/1000;
           var fb3=document.getElementById("recFab"); if(fb3) fb3.style.display="none";
           $("#recBtn").classList.remove("listening"); $("#recBtn").textContent="🎙️";
           blob=new Blob(chunks,{type:mr.mimeType||"audio/mp4"});
@@ -748,7 +752,7 @@
       if(blob===sentBlob){ $("#recSt").textContent="✅ もう おくったよ！"; return; }
       if(!DATA.exec){ $("#recSt").textContent="⚠️ おくり先が ないみたい（先生に 画面を 見せてね）"; return; }
       var theBlob=blob; sentBlob=theBlob;
-      $("#recSt").textContent="✅ 先生に おくったよ！";
+      $("#recSt").innerHTML="✅ 先生に おくったよ！"+recWpmTxt();
       $("#recSend").disabled=true; $("#recSend").classList.remove("sendglow");
       // クエスト本体に「おくったよ」を すぐ 知らせる（提出ボーナス＋✉️記録）。おなじ ろくおんで 2回は 知らせない
       if(notifiedBlob!==theBlob){ notifiedBlob=theBlob;
