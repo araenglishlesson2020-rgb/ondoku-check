@@ -506,10 +506,20 @@
   .ms-cb,.ms-card.ms-cb{color:#1d5fc4 !important; background:#e3edff; border-radius:8px; padding:0 4px} .ms-card.ms-cb{border-color:#9cbcf0 !important}
   .ms-cg,.ms-card.ms-cg{color:#17804a !important; background:#e2f5e9; border-radius:8px; padding:0 4px} .ms-card.ms-cg{border-color:#93d3ad !important}
   .ms-cp,.ms-card.ms-cp{color:#b0136f !important; background:#ffe0f0; border-radius:8px; padding:0 4px} .ms-card.ms-cp{border-color:#f3a6cf !important}
-  .ms-line{min-height:64px; border:2px dashed var(--line); border-radius:14px; padding:8px; margin:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center}
+  .ms-why{margin-top:10px; background:#fff6e0; border:1.5px solid #f0d49a; border-radius:12px; padding:8px 12px; font-family:var(--font-round); font-size:14px; line-height:1.8; text-align:left}
+  .ms-slot{display:inline-block; min-width:56px; height:60px; border:2px dashed #c9c2b4; border-radius:12px; background:rgba(255,255,255,.6)}
+  .ms-card{position:relative}
+  .ms-card.good{outline:4px solid #2e9e57; outline-offset:2px} .ms-card.bad{outline:4px solid #e0464b; outline-offset:2px; opacity:.85}
+  .ms-card i{position:absolute; top:-14px; right:-10px; font-style:normal; font-size:22px}
+  .ms-card.bad i{color:#e0464b; font-weight:900; font-size:30px; top:-20px; text-shadow:0 0 3px #fff}
+  .ms-fb{margin:10px 0 4px; font-family:var(--font-round); font-size:20px; font-weight:800; line-height:1.6; color:var(--ink)}
+  .ms-fb .g{color:#2e9e57} .ms-fb .r{color:#e0464b}
+  .ms-card.ms-pun{min-width:60px; font-size:clamp(32px,8.5vw,46px)}
+  .ms-line{min-height:84px; border:2px dashed var(--line); border-radius:14px; padding:10px; margin:12px 0; display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:center}
   .ms-ph{font-family:var(--font-round); font-size:13px; color:var(--muted)}
-  .ms-pool{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px}
-  .ms-card{font-family:var(--font-en); font-size:22px; font-weight:700; padding:8px 14px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm)}
+  .ms-pool{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:6px}
+  .ms-q{font-family:var(--font-en); font-size:clamp(30px,8vw,46px); line-height:1.5; font-weight:700; color:var(--ink)}
+  .ms-card{font-family:var(--font-en); font-size:clamp(28px,7.5vw,40px); font-weight:700; padding:10px 18px; min-height:60px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm)}
   .ms-in{width:100%; box-sizing:border-box; font-family:var(--font-en); font-size:22px; padding:12px; border:2px solid var(--line); border-radius:14px; margin-top:12px}
   .ms-wrap{font-family:var(--font-en); font-size:22px; line-height:1.8}
   .ms-w.ok{color:var(--leaf-deep)} .ms-w.ng{color:#b0136f; background:#ffe0f0; border-radius:6px; padding:0 4px}
@@ -818,7 +828,7 @@
   ];
   function isUfli(L){ return !!L && !L.mode && /^uf\d/.test(String(L.id||"")); }
   // UFLI BOOK の単語レッスン（レッスンID l8〜l128・音読 od_l8 と対）：書くは「🔊きいて書く」（日本語→英語ではなく 音→つづり）
-  function isBook(L){ return !!L && !L.mode && /^(l|ms)\d+/.test(String(L.id||"")); } // ms…＝🎓マスターコースの単語（同じ 読む→意味→きいて書く）
+  function isBook(L){ return !!L && !L.mode && /^(l\d+|ms[a-z]*\d+)/.test(String(L.id||"")); } // ms…＝🎓マスターコースの単語（同じ 読む→意味→きいて書く）
   var STAGES_BOOK=[
     {id:"read",nm:"読む",sb:"速く正しく",fr:"🍎",day:"Level1"},
     {id:"meaning",nm:"意味",sb:"英語→日本語",fr:"🍐",day:"Level2"},
@@ -834,7 +844,7 @@
     {id:"repeat",nm:"きいてリピート",sb:"1文きいて 1文まねる",fr:"🔁",day:"Step4"},
     {id:"shadow",nm:"忍者読み",sb:"本文を見ながら お手本に かくれて ついていく",fr:"🥷",day:"Step5"},
     {id:"arrange",nm:"答えをならべよう",sb:"Yes／No → カードで 答えの文",fr:"🧩",day:"Step6",noRead:true},
-    {id:"dictate",nm:"きいて書く（1文）",sb:"きいた文を 書く",fr:"✍️",day:"Step7",noRead:true},
+    // {id:"dictate",…} 1文の きいて書く は 12/10 本人「大文字・ピリオドで むずかしい」→ やめる（msDictate は のこす）
     {id:"pittari",nm:"ぴったり読み",sb:"お手本の 速さに ぴったり",fr:"⏱️",day:"Step8"},
     {id:"shadowing",nm:"シャドーイング",sb:"本文を 見ないで 耳だけで かぶせる",fr:"⭐",day:"Star",opt:true,need:"shadow"}
   ];
@@ -1831,7 +1841,7 @@
     // 単語の音声ファイル（Jenny）があればそちらを再生。なければ端末の合成音声
     try{
       var key=normEnA(String(t).replace(/\.\.\.\??/,""));
-      var url=(WORD_AUDIO&&WORD_AUDIO[key])||null;
+      var url=(WORD_AUDIO&&WORD_AUDIO[key])||null; if(!url){ var mw=msAud(t,true); if(mw) url=mw.f; } // 🎓マスターの 単語
       if(url){
         try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e0){}
         WORD_SEQ++; var a=wordPlayer(); a.muted=false;
@@ -2762,6 +2772,8 @@
     var letters=[]; units.forEach(function(u,i){ if(u.l) letters.push({c:u.t,i:i}); });
     var nReal=letters.length;
     tileDecoys(units,2).forEach(function(x){ letters.push({c:x,i:-1}); }); // ひっかけ（data-k が nReal いじょう）
+    // 2026-12-10 ひろみさん「spain で正解になった」→ 大文字で はじまる ことば（国・名前）は 小文字の タイルも まぜて、えらぶ ところから 練習
+    if(/^[A-Z]/.test(word)){ var u0=units.filter(function(u){return u.l;})[0]; if(u0){ var low=u0.t.toLowerCase(); if(low!==u0.t && !letters.some(function(x){return x.c===low;})) letters.push({c:low,i:-1}); } }
     var order=shuffle(letters.map(function(_,k){return k;}));
     if(nReal>1 && order.slice(0,nReal).every(function(v,k){ return v===k; })) order.push(order.shift()); // そのままの順は さける
     var sm=letters.length>8?" sm":"";
@@ -2830,7 +2842,8 @@
     function check(){
       if(cur.stepDone || filled.indexOf(null)>=0) return; var fb=$("#fb"), ok=true;
       LIVE_ANS=filled.map(function(t){ return t?t.textContent:"_"; }).join(" ");
-      slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; if(got.toLowerCase()!==want.toLowerCase()) ok=false; });
+      var caseOnly=false; // つづりは あっていて 大文字・小文字だけ ちがう
+      slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; if(got!==want){ ok=false; if(got.toLowerCase()===want.toLowerCase()) caseOnly=true; } });
       // 2026-12-05 ひろみさん：1つずつの ○×は 出さない。ぜんぶ あっていたら せいかい
       if(ok){ slots.forEach(function(s){ s.classList.add("ok"); });
         cur.stepDone=true; var k=cur.stepWrong?"treasure":"perfect";
@@ -2841,8 +2854,9 @@
       } else {
         if(!cur.stepWrong){ cur.stepWrong=true; sfx.treasure(); }
         // 2026-12-05 ひろみさん：まちがっている ところを 赤く → 「なおしてみよう」で 赤い タイルだけ トレイへ もどる（あっている ところは そのまま）
-        var bad=[]; slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; if(got.toLowerCase()!==want.toLowerCase()){ s.classList.add("ng"); bad.push(si); } });
-        fb.className="fb gem"; fb.innerHTML="💎 おしい！ <span style=\"color:var(--bad)\">赤い ところ</span>が ちがうよ。せいかいは これ";
+        var bad=[]; slots.forEach(function(s,si){ var want=units[+s.dataset.i].t, got=filled[si]?filled[si].textContent:""; if(got!==want){ s.classList.add("ng"); bad.push(si); } });
+        fb.className="fb gem"; fb.innerHTML="💎 おしい！ <span style=\"color:var(--bad)\">赤い ところ</span>が ちがうよ。せいかいは これ"+
+          (caseOnly?(/^[A-Z]/.test(word)?"<br>🔠 国や 人の 名前は 大文字で はじめるよ（テストでは 小文字だと バツ）":"<br>🔠 ここは 小文字だよ（テストでは 大文字だと バツ）"):"");
         $("#hans").innerHTML=modelBig('font-size:44px');
         var tray=$("#tTray"); tray.style.pointerEvents="none"; tray.style.opacity=".45"; // 「わかった！」まで タイルは おやすみ
         okBtn("わかった！ 赤い ところを なおそう", function(){ tray.style.pointerEvents=""; tray.style.opacity=""; fb.className="fb"; fb.innerHTML="";
@@ -2865,7 +2879,12 @@
   var AUDIO_MAP=null;  // 正規化した英文 → {f:ふつう音声URL, s:ゆっくり音声URL(あれば)}
   var WORD_AUDIO=null; // 正規化した単語 → 単語音声URL（of/said等のハートワード）
   function normEnA(t){ return String(t).toLowerCase().replace(/[^a-z0-9]/g,""); }
-  function audioFor(t){ return AUDIO_MAP ? (AUDIO_MAP[normEnA(t)]||null) : null; }
+  // 🎓マスターの お手本音声（2026-12-10）：本文を 公開の一覧に 出さないため、文から つくった 番号（FNV-1a）で ひく audio/ms.json
+  var MS_AUD=null;
+  function fnvHex(s){ var h=0x811c9dc5, b=unescape(encodeURIComponent(s)); for(var i=0;i<b.length;i++){ h^=b.charCodeAt(i); h=Math.imul(h,0x01000193)>>>0; } return ("0000000"+h.toString(16)).slice(-8); }
+  function msAud(t,w){ if(!MS_AUD) return null; var e=MS_AUD[(w?"w":"")+fnvHex(normEnA(t))]; return e?{f:AUDIO_BASE+e.f, s:(e.s?AUDIO_BASE+e.s:null)}:null; }
+  try{ fetch(AUDIO_BASE+"audio/ms.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){ MS_AUD=j||null; }).catch(function(){}); }catch(e){}
+  function audioFor(t){ return (AUDIO_MAP && AUDIO_MAP[normEnA(t)]) || msAud(t) || null; }
   (function(){ try{
     // 対応表は毎回取り直す（古いキャッシュで差し替え前の音声を掴まないように）
     fetch(AUDIO_BASE+"audio/manifest.json?t="+Date.now(), {cache:"no-store"}).then(function(r){return r.json()}).then(function(j){
@@ -3121,39 +3140,56 @@
       var hit=qHit(Q.q); odSetBar(qi,QA.length,meta);
       var qHtml=Q.qs ? msSeg(Q.qs).map(function(x){ return '<span class="ms-c'+x.c+'">'+escT(x.t)+'</span>'; }).join(" ")+(Q.ja?'<div class="ja small" style="font-size:15px;margin-top:6px">'+escT(Q.ja)+'</div>':'')
                      : msToks(Q.q).map(function(t){ return hit[msStem(t)]?'<span class="ms-hit">'+escT(t)+'</span>':escT(t); }).join(" ");
-      b.innerHTML='<div class="card"><div class="od-phase">❓ しつもん</div><div class="od-huge" style="font-size:clamp(26px,7vw,38px)">'+qHtml+'</div>'+
+      b.innerHTML='<div class="card"><div class="od-phase">しつもん</div><div class="ms-q">'+qHtml+'</div>'+
         '<button class="spk" id="msQSay" style="margin-top:10px;font-size:16px">🔊 きく</button></div>'+
-        '<div class="actions"><button class="btn go" id="msYes" style="font-size:22px">Yes ⭕</button><button class="btn go" id="msNo" style="font-size:22px;background:var(--apple)">No ✖</button></div>'+
+        '<div class="actions"><button class="btn go" id="msYes" style="font-size:34px;padding:18px 0">Yes</button><button class="btn go" id="msNo" style="font-size:34px;padding:18px 0;background:var(--apple)">No</button></div>'+
         '<div class="od-note">💡 お話を 思い出して えらぼう。わからなかったら 本文に もどって よみなおしても いいよ。</div>';
       var sq=function(){ sayEn(Q.q); }; setTimeout(sq,250); $("#msQSay").onclick=sq;
       var pick=function(yes){ if(yes===!!Q.yes){ sfx.correct(); arrange(0); } else { sfx.treasure(); gemsAdd(1); popGem(); treasure++;
           var n=b.querySelector(".od-note"); if(n) n.innerHTML='💎 おたから！ お話を もう一回 思い出してみよう（'+(Q.yes?'Yes':'No')+' かな？）'; } };
       $("#msYes").onclick=function(){ pick(true); }; $("#msNo").onclick=function(){ pick(false); };
       function arrange(ai){
-        if(ai>=Q.ans.length){ qi++; setTimeout(nextQ, 600); return; }
-        var ans=Q.ans[ai], segs=Q.as?msSeg(Q.as[ai]):null, toks=msToks(ans), clean=toks.map(function(t){ return t.replace(/[.,!?]+$/,""); });
-        var colOf=function(i){ return segs&&segs[i]?(" ms-c"+segs[i].c):(hit[msStem(clean[i])]?" hit":""); };
+        if(ai>=1){ qi++; setTimeout(nextQ, 600); return; } // 2026-12-10 ひろみさん：Yes, they do. と They want to go to Spain. は 1つの 設問（中学の 答え方）
+        // 2026-12-10 ひろみさん：「,」「.」「?」も 1まいの カード（レッスンの バラバラパズルと おなじ）
+        var ans=Q.ans.join(" "), parts=[];
+        (Q.as?[].concat.apply([],Q.as.map(msSeg)):msToks(ans).map(function(t){ return {t:t,c:""}; })).forEach(function(x){
+          var m=String(x.t).match(/^(.*?)([.,!?]+)$/);
+          if(m && m[1]){ parts.push({t:m[1],c:x.c}); m[2].split("").forEach(function(ch){ parts.push({t:ch,c:"n"}); }); } else parts.push(x); });
+        var clean=parts.map(function(x){ return x.t; });
+        var colOf=function(i){ var c=parts[i]&&parts[i].c; return c==="n"?" ms-pun":(c?(" ms-c"+c):(hit[msStem(clean[i])]?" hit":"")); };
         var cards=shuffle(clean.map(function(t,i){ return {t:t,i:i}; }));
         if(cards.length>1 && cards.every(function(c,k){ return c.i===k; })) cards.push(cards.shift());
-        var line=[], tries=0;
-        function draw(){
-          var done=line.length===clean.length;
-          b.innerHTML='<div class="card"><div class="od-phase">❓ '+qHtml+'</div>'+
-            '<div class="ms-line" id="msLine">'+(line.length?line.map(function(c,k){ return '<button class="ms-card'+colOf(c.i)+'" data-k="'+k+'">'+escT(c.t)+'</button>'; }).join(""):'<span class="ms-ph">カードを タップして ならべよう（'+(ai+1)+'文目）</span>')+'</div>'+
-            '<div class="ms-pool">'+cards.map(function(c,k){ return line.indexOf(c)>=0?'':'<button class="ms-card'+colOf(c.i)+'" data-p="'+k+'">'+escT(c.t)+'</button>'; }).join("")+'</div></div>'+
-            '<div class="actions">'+(done?'<button class="btn go" id="msChk">できた ⭕</button>':'')+'</div>'+
-            '<div class="od-note">💡 しつもんと 同じ 色の ところが ヒント。ならべた カードを タップすると もどせるよ。</div>';
-          b.querySelectorAll("[data-p]").forEach(function(x){ x.onclick=function(){ line.push(cards[+x.dataset.p]); sfx.pop(); draw(); }; });
-          b.querySelectorAll("[data-k]").forEach(function(x){ x.onclick=function(){ line.splice(+x.dataset.k,1); draw(); }; });
+        // 2026-12-10 ひろみさん：枠（カードの数だけ）に ならべる → できた で ⭕（緑・そのまま）／✖（赤）を 大きく → 「✖を もどす」で 赤だけ トレイへ
+        var N=clean.length, slot=[], lock=[], judged=false, tries=0; for(var z=0;z<N;z++){ slot.push(null); lock.push(false); }
+        function draw(msg){
+          var full=slot.indexOf(null)<0;
+          b.innerHTML='<div class="card"><div class="ms-q">'+qHtml+'</div>'+
+            '<div class="ms-line" id="msLine">'+slot.map(function(c,k){
+              if(!c) return '<span class="ms-slot"></span>';
+              var st=judged?(String(c.t)===String(clean[k])?' good':' bad'):(lock[k]?' good':'');
+              return '<button class="ms-card'+colOf(c.i)+st+'" data-k="'+k+'">'+escT(c.t)+(st===' good'?'<i>⭕</i>':st===' bad'?'<i>✖</i>':'')+'</button>'; }).join("")+'</div>'+
+            (msg?'<div class="ms-fb">'+msg+'</div>':'')+
+            '<div class="ms-pool">'+cards.map(function(c,k){ return slot.indexOf(c)>=0?'':'<button class="ms-card'+colOf(c.i)+'" data-p="'+k+'"'+(judged?' disabled style="opacity:.4"':'')+'>'+escT(c.t)+'</button>'; }).join("")+'</div></div>'+
+            '<div class="actions">'+(judged?'<button class="btn go" id="msFix" style="font-size:22px">✖の カードを もどして なおす</button>':(full?'<button class="btn go" id="msChk" style="font-size:24px">できた ⭕</button>':''))+'</div>'+
+            '<div class="od-note">💡 しつもんと 同じ 色の ところが ヒント。おいた カードを タップすると もどせるよ。</div>';
+          if(!judged){
+            b.querySelectorAll("[data-p]").forEach(function(x){ x.onclick=function(){ var e=slot.indexOf(null); if(e<0) return; slot[e]=cards[+x.dataset.p]; sfx.pop(); draw(); }; });
+            b.querySelectorAll("#msLine [data-k]").forEach(function(x){ x.onclick=function(){ var k=+x.dataset.k; if(lock[k]) return; slot[k]=null; draw(); }; });
+          }
+          var fx=$("#msFix"); if(fx) fx.onclick=function(){ judged=false; slot.forEach(function(c,k){ if(c && String(c.t)===String(clean[k])) lock[k]=true; else slot[k]=null; }); draw(); };
           var ck=$("#msChk"); if(ck) ck.onclick=function(){
-            var ok=line.every(function(c,k){ return msNorm(c.t)===msNorm(clean[k]); });
+            var ok=slot.every(function(c,k){ return c && String(c.t)===String(clean[k]); });
             if(ok){ sfx.correct(); state.score+=10; popPoints(10,0); save();
-              b.querySelector("#msLine").innerHTML='<div class="od-huge" style="font-size:clamp(24px,6.5vw,34px);color:var(--leaf-deep)">'+escT(ans)+'</div>';
-              ck.outerHTML='<button class="btn go" id="msNext">🔊 きいて つぎへ ▶</button>';
+              b.querySelector("#msLine").innerHTML='<div class="ms-q" style="color:var(--leaf-deep)">⭕ '+escT(ans)+'</div>';
+              var fb=b.querySelector(".ms-fb"); if(fb) fb.remove();
+              ck.outerHTML='<button class="btn go" id="msNext" style="font-size:22px">🔊 きいて つぎへ ▶</button>';
               sayEn(ans);
               $("#msNext").onclick=function(){ stopVoice(); arrange(ai+1); };
             } else { tries++; sfx.treasure(); if(tries===1){ gemsAdd(1); popGem(); treasure++; }
-              var n=b.querySelector(".od-note"); if(n) n.innerHTML='💎 おしい！ じゅんばんを もう一回 たしかめよう。'+(tries>=2?('<br>ヒント：さいしょは <b>'+escT(clean[0])+'</b>'):''); }
+              judged=true;
+              var nOk=slot.filter(function(c,k){ return String(c.t)===String(clean[k]); }).length;
+              draw('💎 おしい！ <b class="g">⭕ '+nOk+'こ あってる</b>・<b class="r">✖ '+(N-nOk)+'こ ちがう</b><br>✖の カードを もどして、もう一回 ならべよう');
+            }
           };
         }
         draw();
@@ -3172,19 +3208,30 @@
       '<input id="msDIn" class="ms-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ここに 英語で 書こう">'+
       '<div id="msDRes" style="margin-top:12px"></div></div>'+
       '<div class="actions"><button class="btn go" id="msDChk">できた ⭕</button></div>'+
-      '<div class="od-note">💡 何回 きいても いいよ。大文字・ピリオドは 気にしなくて OK。</div>';
+      '<div class="od-note">💡 何回 きいても いいよ。大文字・「.」「?」「,」も テストと おなじように 見るよ。</div>';
     bindRate();
     var sy=function(){ sayEn(sent); }; setTimeout(sy,300); $("#msDSay").onclick=sy;
     $("#msDChk").onclick=function(){
-      var got=msToks($("#msDIn").value), n=Math.max(want.length,got.length), bad=0, html=[];
-      for(var k=0;k<want.length;k++){ var ok=got[k]!=null && msNorm(got[k])===msNorm(want[k]); if(!ok) bad++;
+      var got=msToks($("#msDIn").value.replace(/[’]/g,"'")), bad=0, html=[], why={};
+      var bare=function(t){ return String(t).replace(/[’]/g,"'").replace(/[.,!?"“”]+/g,""); };
+      for(var k=0;k<want.length;k++){
+        var W=String(want[k]).replace(/[’]/g,"'"), G=got[k]!=null?got[k]:"", wb=bare(W), gb=bare(G), ok=true;
+        if(gb.toLowerCase()!==wb.toLowerCase()){ ok=false; why.sp=1; }
+        else if(gb!==wb){ ok=false;
+          if(/^[A-Z]/.test(wb)) why[k===0?"cap0":(wb==="I"?"capI":"capN")]=1; else why.low=1; }
+        var wEnd=(W.match(/[.,!?]+$/)||[""])[0], gEnd=(G.match(/[.,!?]+$/)||[""])[0];
+        if(ok && wEnd!==gEnd){ ok=false; why[wEnd===","?"comma":(wEnd?"end":"extra")]=1; }
+        if(!ok) bad++;
         html.push('<span class="ms-w '+(ok?'ok':'ng')+'">'+escT(want[k])+'</span>'); }
-      if(got.length>want.length) bad++;
+      if(got.length>want.length){ bad++; why.more=1; }
       tries++;
       if(!bad){ sfx.correct(); state.score+=20; popPoints(20,0); save(); $("#msDRes").innerHTML='<div class="ms-wrap">'+html.join(" ")+'</div>';
         odFinish(meta, tries===1?3:2, "スコア +20"+(tries>1?"<br>💎 おたからを ひろって 書けたね":"")); return; }
+      var WHY={sp:"✏️ つづりが ちがう ことばが あるよ",cap0:"🔠 文の はじめは 大文字",capN:"🔠 人や 国の 名前は 大文字で はじめる",capI:"🔠 I（わたし）は いつも 大文字",
+        low:"🔡 文の とちゅうの ことばは 小文字",end:"⏺ 文の おわりに「.」や「?」を つける",comma:"❜ Yes／No の あとに「,」を つける",extra:"⏺ よけいな 「.」「,」が あるよ",more:"✂️ ことばが おおいよ"};
+      var list=Object.keys(why).map(function(x){ return '<div>'+WHY[x]+'</div>'; }).join("");
       sfx.treasure(); if(tries===1){ gemsAdd(1); popGem(); }
-      $("#msDRes").innerHTML='<div class="ms-wrap">'+html.join(" ")+'</div><div class="od-note">💎 ピンクの ことばが おたから。もう一回 きいて 書きなおそう</div>';
+      $("#msDRes").innerHTML='<div class="ms-wrap">'+html.join(" ")+'</div><div class="ms-why"><b>📝 テストだと バツに なる ところ</b>'+list+'</div><div class="od-note">💎 ピンクの ことばが おたから。もう一回 きいて 書きなおそう</div>';
     };
   }
 
