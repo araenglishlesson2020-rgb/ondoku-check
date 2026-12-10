@@ -502,6 +502,17 @@
   .od-phase.say{color:var(--apple)}
   .odpick{display:flex; flex-direction:column; gap:10px; margin-top:12px}
   .odpick .btn{font-size:20px; padding:18px 10px}
+  .ms-hit,.ms-card.hit{background:#ffe0f0 !important; color:#b0136f !important; border-color:#f3a6cf !important; border-radius:8px; padding:0 4px}
+  .ms-line{min-height:64px; border:2px dashed var(--line); border-radius:14px; padding:8px; margin:10px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center}
+  .ms-ph{font-family:var(--font-round); font-size:13px; color:var(--muted)}
+  .ms-pool{display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px}
+  .ms-card{font-family:var(--font-en); font-size:22px; font-weight:700; padding:8px 14px; border-radius:12px; border:2px solid var(--line); background:var(--surface); color:var(--ink); cursor:pointer; box-shadow:var(--shadow-sm)}
+  .ms-in{width:100%; box-sizing:border-box; font-family:var(--font-en); font-size:22px; padding:12px; border:2px solid var(--line); border-radius:14px; margin-top:12px}
+  .ms-wrap{font-family:var(--font-en); font-size:22px; line-height:1.8}
+  .ms-w.ok{color:var(--leaf-deep)} .ms-w.ng{color:#b0136f; background:#ffe0f0; border-radius:6px; padding:0 4px}
+  .ms-text{font-family:var(--font-en); font-size:22px; line-height:1.8; text-align:left}
+  .ms-text span.lit{background:color-mix(in srgb, var(--leaf) 28%, transparent); border-radius:5px}
+  .ms-bar{height:8px; background:var(--line); border-radius:6px; margin-top:10px; overflow:hidden} .ms-bar div{height:100%; width:0; background:var(--leaf)}
   .od-note{font-family:var(--font-round); font-size:12.5px; color:var(--muted); margin-top:10px; line-height:1.7}
   /* ===== 2026-10-13 新機能3つ：🎬動画みた✅／📷ホワイトボード／🐾あしあと ===== */
   .vid-row,.wb-row{background:var(--surface); border:1.5px solid var(--line); border-radius:16px; padding:10px 12px; margin:0 0 10px; box-shadow:var(--shadow-sm)}
@@ -804,20 +815,61 @@
   ];
   function isUfli(L){ return !!L && !L.mode && /^uf\d/.test(String(L.id||"")); }
   // UFLI BOOK の単語レッスン（レッスンID l8〜l128・音読 od_l8 と対）：書くは「🔊きいて書く」（日本語→英語ではなく 音→つづり）
-  function isBook(L){ return !!L && !L.mode && /^l\d+/.test(String(L.id||"")); }
+  function isBook(L){ return !!L && !L.mode && /^(l|ms)\d+/.test(String(L.id||"")); } // ms…＝🎓マスターコースの単語（同じ 読む→意味→きいて書く）
   var STAGES_BOOK=[
     {id:"read",nm:"読む",sb:"速く正しく",fr:"🍎",day:"Level1"},
     {id:"meaning",nm:"意味",sb:"英語→日本語",fr:"🍐",day:"Level2"},
     {id:"write",nm:"きいて書く",sb:"音→つづり",fr:"🍓",day:"Level3"}
   ];
+  // ===== 🎓 英語よみかき マスターコース（2026-12-10 ひろみさん確定・いまは 先生だけ 入れる）=====
+  //   単語（ms…）＝ 1 読む → 2 意味 → 3 きいて書く（単語）
+  //   本文（od_ms…）＝ 4 きいてリピート（1文ずつ）→ 5 忍者読み → 6 答えをならべよう → 7 きいて書く（1文）→ 8 ぴったり読み
+  //   ⭐おまけ シャドーイング（本文を見ないで 耳だけ）＝ 忍者読みが できた子だけに 出る
+  //   お話1冊を レッスンと同じく パート1/2/3 に分ける（1パート＝単語3〜5語・本文3〜5文）
+  function isMaster(L){ return !!L && String(L.book||"").indexOf("マスター")>=0; }
+  var STAGES_MASTER_OD=[
+    {id:"repeat",nm:"きいてリピート",sb:"1文きいて 1文まねる",fr:"🔁",day:"Step4"},
+    {id:"shadow",nm:"忍者読み",sb:"本文を見ながら お手本に かくれて ついていく",fr:"🥷",day:"Step5"},
+    {id:"arrange",nm:"答えをならべよう",sb:"Yes／No → カードで 答えの文",fr:"🧩",day:"Step6",noRead:true},
+    {id:"dictate",nm:"きいて書く（1文）",sb:"きいた文を 書く",fr:"✍️",day:"Step7",noRead:true},
+    {id:"pittari",nm:"ぴったり読み",sb:"お手本の 速さに ぴったり",fr:"⏱️",day:"Step8"},
+    {id:"shadowing",nm:"シャドーイング",sb:"本文を 見ないで 耳だけで かぶせる",fr:"⭐",day:"Star",opt:true,need:"shadow"}
+  ];
+  // 見本（UFLI L54 のお話で 形を ためす用・本番の本は シート「単語」「音読」に book=マスターコース で足す）
+  var MS_W={maze:{en:"maze",syl:"maze",ipa:"/meɪz/",ja:"迷路",spell:true,hint:"🎯 a_e /ā/"},game:{en:"game",syl:"game",ipa:"/geɪm/",ja:"ゲーム",spell:true,hint:"🎯 a_e /ā/"},
+    snakes:{en:"snakes",syl:"snakes",ipa:"/sneɪks/",ja:"ヘビ",spell:true,hint:"🎯 a_e /ā/"},brave:{en:"brave",syl:"brave",ipa:"/breɪv/",ja:"勇気がある",spell:true,hint:"🎯 a_e /ā/"},
+    made:{en:"made",syl:"made",ipa:"/meɪd/",ja:"made a left＝左に曲がった",spell:true,hint:"🎯 a_e /ā/"},cave:{en:"cave",syl:"cave",ipa:"/keɪv/",ja:"ほら穴",spell:true,hint:"🎯 a_e /ā/"},
+    gate:{en:"gate",syl:"gate",ipa:"/geɪt/",ja:"門",spell:true,hint:"🎯 a_e /ā/"},shakes:{en:"shakes",syl:"shakes",ipa:"/ʃeɪks/",ja:"ゆする",spell:true,hint:"🎯 a_e /ā/"},
+    lock:{en:"lock",syl:"lock",ipa:"/lɑːk/",ja:"かぎ",spell:true},twists:{en:"twists",syl:"twists",ipa:"/twɪsts/",ja:"ひねる",spell:true}};
+  function msW(a){ return a.map(function(k){ var o={}; for(var x in MS_W[k]) o[x]=MS_W[k][x]; return o; }); }
+  var MS_S=[["Dale and Jade went into a maze to win a game.","デールとジェイドは めいろの ゲームに ちょうせん。"],["The maze was long and full of snakes.","めいろは ながくて ヘビだらけ。"],
+    ["Dale said to Jade, \"I can not go on.\"","「もう むりだよ」と デール。"],["\"Yes, you can. You are brave!\" said Jade.","「できるよ。きみは ゆうかんだもん！」と ジェイド。"],["Dale and Jade walk and walk.","ふたりは 歩いて 歩いて。"],
+    ["At last, they made a left and got to the end of the maze.","さいごに 左に まがったら、めいろの おわりに ついた。"],["Then they see six small caves.","小さな どうくつが 6つ。"],["\"Let's go into the last cave.\" said Jade.","「さいごの どうくつに 入ろう」"],
+    ["In the back of the cave, they see a gate! The gate is shut.","おくに もんが！でも しまってる。"],["How will they pass?","どうやって とおる？"],["Dale shakes the gate. Jade kicks the gate. The gate is still shut.","ゆすっても けっても あかない。"],
+    ["\"Look!\" yells Jade, \"the gate has a lock.\"","「見て！かぎが あるよ」と ジェイド。"],["Dale twists the lock. Pop! The gate swings in.","デールが かぎを ひねると、ポン！もんが あいた。"],["Dale and Jade win the game!","ふたりの かち！"]];
+  function msS(a,b){ return MS_S.slice(a,b).map(function(x){ return {en:x[0],ja:x[1]}; }); }
+  var MS_BOOK="マスターコース", MS_UNIT="見本：Cave in the Maze";
+  var MASTER_LESSONS=[
+    {id:"ms54p1",book:MS_BOOK,unit:MS_UNIT,title:"パート1",sub:"a_e のお話（見本）",badge:"🗝️",words:msW(["maze","game","snakes","brave"])},
+    {id:"od_ms54p1",book:MS_BOOK,unit:MS_UNIT,title:"パート1",sub:"本文",badge:"🗝️",mode:"ondoku",sents:msS(0,5),
+      qa:[{q:"Was the maze long?",yes:true,ans:["Yes, it was.","The maze was long."]}]},
+    {id:"ms54p2",book:MS_BOOK,unit:MS_UNIT,title:"パート2",sub:"a_e のお話（見本）",badge:"🗝️",words:msW(["made","cave","gate"])},
+    {id:"od_ms54p2",book:MS_BOOK,unit:MS_UNIT,title:"パート2",sub:"本文",badge:"🗝️",mode:"ondoku",sents:msS(5,10),
+      qa:[{q:"Is the gate open?",yes:false,ans:["No, it isn't.","The gate is shut."]}]},
+    {id:"ms54p3",book:MS_BOOK,unit:MS_UNIT,title:"パート3",sub:"a_e のお話（見本）",badge:"🗝️",words:msW(["shakes","lock","twists"])},
+    {id:"od_ms54p3",book:MS_BOOK,unit:MS_UNIT,title:"パート3",sub:"本文",badge:"🗝️",mode:"ondoku",sents:msS(10,14),
+      qa:[{q:"Does Jade kick the gate?",yes:true,ans:["Yes, she does.","She kicks the gate."]}]}
+  ];
+  function withMaster(arr){ var have={}; arr.forEach(function(l){ have[l.id]=1; }); return arr.concat(MASTER_LESSONS.filter(function(l){ return !have[l.id]; })); }
+  LESSONS=withMaster(LESSONS);
   var STAGES=STAGES_NH;
-  function stagesFor(L){ if(L&&L.mode==="heart")return STAGES_HEART; if(L&&L.mode==="ondoku")return STAGES_ONDOKU; if(isUfli(L))return STAGES_UFLI; if(isBook(L))return STAGES_BOOK; return STAGES_NH; }
+  function stagesFor(L){ if(L&&L.mode==="heart")return STAGES_HEART; if(L&&L.mode==="ondoku")return isMaster(L)?STAGES_MASTER_OD:STAGES_ONDOKU; if(isUfli(L))return STAGES_UFLI; if(isBook(L))return STAGES_BOOK; return STAGES_NH; }
   // 必須ステージだけ（opt:true を除く）：🦋判定・⭐上限・レベル番号はこれで数える
   function reqStages(L){ return stagesFor(L).filter(function(s){return !s.opt}); }
   function optStages(L){ return stagesFor(L).filter(function(s){return !!s.opt}); }
   function isOptStage(L,id){ var m=stagesFor(L).filter(function(s){return s.id===id})[0]; return !!(m&&m.opt); }
   // ステージ見出し（2026-09-10 ひろみさん指示）：単語＝「Word N」／本文（音読）＝「BOOK N」／おまけ＝「おまけ💎」
-  function stageLabel(L,meta){ if(!meta) return ""; if(meta.opt) return "おまけ💎"; var R=reqStages(L); return (L&&L.mode==="ondoku"?"BOOK ":"Word ")+(R.indexOf(meta)+1); }
+  function stageLabel(L,meta){ if(!meta) return ""; if(meta.opt) return "おまけ💎"; if(isMaster(L)){ var RM=reqStages(L); return "ステップ "+(RM.indexOf(meta)+1+(L.mode==="ondoku"?3:0)); } /* 🎓マスター＝1〜8の通し */ var R=reqStages(L); return (L&&L.mode==="ondoku"?"BOOK ":"Word ")+(R.indexOf(meta)+1); }
   // 「つぎにやるステージ」＝単語→本文の順で、まだ1回もクリアしていない最初のステージ（全部済みなら null）
   function nextStageOf(L){
     var P=pairedOndoku(L); var groups=[[L,lstate(L.id)]]; if(P) groups.push([P,lstate(P.id)]);
@@ -1475,17 +1527,17 @@
     var ls=lcGet("hrpk_lc_lessons"), od=lcGet("hrpk_lc_ondoku");
     if(ls && ls.length){ normOndoku(ls); LESSONS=ls.concat(HEART_LESSONS).concat(ONDOKU_CUR); }
     if(od && od.length){ normOndoku(od); ONDOKU_CUR=od; LESSONS=LESSONS.filter(function(l){return l.mode!=="ondoku"}).concat(od); }
-    LESSON_ORDER=LESSONS.map(function(l){return l.id;});
+    LESSONS=withMaster(LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;});
   }catch(e){} })();
   if(CONFIG.backend && window.google && google.script && google.script.run){
     try{ google.script.run.withSuccessHandler(function(ls){
-      if(ls && ls.length){ lcSet("hrpk_lc_lessons", ls); normOndoku(ls); LESSONS=ls.concat(HEART_LESSONS).concat(ONDOKU_CUR); LESSON_ORDER=LESSONS.map(function(l){return l.id;}); if(USER) renderLessons(); }
+      if(ls && ls.length){ lcSet("hrpk_lc_lessons", ls); normOndoku(ls); LESSONS=ls.concat(HEART_LESSONS).concat(ONDOKU_CUR); LESSONS=withMaster(LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;}); if(USER) renderLessons(); }
     }).withFailureHandler(function(){}).getLessons(); }catch(e){}
     // 音読の本文（シート「音読」）。古いCode.gsのままでも失敗して埋め込みデータで動く
     try{ google.script.run.withSuccessHandler(function(od){
       if(od && od.length){ lcSet("hrpk_lc_ondoku", od); normOndoku(od); ONDOKU_CUR=od;
         LESSONS=LESSONS.filter(function(l){return l.mode!=="ondoku"}).concat(od);
-        LESSON_ORDER=LESSONS.map(function(l){return l.id;}); if(USER) renderLessons();
+        LESSONS=withMaster(LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;}); if(USER) renderLessons();
         if(REC_LIST) foodSync(REC_LIST); // 本文一覧が 🎙️一覧より おそく とどいた時：レッスン名の照合を やりなおす（教科書本文の 🎙️が 数えもれしない）
         try{ if(LAST_CHECKS) applyPendingChecks(LAST_CHECKS); }catch(e){} } // 🎤 シート経由の チェック結果も 本文一覧が そろってから やりなおす（2026-10-14）
     }).withFailureHandler(function(){}).getOndoku(); }catch(e){}
@@ -2034,24 +2086,24 @@
     var ordered=orderedLessons();
     // Lv1：教科書／シリーズ（縦に並べる。順＝BOOK→ハートワード→中2）
     var books=[]; ordered.forEach(function(L){ var b=L.book||"その他"; if(books.indexOf(b)<0)books.push(b); });
-    var bookPri=function(b){ if(b==="UFLI BOOK")return 0; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return 1; if(b.indexOf("New Horizon")>=0)return 2; return 3; };
+    var bookPri=function(b){ if(b==="UFLI BOOK")return 0; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return 1; if(b.indexOf("マスター")>=0)return 1.5; if(b.indexOf("New Horizon")>=0)return 2; return 3; };
     books.sort(function(a,b){ return bookPri(a)-bookPri(b); });
-    var bookLabel=function(b){ if(b==="UFLI BOOK")return "📖 BOOK"; if(b.indexOf("ハートワード")>=0)return "🩷 "+b; return "📚 "+b; };
+    var bookLabel=function(b){ if(b==="UFLI BOOK")return "📖 BOOK"; if(b.indexOf("マスター")>=0)return "🎓 マスターコース"; if(b.indexOf("ハートワード")>=0)return "🩷 "+b; return "📚 "+b; };
     var CT=continueTarget(); // ▶ つづきのレッスン（初期表示の教科書・級はこれに合わせる）
     if(!state.selectedBook || books.indexOf(state.selectedBook)<0) state.selectedBook=(CT&&books.indexOf(CT.book||"その他")>=0)?(CT.book||"その他"):books[0];
     // 教材＝絵つきタイル3つ（📖UFLI BOOK／🩷ハートワード／🏫New Horizon）。コース外は🔒（タップで案内）
-    var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖","BOOK"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
+    var bookIcon=function(b){ if(b==="UFLI BOOK")return ["📖","BOOK"]; if(b.indexOf("マスター")>=0)return ["🎓","マスター"]; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return ["🩷","ハートワード"]; if(b.indexOf("New Horizon")>=0)return ["🏫","New Horizon"]; if(b.indexOf("651")>=0||b.indexOf("必修")>=0)return ["🎒",b]; return ["📚",b]; };
     // 2026-12-05 ひろみさん：ほんを えらぶ画面 と その ほんの中身 を わける（UFLI BOOK を おしたら UFLI BOOK だけ・ほかの タイルは 出さない）
     if(books.length<=1) BOOK_OPEN=true;
     // 2026-12-05 ひろみさん：小学生用（📖ブック／🩷ハートワード）を 大きく2つ、中学生用（🏫New Horizon／🎒中学651）は 別の 小さな 段に
-    var isJr=function(b){ return !(b==="UFLI BOOK" || b.indexOf("ハートワード")>=0 || b.indexOf("Heart")>=0); };
+    var isJr=function(b){ return !(b==="UFLI BOOK" || b.indexOf("ハートワード")>=0 || b.indexOf("Heart")>=0 || b.indexOf("マスター")>=0); };
     var bb=$("#bookbar"), jb=$("#jrbar"); bb.innerHTML=""; jb.innerHTML="";
     var showPick=(!BOOK_OPEN && books.length>1);
     bb.style.display = showPick ? "grid" : "none"; jb.style.display = showPick && books.some(isJr) ? "" : "none";
     $("#secLbl").style.display = showPick ? "" : "none";
     if(showPick && books.some(isJr)){ var jl=document.createElement("div"); jl.className="jrlbl"; jl.textContent="🏫 中学生用"; jb.appendChild(jl);
       var jg=document.createElement("div"); jg.className="booktiles jr"; jb.appendChild(jg); }
-    books.forEach(function(b){ var t=document.createElement("button"); var bi=bookIcon(b); var lk=bookRank(b)>courseRank();
+    books.forEach(function(b){ var t=document.createElement("button"); var bi=bookIcon(b); var lk=!canPlayBook(b);
       t.className="btile"+(lk?" locked":"");
       t.innerHTML='<span class="bi">'+(lk?'🔒':bi[0])+'</span><span class="bn">'+bi[1]+'</span>';
       t.onclick=function(){ if(lk){ showLockedModal({book:b}); return; } if(state.selectedBook!==b){ state.selectedBook=b; state.selectedUnit=null; } BOOK_OPEN=true; UNIT_OPEN=false; save(); renderLessons();
@@ -2204,19 +2256,25 @@
     cb.appendChild(c);
   }
 
-  // 🔒 コース制御（3段階）。「生徒」シートの「コース」列で切り替え：
-  //   「小学生」→ UFLI だけ／「小学生上級」→ UFLI＋中学必修語／空欄・「中学生」→ ぜんぶ
-  // 教材のランク＝book名で自動判定：UFLIを含む=1、必修を含む=2（中学必修語タブ）、それ以外（中学教科書など）=3
-  // ★中学必修語タブを単語シートに足す時は、教科書名に「必修」を入れること（例：中学必修語（UFLI順））
-  // 中学651は全員開放（2026-07-13ひろみ指示）。ランク2に戻す時は "651" を rank2 側へ移す
-  function bookRank(b){ b=String(b||""); if(b.indexOf("UFLI")>=0||b.indexOf("651")>=0) return 1; if(b.indexOf("必修")>=0) return 2; return 3; }
-  function courseRank(){ var c=state.course||""; if(c==="小学生")return 1; if(c==="小学生上級")return 2; return 3; }
-  function lockedLesson(L){ return bookRank(L.book)>courseRank(); }
-  function lockedCardText(L){ return bookRank(L.book)>=3 ? "ちゅうがくせいに なったら あそべるよ" : "じょうきゅうが おわったら あそべるよ"; }
+  // 🔒 コース制御（2026-12-10 ひろみさん）。コースは ぜんぶ見せて、入れない所は🔒。
+  //   「生徒」シートの「コース」列（コードの中の人は Code.gs の STUDENT_COURSE）：
+  //   空欄・「小学生」→ BOOK＋ハートワードだけ／「小学生上級」→＋中学651・必修語／「中学生」→＋中学の教科書（マスターは🔒）
+  //   「マスター」→ BOOK＋ハートワード＋マスターコース／「先生」→ ぜんぶ
+  function bookKind(b){ b=String(b||""); if(b.indexOf("マスター")>=0) return "master"; if(b.indexOf("ハートワード")>=0) return "heart"; if(b.indexOf("UFLI")>=0) return "ufli"; if(b.indexOf("651")>=0||b.indexOf("必修")>=0) return "jr"; return "jhs"; }
+  function canPlayBook(b){ var k=bookKind(b), c=String(state.course||"").trim();
+    if(c==="先生") return true;
+    if(k==="ufli"||k==="heart") return true;
+    if(k==="master") return c==="マスター";
+    if(k==="jr") return c==="中学生"||c==="小学生上級";
+    return c==="中学生"; }
+  function lockedLesson(L){ return !canPlayBook(L&&L.book); }
+  function lockedCardText(L){ var k=bookKind(L&&L.book); return k==="master" ? "マスターコースで あそべるよ" : k==="jhs" ? "ちゅうがくせいに なったら あそべるよ" : "じょうきゅうが おわったら あそべるよ"; }
   function showLockedModal(L){
-    var r=bookRank(L&&L.book);
-    var title = r>=3 ? "ここは ちゅうがくの ほん" : "ここは じょうきゅうの つぎ";
-    var msg = r>=3
+    var k=bookKind(L&&L.book);
+    var title = k==="master" ? "ここは マスターコース" : k==="jhs" ? "ここは ちゅうがくの ほん" : "ここは じょうきゅうの つぎ";
+    var msg = k==="master"
+      ? "英語よみかきの コースを おえた人の ばしょだよ。<br>いまの BOOK を ひとつずつ クリアして いこう。おたのしみに！"
+      : k==="jhs"
       ? "いまの レッスンを すすんでいくと、ここに たどりつくよ。<br>ちゅうがくせいに なったら あそべるよ。おたのしみに！"
       : "UFLIの じょうきゅうまで おわったら、ここが ひらくよ。<br>いまの レッスンを ひとつずつ クリアして いこう。おたのしみに！";
     var m=$("#modal");
@@ -2271,7 +2329,7 @@
     };
     var groups=[[LES,LS]]; if(P) groups.push([P,PS]);
     groups.forEach(function(g){ reqStages(g[0]).forEach(function(s){ st.appendChild(mkCard(g[0],g[1],s)); }); });
-    var opts=[]; groups.forEach(function(g){ optStages(g[0]).forEach(function(s){ opts.push([g[0],g[1],s]); }); });
+    var opts=[]; groups.forEach(function(g){ optStages(g[0]).forEach(function(s){ if(s.need && !(g[1].cleared[s.need]>0)) return; opts.push([g[0],g[1],s]); }); }); // ⭐シャドーイングは 忍者読みが できた子だけ
     if(opts.length){
       var dv=document.createElement("div"); dv.className="opt-divider"; dv.textContent="💎 おまけ（やらなくても🏅コンプリートに なれるよ・クリアで おたから+3）"; st.appendChild(dv);
       opts.forEach(function(o){ st.appendChild(mkCard(o[0],o[1],o[2])); });
@@ -2882,7 +2940,7 @@
   function bindRate(){ document.querySelectorAll("#rateBar .uchip").forEach(function(ch){
       ch.onclick=function(){ state.odRate=parseFloat(ch.dataset.rate); save();
         document.querySelectorAll("#rateBar .uchip").forEach(function(x){x.classList.toggle("on",x===ch)}); }; }); }
-  function odMeta(id){ return STAGES_ONDOKU.filter(function(s){return s.id===id})[0]; }
+  function odMeta(id){ return stagesFor(LES).filter(function(s){return s.id===id})[0] || STAGES_ONDOKU.filter(function(s){return s.id===id})[0]; }
   function odSetBar(i,total,meta){
     $("#stageName").textContent=stageLabel(LES,meta)+" "+meta.fr+" "+meta.nm; setStageLes(meta);
     $("#stageCount").textContent=Math.min(i+1,total)+" / "+total;
@@ -2893,7 +2951,7 @@
     preloadOndoku(LES);
     // 📌 とちゅうでやめた文があれば「つづきから？」と聞く（チェックは対象外）
     var rz=(LS.resume||{})[id], n=(LES.sents||[]).length;
-    if(rz && rz.i>0 && rz.i<n && rz.total===n && id!=="check"){
+    if(rz && rz.i>0 && rz.i<n && rz.total===n && (id==="repeat"||id==="shadow"||id==="listen")){
       var m=$("#modal");
       m.innerHTML='<div class="big-fruit">📌</div><h2>とちゅうから はじめる？</h2>'+
         '<div class="rscore">まえは '+rz.i+' / '+rz.total+' の文まで すすんだよ</div>'+
@@ -2926,6 +2984,10 @@
     if(id==="repeat") odRepeat(meta, start, rz); // 2026-12-05「ぜんぶ聞く」は なし → 1文きいて 1文まねる
     else if(id==="listen") odListen(meta, start);
     else if(id==="shadow") odShadow(meta, start);
+    else if(id==="shadowing") odShadowing(meta);
+    else if(id==="arrange") msArrange(meta);
+    else if(id==="dictate") msDictate(meta);
+    else if(id==="pittari") msPittari(meta);
     else odCheck(meta);
   }
   // 📌 音読の「いま何文目か」を保存（とちゅうでやめても、次はつづきから）
@@ -3007,6 +3069,158 @@
       })(s0); };
     $("#odStop2").onclick=function(){ odGen++; stopVoice(); };
     $("#odDone2").onclick=function(){ odGen++; stopVoice(); state.score+=10; LS.grow+=3; save(); odFinish(meta, laps>0?3:2, (laps>0?"":"さいごまで通すと かんぺき！<br>")+"スコア +"+(10+laps*20)); };
+  }
+
+
+  // ===== 🎓 マスターコースの 新しい画面（2026-12-10）=====
+  function msNorm(t){ return String(t||"").toLowerCase().replace(/[’]/g,"'").replace(/[^a-z0-9']/g,""); }
+  function msToks(t){ return String(t||"").split(/\s+/).filter(Boolean); }
+  function msStem(t){ t=msNorm(t).replace(/'/g,""); return t.replace(/(es|s)$/,""); }
+
+  // ⭐ シャドーイング：本文を 見ないで、耳だけで お手本に かぶせて 言う（👀で その文だけ のぞける）
+  function odShadowing(meta){
+    var S=LES.sents, b=$("#stageBody"), laps=0, peek=false; odSetBar(0,S.length,meta);
+    b.innerHTML=rateBar()+
+      '<div class="card"><div class="q" style="font-size:16px;font-weight:700;color:var(--ink)">⭐ 本文は かくれているよ。耳だけで お手本に かぶせて 言おう</div>'+
+      '<div class="od-huge" id="odNow" style="min-height:110px;margin-top:10px;font-size:64px">👂</div>'+
+      '<div class="ja small" id="odNowJa"></div>'+
+      '<button class="spk" id="odPeek" style="margin-top:8px;font-size:15px">👀 こまったら 文を見る</button></div>'+
+      '<div class="actions"><button class="btn go" id="odGo">▶ スタート</button><button class="btn ghost" id="odStop2">⏹ とめる</button></div>'+
+      '<div class="od-note">💡 忍者読みと おなじ はやさから。とちゅうで 止まっても だいじょうぶ、そのまま ついていこう。さいごまで いけた回数：<b id="odLaps">0</b></div>'+
+      '<div class="actions"><button class="btn go" id="odDone2" disabled style="opacity:.4">さいごまで いくと ⭕が おせるよ</button></div>';
+    bindRate();
+    var curJ=-1;
+    function paint(){ var n=$("#odNow"); if(!n) return; if(curJ<0){ n.textContent="👂"; return; }
+      if(peek){ n.style.fontSize=""; n.textContent=S[curJ].en; } else { n.style.fontSize="64px"; n.textContent="👂"; } }
+    $("#odPeek").onclick=function(){ peek=!peek; this.textContent=peek?"🙈 文を かくす":"👀 こまったら 文を見る"; paint(); };
+    $("#odGo").onclick=function(){ odGen++; var g=odGen;
+      (function step(j){
+        if(g!==odGen) return;
+        if(j>=S.length){ laps++; state.score+=20; popPoints(20,0); save(); $("#odLaps").textContent=laps; curJ=-1; paint();
+          $("#odNowJa").textContent="🎉 さいごまで いけた！"; $("#fill").style.width="100%";
+          var d=$("#odDone2"); if(d && d.disabled){ d.disabled=false; d.style.opacity=1; d.textContent="できた ⭕"; d.classList.add("nudge"); sfx.pop(); }
+          return; }
+        curJ=j; odSetBar(j,S.length,meta); paint(); $("#odNowJa").textContent="";
+        sayEn(S[j].en, state.odRate, function(){ setTimeout(function(){step(j+1)},150); });
+      })(0); };
+    $("#odStop2").onclick=function(){ odGen++; stopVoice(); };
+    $("#odDone2").onclick=function(){ odGen++; stopVoice(); state.score+=10; save(); odFinish(meta, peek?2:3, "スコア +"+(10+laps*20)); };
+  }
+
+  // 🧩 答えをならべよう：お話の しつもん → Yes／No → カードを ならべて 答えの 2文（しつもんと 同じ ことばは 同じ色）
+  function msArrange(meta){
+    var QA=LES.qa||[], qi=0, treasure=0, b=$("#stageBody");
+    if(!QA.length){ b.innerHTML='<div class="card"><div class="q">このパートには しつもんが まだ ないよ</div></div>'; show("stage"); return; }
+    function qHit(q){ var h={}; msToks(q).forEach(function(t){ var k=msStem(t); if(k) h[k]=1; }); return h; }
+    (function nextQ(){
+      if(qi>=QA.length){ state.score+=10*QA.length; save(); odFinish(meta, treasure?2:3, (treasure?("💎 おたから +"+treasure+"<br>"):"")+"スコア +"+(10*QA.length)); return; }
+      var Q=QA[qi], hit=qHit(Q.q); odSetBar(qi,QA.length,meta);
+      var qHtml=msToks(Q.q).map(function(t){ return hit[msStem(t)]?'<span class="ms-hit">'+escT(t)+'</span>':escT(t); }).join(" ");
+      b.innerHTML='<div class="card"><div class="od-phase">❓ しつもん</div><div class="od-huge" style="font-size:clamp(26px,7vw,38px)">'+qHtml+'</div>'+
+        '<button class="spk" id="msQSay" style="margin-top:10px;font-size:16px">🔊 きく</button></div>'+
+        '<div class="actions"><button class="btn go" id="msYes" style="font-size:22px">Yes ⭕</button><button class="btn go" id="msNo" style="font-size:22px;background:var(--apple)">No ✖</button></div>'+
+        '<div class="od-note">💡 お話を 思い出して えらぼう。わからなかったら 本文に もどって よみなおしても いいよ。</div>';
+      var sq=function(){ sayEn(Q.q); }; setTimeout(sq,250); $("#msQSay").onclick=sq;
+      var pick=function(yes){ if(yes===!!Q.yes){ sfx.correct(); arrange(0); } else { sfx.treasure(); gemsAdd(1); popGem(); treasure++;
+          var n=b.querySelector(".od-note"); if(n) n.innerHTML='💎 おたから！ お話を もう一回 思い出してみよう（'+(Q.yes?'Yes':'No')+' かな？）'; } };
+      $("#msYes").onclick=function(){ pick(true); }; $("#msNo").onclick=function(){ pick(false); };
+      function arrange(ai){
+        if(ai>=Q.ans.length){ qi++; setTimeout(nextQ, 600); return; }
+        var ans=Q.ans[ai], toks=msToks(ans), clean=toks.map(function(t){ return t.replace(/[.,!?]+$/,""); });
+        var cards=shuffle(clean.map(function(t,i){ return {t:t,i:i}; }));
+        if(cards.length>1 && cards.every(function(c,k){ return c.i===k; })) cards.push(cards.shift());
+        var line=[], tries=0;
+        function draw(){
+          var done=line.length===clean.length;
+          b.innerHTML='<div class="card"><div class="od-phase">❓ '+qHtml+'</div>'+
+            '<div class="ms-line" id="msLine">'+(line.length?line.map(function(c,k){ return '<button class="ms-card'+(hit[msStem(c.t)]?' hit':'')+'" data-k="'+k+'">'+escT(c.t)+'</button>'; }).join(""):'<span class="ms-ph">カードを タップして ならべよう（'+(ai+1)+'文目）</span>')+'</div>'+
+            '<div class="ms-pool">'+cards.map(function(c,k){ return line.indexOf(c)>=0?'':'<button class="ms-card'+(hit[msStem(c.t)]?' hit':'')+'" data-p="'+k+'">'+escT(c.t)+'</button>'; }).join("")+'</div></div>'+
+            '<div class="actions">'+(done?'<button class="btn go" id="msChk">できた ⭕</button>':'')+'</div>'+
+            '<div class="od-note">💡 しつもんと 同じ ことばは 同じ色。ならべた カードを タップすると もどせるよ。</div>';
+          b.querySelectorAll("[data-p]").forEach(function(x){ x.onclick=function(){ line.push(cards[+x.dataset.p]); sfx.pop(); draw(); }; });
+          b.querySelectorAll("[data-k]").forEach(function(x){ x.onclick=function(){ line.splice(+x.dataset.k,1); draw(); }; });
+          var ck=$("#msChk"); if(ck) ck.onclick=function(){
+            var ok=line.every(function(c,k){ return msNorm(c.t)===msNorm(clean[k]); });
+            if(ok){ sfx.correct(); state.score+=10; popPoints(10,0); save();
+              b.querySelector("#msLine").innerHTML='<div class="od-huge" style="font-size:clamp(24px,6.5vw,34px);color:var(--leaf-deep)">'+escT(ans)+'</div>';
+              ck.outerHTML='<button class="btn go" id="msNext">🔊 きいて つぎへ ▶</button>';
+              sayEn(ans);
+              $("#msNext").onclick=function(){ stopVoice(); arrange(ai+1); };
+            } else { tries++; sfx.treasure(); if(tries===1){ gemsAdd(1); popGem(); treasure++; }
+              var n=b.querySelector(".od-note"); if(n) n.innerHTML='💎 おしい！ じゅんばんを もう一回 たしかめよう。'+(tries>=2?('<br>ヒント：さいしょは <b>'+escT(clean[0])+'</b>'):''); }
+          };
+        }
+        draw();
+      }
+    })();
+  }
+
+  // ✍️ きいて書く（1文）：「答えをならべよう」で つくった 文を きいて 書く（単語ごとに ○／おたから）
+  function msDictate(meta){
+    var QA=LES.qa||[], sent=LES.dict || (QA.length?QA[QA.length-1].ans[QA[QA.length-1].ans.length-1]:"") || (LES.sents[0]||{}).en || "";
+    var b=$("#stageBody"), tries=0; odSetBar(0,1,meta);
+    var want=msToks(sent);
+    b.innerHTML=rateBar()+'<div class="card"><div class="od-phase">✍️ きいて 書こう（1文）</div>'+
+      '<button class="spk" id="msDSay" style="font-size:18px">🔊 きく</button>'+
+      '<input id="msDIn" class="ms-in" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="ここに 英語で 書こう">'+
+      '<div id="msDRes" style="margin-top:12px"></div></div>'+
+      '<div class="actions"><button class="btn go" id="msDChk">できた ⭕</button></div>'+
+      '<div class="od-note">💡 何回 きいても いいよ。大文字・ピリオドは 気にしなくて OK。</div>';
+    bindRate();
+    var sy=function(){ sayEn(sent); }; setTimeout(sy,300); $("#msDSay").onclick=sy;
+    $("#msDChk").onclick=function(){
+      var got=msToks($("#msDIn").value), n=Math.max(want.length,got.length), bad=0, html=[];
+      for(var k=0;k<want.length;k++){ var ok=got[k]!=null && msNorm(got[k])===msNorm(want[k]); if(!ok) bad++;
+        html.push('<span class="ms-w '+(ok?'ok':'ng')+'">'+escT(want[k])+'</span>'); }
+      if(got.length>want.length) bad++;
+      tries++;
+      if(!bad){ sfx.correct(); state.score+=20; popPoints(20,0); save(); $("#msDRes").innerHTML='<div class="ms-wrap">'+html.join(" ")+'</div>';
+        odFinish(meta, tries===1?3:2, "スコア +20"+(tries>1?"<br>💎 おたからを ひろって 書けたね":"")); return; }
+      sfx.treasure(); if(tries===1){ gemsAdd(1); popGem(); }
+      $("#msDRes").innerHTML='<div class="ms-wrap">'+html.join(" ")+'</div><div class="od-note">💎 ピンクの ことばが おたから。もう一回 きいて 書きなおそう</div>';
+    };
+  }
+
+  // ⏱️ ぴったり読み：お手本の速さ（60→80→100語/分）に どれだけ ぴったり 読めるか（±10%で「ぴったり！」）
+  //   ① ガイドで 速さを つかむ（ことばが お手本の速さで 光る）→ ② ひとりで 読む（スタート／おわり）
+  //   ぴったりが 3回 つづいたら 次の段へ。はやすぎも「はやすぎ」と 出す（早口に ならないように）
+  var PITTARI_LV=[["🐢",60],["🚶",80],["🏃",100]];
+  function msPittari(meta){
+    var S=LES.sents, b=$("#stageBody"), words=[]; S.forEach(function(s){ msToks(s.en).forEach(function(t){ words.push(t); }); });
+    state.pittari=state.pittari||{lv:0,streak:0}; var P=state.pittari; if(P.lv>2) P.lv=2;
+    var best=null, gTimer=null, t0=0;
+    function tgt(){ return words.length/PITTARI_LV[P.lv][1]*60; }
+    function draw(msg){
+      odSetBar(0,1,meta);
+      b.innerHTML='<div class="card"><div class="od-phase">⏱️ お手本の 速さに ぴったり 読もう</div>'+
+        '<div class="od-tools">'+PITTARI_LV.map(function(x,k){ return '<button class="uchip'+(k===P.lv?' on':'')+'" data-lv="'+k+'">'+x[0]+' '+x[1]+'語/分</button>'; }).join("")+'</div>'+
+        '<div style="font-family:var(--font-round);font-size:15px;margin:6px 0 10px">このパート '+words.length+'語 → お手本は <b>'+tgt().toFixed(1)+'びょう</b>（ぴったりの はんい '+(tgt()*0.9).toFixed(1)+'〜'+(tgt()*1.1).toFixed(1)+'びょう）・ぴったり れんぞく <b>'+P.streak+'</b>/3</div>'+
+        '<div class="ms-text" id="msTx">'+words.map(function(w,k){ return '<span data-w="'+k+'">'+escT(w)+'</span>'; }).join(" ")+'</div>'+
+        '<div id="msBar" class="ms-bar"><div></div></div>'+
+        (msg?'<div class="rscore" style="margin-top:10px">'+msg+'</div>':'')+'</div>'+
+        '<div class="actions"><button class="btn ghost" id="msGuide">🐛 ガイドで 速さを みる</button><button class="btn go" id="msStart">▶ スタート</button></div>'+
+        (best?'<div class="actions"><button class="btn go" id="msDone">おわりにする ⭕</button></div>':'')+
+        '<div class="od-note">💡 はやく読む ゲームじゃないよ。お手本と おなじ リズムで、ことばを ていねいに。</div>';
+      b.querySelectorAll("[data-lv]").forEach(function(x){ x.onclick=function(){ P.lv=+x.dataset.lv; P.streak=0; save(); draw(); }; });
+      $("#msGuide").onclick=function(){ guide(); };
+      $("#msStart").onclick=function(){ startRead(); };
+      var d=$("#msDone"); if(d) d.onclick=function(){ clearInterval(gTimer); state.score+=10; save(); odFinish(meta, best==="ok"?3:2, best==="ok"?"🎯 ぴったり！":"つぎは ぴったりを めざそう"); };
+    }
+    function lightUpTo(k){ b.querySelectorAll("#msTx [data-w]").forEach(function(x){ x.classList.toggle("lit", +x.dataset.w<=k); }); }
+    function guide(){ clearInterval(gTimer); var T=tgt()*1000, st=Date.now(), bar=b.querySelector("#msBar div");
+      gTimer=setInterval(function(){ var f=Math.min(1,(Date.now()-st)/T); bar.style.width=(f*100)+"%"; lightUpTo(Math.floor(f*words.length)-1); if(f>=1){ clearInterval(gTimer); lightUpTo(words.length); } }, 50); }
+    function startRead(){ clearInterval(gTimer); lightUpTo(-1); t0=Date.now(); sfx.start();
+      var bt=$("#msStart"); bt.textContent="⏹ よみおわった！"; bt.classList.add("nudge");
+      bt.onclick=function(){ var sec=(Date.now()-t0)/1000, T=tgt(), wpm=Math.round(words.length/sec*60), r=sec/T, msg;
+        if(r>=0.9 && r<=1.1){ P.streak++; best="ok"; sfx.correct(); state.score+=20; popPoints(20,0);
+          msg='🎯 ぴったり！ '+sec.toFixed(1)+'びょう（'+wpm+'語/分）';
+          if(P.streak>=3 && P.lv<2){ P.lv++; P.streak=0; msg+='<br>🎉 3回 つづいたので つぎの 速さ '+PITTARI_LV[P.lv][0]+' '+PITTARI_LV[P.lv][1]+'語/分 へ！'; } }
+        else { P.streak=0; if(!best) best="try"; sfx.pop();
+          msg = r<0.9 ? ('🐇 はやすぎ！ '+sec.toFixed(1)+'びょう（'+wpm+'語/分）<br>もう すこし ゆっくり、ガイドと おなじ リズムで')
+                      : ('🐢 もう すこし '+sec.toFixed(1)+'びょう（'+wpm+'語/分）<br>ガイドを みてから もう一回'); }
+        save(); draw(msg); };
+    }
+    draw();
   }
 
   // 🎤 チェック：マイク判定ページ（別タブ）を開く。結果は postMessage で戻る。
@@ -3219,7 +3433,7 @@
     var foodGot=0;
     var odp=(LES.mode==="ondoku" && meta.id==="check")?odPartialFor(LES.id):null;
     if(odp && odp.n<Math.ceil(odp.total/2)){ state.odPart=null; extra=(extra?extra+"<br>":"")+"🎯 "+odp.n+"文の チェック（はんぶん いじょう よむと 📖よんだ回数が ふえるよ）"; } // 2026-10-16 えらんだ文だけ（2026-12-05 はんぶん以上は かぞえる）
-    else if(LES.mode==="ondoku"){
+    else if(LES.mode==="ondoku" && !meta.noRead){
       if(odp){ state.odPart=null; extra=(extra?extra+"<br>":"")+"🎯 はんぶん（"+odp.n+"文）の チェック"; }
       if(odSess && odSess.counted && odSess.id===LES.id) LS.part=Math.max(0,(LS.part||0)-1); // 1分カウント済み→「さいごまで」に おきかえ（二重に数えない）
       odSess=null;
