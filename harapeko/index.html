@@ -3273,7 +3273,8 @@
     //   → 止めたあと 1.5びょうは スタートを うけつけない・画面を はなれたら 時計も マイクも とめる
     //   ②すぐ「よみおわった」を おすと 1分間に2420語 などと 出る → マイクで 聞きとって「どこまで よめたか」で 数える
     //   （聞きとれた ことばを 本文の じゅんに あわせて、いちばん先まで よめた ところ＝よんだ語数）。はやすぎる（250語/分こえ）は 出さない
-    var SRc=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, heard=[], interim="", recOn=false, lockUntil=0;
+    //   先生ログイン＝レッスンで 画面共有（Zoomの 子どもの 声は 先生の マイクで 聞きとれない）→ マイクなし・時間で 計算（250語/分こえは 出さない）
+    var SRc=(String(state.course||"").trim()==="先生")?null:(window.SpeechRecognition||window.webkitSpeechRecognition), rec=null, heard=[], interim="", recOn=false, lockUntil=0;
     var WN=words.map(function(w){ return normEnA(w); });
     function recStart(){ heard=[]; interim=""; if(!SRc) return; recOn=true;
       try{ rec=new SRc(); rec.lang="en-US"; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
