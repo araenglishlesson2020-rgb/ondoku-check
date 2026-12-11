@@ -857,21 +857,20 @@
   function msW(a){ return a.map(function(k){ return {en:MS_W[k][0],syl:MS_W[k][0],ipa:"",ja:MS_W[k][1],spell:true}; }); }
   var MS_BOOK="マスターコース", MS_UNIT="Jake and Gail Go to Spain";
   var MASTER_LESSONS=[];
-  [["msjg1","パート1","p.3 たびの はじまり",["Snail","Spain","plane"]],["msjg2","パート2","p.4 ひこうきは いや！",["train","like","here"]],
-   ["msjg3","パート3","p.6 ふねで 行こう",["sail","ship","plan","huge"]],["msjg4","パート4","p.8 スペインで 3週間",["eight","weeks","spend","hike"]]].forEach(function(x){
-    MASTER_LESSONS.push({id:x[0],book:MS_BOOK,unit:MS_UNIT,title:x[1],sub:x[2],badge:"🐌",words:msW(x[3])});
-    MASTER_LESSONS.push({id:"od_"+x[0],book:MS_BOOK,unit:MS_UNIT,title:x[1],sub:"本文",badge:"🐌",mode:"ondoku",sents:[],qa:[]});
-  });
+  // 2026-12-11 ひろみさん：1冊＝1つに まとめる（ことば Step1〜3 ＋ 本文 Step4〜7・1日1ステップでも 2〜3ステップ まとめても いい）
+  function msBook(id,unit,badge,W,keys,sub){
+    MASTER_LESSONS.push({id:id,book:MS_BOOK,unit:unit,title:"ことば",sub:sub+"・"+keys.length+"語（Step1〜3）",badge:badge,words:W(keys)});
+    MASTER_LESSONS.push({id:"od_"+id,book:MS_BOOK,unit:unit,title:"本文",sub:sub+"（Step4〜7）",badge:badge,mode:"ondoku",sents:[],qa:[]});
+  }
+  msBook("msjg",MS_UNIT,"🐌",msW,["Snail","Spain","plane","train","like","here","sail","ship","plan","huge","eight","weeks","spend","hike"],"p.3〜p.8");
   // 📚 復習3冊（2026-12-10 ひろみさん：お話レッスンの 1分音読を はらぺこの ⏱️タイム音読で・レッスンで パート1→のこりは 家で）
   //   Jill and Bill（UFLI L42）／Kate and Jake（L54）／Fixed!（L64）。本文・しつもんは サーバー getMaster から（公開ページに 置かない）
   //   「ぜんぶ」＝本を さいしょから さいごまで ⏱️タイム音読だけ（1分で よみきれるか）
   var MS_W2={"hill":["hill","おか"],"mill":["mill","こなを ひく 小屋"],"fill":["fill","いっぱいに する"],"pan":["pan","なべ"],"water":["water","水"],"lip":["lip","くちびる"],"sip":["sip","ひとくち のむ"],"dog":["dog","犬"],"ran":["ran","走った"],"hit":["hit","ぶつかった"],"tripped":["tripped","つまずいた"],"fell":["fell","ころんだ・おちた"],"down":["down","下へ"],"frog":["frog","かえる"],"lake":["lake","みずうみ"],"mate":["mate","なかま"],"name":["name","名前"],"swim":["swim","およぐ"],"nice":["nice","すてきな"],"place":["place","ところ"],"bugs":["bugs","むし"],"plan":["plan","けいかく"],"tree":["tree","木"],"fig":["fig","いちじく"],"jumps":["jumps","とぶ"],"grabs":["grabs","つかむ"],"yelled":["yelled","大きな 声で よんだ"],"helped":["helped","手伝った"],"rose":["rose","バラ"],"planned":["planned","けいかくした"],"picked":["picked","ぬいた・つんだ"],"weeds":["weeds","ざっそう"],"planted":["planted","うえた"],"added":["added","たした"],"wanted":["wanted","〜したかった"],"rack":["rack","たな"],"broke":["broke","こわれた"],"fixed":["fixed","なおした"],"played":["played","あそんだ"],"bus":["bus","バス"]};
   function msW2(a){ return a.map(function(k){ return {en:MS_W2[k][0],syl:MS_W2[k][0],ipa:"",ja:MS_W2[k][1],spell:true}; }); }
-  [["msjb1", "パート1", "p.3 おかの 上の 小屋", ["hill", "mill", "fill"], "🌄", "Jill and Bill"], ["msjb2", "パート2", "p.4 ひとくち のんだ", ["pan", "water", "lip", "sip"], "🌄", "Jill and Bill"], ["msjb3", "パート3", "p.5 犬の キップ", ["dog", "ran", "hit"], "🌄", "Jill and Bill"], ["msjb4", "パート4", "p.6 おかを ころがって", ["tripped", "fell", "down"], "🌄", "Jill and Bill"], ["od_msjb_all", "ぜんぶ", "⏱️ タイム音読（p.3〜p.6）", null, "🌄", "Jill and Bill"], ["mskj1", "パート1", "p.3 みずうみの かえる", ["frog", "lake", "mate", "name"], "🐸", "Kate and Jake"], ["mskj2", "パート2", "p.4 すきな こと", ["swim", "nice", "place", "bugs"], "🐸", "Kate and Jake"], ["mskj3", "パート3", "p.5 新しい けいかく", ["plan", "tree", "fig"], "🐸", "Kate and Jake"], ["mskj4", "パート4", "p.6 木の 上で", ["jumps", "grabs", "down"], "🐸", "Kate and Jake"], ["od_mskj_all", "ぜんぶ", "⏱️ タイム音読（p.3〜p.6）", null, "🐸", "Kate and Jake"], ["msfx1", "パート1", "p.3 バラの 花だん", ["yelled", "helped", "rose", "planned"], "🌹", "Fixed!"], ["msfx2", "パート2", "p.4 なおしたよ！", ["picked", "weeds", "planted", "added"], "🌹", "Fixed!"], ["msfx3", "パート3", "p.5 たなが…", ["wanted", "rack", "broke"], "🌹", "Fixed!"], ["msfx4", "パート4", "p.6 また なおした", ["fixed", "played", "bus"], "🌹", "Fixed!"], ["od_msfx_all", "ぜんぶ", "⏱️ タイム音読（p.3〜p.6）", null, "🌹", "Fixed!"]].forEach(function(x){
-    if(x[3]){ MASTER_LESSONS.push({id:x[0],book:MS_BOOK,unit:x[5],title:x[1],sub:x[2],badge:x[4],words:msW2(x[3])});
-      MASTER_LESSONS.push({id:"od_"+x[0],book:MS_BOOK,unit:x[5],title:x[1],sub:"本文",badge:x[4],mode:"ondoku",sents:[],qa:[]}); }
-    else MASTER_LESSONS.push({id:x[0],book:MS_BOOK,unit:x[5],title:x[1],sub:x[2],badge:"⏱️",mode:"ondoku",timeOnly:true,sents:[],qa:[]});
-  });
+  msBook("msjb","Jill and Bill","🌄",msW2,["hill","mill","fill","pan","water","lip","sip","dog","ran","hit","tripped","fell","down"],"p.3〜p.6");
+  msBook("mskj","Kate and Jake","🐸",msW2,["frog","lake","mate","name","swim","nice","place","bugs","plan","tree","fig","jumps","grabs","down"],"p.3〜p.6");
+  msBook("msfx","Fixed!","🌹",msW2,["yelled","helped","rose","planned","picked","weeds","planted","added","wanted","rack","broke","fixed","played","bus"],"p.3〜p.6");
   var MS_LOADED=false, MS_LOADING=false;
   function msLoad(){ var c=String(state.course||"").trim(); if(MS_LOADED||MS_LOADING||!USER||(c!=="先生"&&c!=="マスター")) return;
     if(!(window.google&&google.script&&google.script.run)) return; MS_LOADING=true;
