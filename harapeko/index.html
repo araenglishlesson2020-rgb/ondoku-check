@@ -830,7 +830,7 @@
   ];
   function isUfli(L){ return !!L && !L.mode && /^uf\d/.test(String(L.id||"")); }
   // UFLI BOOK の単語レッスン（レッスンID l8〜l128・音読 od_l8 と対）：書くは「🔊きいて書く」（日本語→英語ではなく 音→つづり）
-  function isBook(L){ return !!L && !L.mode && /^(l\d+|ms[a-z]*\d+)/.test(String(L.id||"")); } // ms…＝🎓マスターコースの単語（同じ 読む→意味→きいて書く）
+  function isBook(L){ return !!L && !L.mode && /^(l\d+|ms[a-z]+\d*$)/.test(String(L.id||"")); } // ms…＝🎓マスターコースの単語（同じ 読む→意味→きいて書く）
   var STAGES_BOOK=[
     {id:"read",nm:"読む",sb:"速く正しく",fr:"🍎",day:"Level1"},
     {id:"meaning",nm:"意味",sb:"英語→日本語",fr:"🍐",day:"Level2"},
@@ -859,8 +859,8 @@
   var MASTER_LESSONS=[];
   // 2026-12-11 ひろみさん：1冊＝1つに まとめる（ことば Step1〜3 ＋ 本文 Step4〜7・1日1ステップでも 2〜3ステップ まとめても いい）
   function msBook(id,unit,badge,W,keys,sub){
-    MASTER_LESSONS.push({id:id,book:MS_BOOK,unit:unit,title:"ことば",sub:sub+"・"+keys.length+"語（Step1〜3）",badge:badge,words:W(keys)});
-    MASTER_LESSONS.push({id:"od_"+id,book:MS_BOOK,unit:unit,title:"本文",sub:sub+"（Step4〜7）",badge:badge,mode:"ondoku",sents:[],qa:[]});
+    MASTER_LESSONS.push({id:id,book:MS_BOOK,unit:unit,title:unit,sub:sub+"・7ステップ",badge:badge,words:W(keys)});
+    MASTER_LESSONS.push({id:"od_"+id,book:MS_BOOK,unit:unit,title:unit,sub:sub+"・7ステップ",badge:badge,mode:"ondoku",sents:[],qa:[]});
   }
   msBook("msjg",MS_UNIT,"🐌",msW,["Snail","Spain","plane","train","like","here","sail","ship","plan","huge","eight","weeks","spend","hike"],"p.3〜p.8");
   // 📚 復習3冊（2026-12-10 ひろみさん：お話レッスンの 1分音読を はらぺこの ⏱️タイム音読で・レッスンで パート1→のこりは 家で）
@@ -1926,7 +1926,7 @@
     }catch(e){ LIVE_BUSY=false; }
   }
   setInterval(function(){ liveTick(false); }, 1500);
-  function fullTitle(L){ return [L.book==="UFLI BOOK"?"BOOK":L.book,L.unit,L.title].filter(Boolean).join(" "); } // 2026-12-05 ひろみさん：見せる名前は「BOOK」だけ（データの book 名は UFLI BOOK のまま）
+  function fullTitle(L){ return [L.book==="UFLI BOOK"?"BOOK":L.book,L.unit,L.title===L.unit?"":L.title].filter(Boolean).join(" "); } // 2026-12-05 ひろみさん：見せる名前は「BOOK」だけ（データの book 名は UFLI BOOK のまま）
 
   // ===== 🔥 毎日つづけたくなる：ログインボーナス（こんしゅう＝月〜日にやった日数ベース） =====
   // 「れんぞく」は1日あくと1に戻って事実とずれるので廃止。週のくぎりは月曜＝あおむし・なかま配布と同じ。
@@ -2168,6 +2168,8 @@
           var srt=sortUfli(Ls.slice()); if(srt.length){ var f=srt[0], l=srt[srt.length-1]; var fn=f.lnum||("L"+(lessonNum(f)||{}).n), ln=l.lnum||("L"+(lessonNum(l)||{}).n); if(fn&&ln) rng=fn+" 〜 "+ln; } }
         // 2026-12-05 ひろみさん：「N レッスン・できた N」は書かない。Book名（1行・折らない）＋ L何〜L何 だけ。「▶ いまは ここ」は右に
         bt.innerHTML='<span class="up-n"><span class="up-t">'+escT(u)+'</span>'+(rng?'<span class="up-r">'+escT(rng)+'</span>':'')+'</span>'+(cur0?'<span class="up-tag">▶ いまは ここ</span>':'');
+        // 2026-12-11 ひろみさん：マスターは 本を えらんだら すぐ 7ステップの 画面へ（1冊＝1つなので あいだの 一覧は いらない）
+        if(state.selectedBook.indexOf("マスター")>=0 && Ls.length===1 && !lockedLesson(Ls[0])){ bt.onclick=function(){ state.selectedUnit=u; UNIT_OPEN=false; save(); openLesson(Ls[0].id); }; up.appendChild(bt); return; }
         bt.onclick=function(){ state.selectedUnit=u; UNIT_OPEN=true; save(); renderLessons(); try{ $("#bookHead").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){} };
         up.appendChild(bt);
       });
@@ -2237,7 +2239,7 @@
   var UNIT_OPEN=false; // 2026-12-05 ひろみさん：レベル（ユニット）を えらんだら その レベルだけ
   var BOOK_OPEN=false; // 一覧で ほんを ひらいているか（ひらいたら その ほんの中身だけ）
   function openLesson(id){ var L=LESSONS.filter(function(l){return l.id===id})[0]; if(!L) return; if(lockedLesson(L)){ showLockedModal(L); return; } state.lastLesson=id;
-    var W0=pairedWord(L)||L; state.selectedBook=W0.book||"その他"; state.selectedUnit=W0.unit||"その他"; BOOK_OPEN=true; UNIT_OPEN=true; /* もどったら その ほんの中身 */ save(); LES=L; LS=lstate(id); renderHome(); show("home"); }
+    var W0=pairedWord(L)||L; state.selectedBook=W0.book||"その他"; state.selectedUnit=W0.unit||"その他"; BOOK_OPEN=true; UNIT_OPEN=!isMaster(W0); /* もどったら その ほんの中身（マスターは 本を えらぶ 画面）*/ save(); LES=L; LS=lstate(id); renderHome(); show("home"); }
   // ===== ▶ つづきから（2026-09-10）：さいごにやったレッスンが🦋前ならそれ、🦋済みならその次の未完了。何もなければ一覧の先頭の未完了 =====
   function lessonCandidates(){ return orderedLessons().filter(function(L){ return !pairedWord(L) && !lockedLesson(L); }); }
   function lessonNum(L){ var m=/^(?:od_)?l(\d+)([a-z]?)$/.exec(String(L.id||"")); return m?{n:+m[1],br:m[2]}:null; }
@@ -2255,7 +2257,7 @@
     var all=C.filter(function(L){ return !isDone(L); }); if(!all.length) return null;
     var uf=all.filter(function(L){ return L.book==="UFLI BOOK"; }); return uf.length?sortUfli(uf)[0]:all[0]; // 何も記録がなければ UFLI BOOK の最初の未完了（小学生の入口）
   }
-  function lessonLabel(L){ return (L.book&&L.book.indexOf("UFLI BOOK")<0&&L.unit?(L.unit+" "):"")+L.title; }
+  function lessonLabel(L){ return (L.book&&L.book.indexOf("UFLI BOOK")<0&&L.unit&&L.unit!==L.title?(L.unit+" "):"")+L.title; }
   function renderContinue(){
     var cb=$("#contBar"); if(!cb) return; cb.innerHTML="";
     if(!USER) return;
