@@ -3264,17 +3264,41 @@
         (msg?'<div class="ms-fb">'+msg+'</div>':'')+'</div>'+
         '<div class="actions"><button class="btn go" id="msStart" style="font-size:24px">▶ スタート</button></div>'+
         (last?'<div class="actions"><button class="btn ghost" id="msDone">おわりにする ⭕</button></div>':'')+
-        '<div class="od-note">💡 スタートを おして よみはじめ、よみおわったら すぐ おしてね。何回 はかっても いいよ。</div>';
+        '<div class="od-note">💡 スタートを おして こえに 出して よみはじめ、よみおわったら すぐ おしてね。🎤 マイクで どこまで よめたか 数えるよ。何回 はかっても いいよ。</div>';
       $("#msStart").onclick=start;
       var d=$("#msDone"); if(d) d.onclick=function(){ clearInterval(runT); state.score+=10; save(); odFinish(meta, 3, "⏱️ 1分間に "+last+"語 よめる はやさ"+(LS.timeBest?"<br>じこベスト "+LS.timeBest+"語":"")); };
     }
-    function start(){ clearInterval(runT); t0=Date.now(); sfx.start();
+    // 2026-12-11 ひろみさん：①止めても時計が止まらない（止めた直後のもう1タップで 新しい「スタート」が おされていた）
+    //   → 止めたあと 1.5びょうは スタートを うけつけない・画面を はなれたら 時計も マイクも とめる
+    //   ②すぐ「よみおわった」を おすと 1分間に2420語 などと 出る → マイクで 聞きとって「どこまで よめたか」で 数える
+    //   （聞きとれた ことばを 本文の じゅんに あわせて、いちばん先まで よめた ところ＝よんだ語数）。はやすぎる（250語/分こえ）は 出さない
+    var SRc=window.SpeechRecognition||window.webkitSpeechRecognition, rec=null, heard=[], interim="", recOn=false, lockUntil=0;
+    var WN=words.map(function(w){ return normEnA(w); });
+    function recStart(){ heard=[]; interim=""; if(!SRc) return; recOn=true;
+      try{ rec=new SRc(); rec.lang="en-US"; rec.continuous=true; rec.interimResults=true; rec.maxAlternatives=1;
+        rec.onresult=function(e){ interim=""; for(var i=e.resultIndex;i<e.results.length;i++){ var t=e.results[i][0].transcript; if(e.results[i].isFinal) heard.push(t); else interim+=" "+t; } };
+        rec.onend=function(){ if(recOn){ if(interim){ heard.push(interim); interim=""; } try{ rec.start(); }catch(_){ } } };
+        rec.onerror=function(){};
+        rec.start(); }catch(_){ rec=null; } }
+    function recStop(){ recOn=false; try{ rec&&rec.stop(); }catch(_){ } }
+    function reached(){ // 本文の じゅんに あわせる（先の ことばへ 飛ぶのは 6語まで＝同じ ことばの 取りちがえ よけ）
+      var H=(heard.join(" ")+" "+interim).split(/\s+/).map(normEnA).filter(Boolean), p=0, far=0;
+      H.forEach(function(h){ for(var k=p;k<Math.min(WN.length,p+6);k++){ if(WN[k]===h || (h.length>3 && WN[k].length>3 && (WN[k].indexOf(h)===0||h.indexOf(WN[k])===0))){ p=k+1; far=p; break; } } });
+      return { n:far, heard:H.length }; }
+    function alive(){ return !!$("#msClock"); }
+    function stopAll(){ clearInterval(runT); runT=null; recStop(); }
+    function start(){ if(Date.now()<lockUntil) return; stopAll(); t0=Date.now(); sfx.start(); recStart();
       var bt=$("#msStart"); bt.textContent="⏹ よみおわった！"; bt.classList.add("nudge");
-      runT=setInterval(function(){ var c=$("#msClock"); if(c) c.innerHTML=((Date.now()-t0)/1000).toFixed(1)+"<small>びょう</small>"; },100);
-      bt.onclick=function(){ clearInterval(runT); var sec=Math.max(1,(Date.now()-t0)/1000), wpm=Math.round(words.length/sec*60);
-        last=wpm; lastSec=sec; var best=wpm>LS.timeBest; if(best) LS.timeBest=wpm; state.score+=20; popPoints(20,0); save(); (best?sfx.correct:sfx.pop)();
-        draw('<span style="font-size:15px">'+sec.toFixed(1)+'びょうで '+words.length+'語</span><br>1分間に <b style="font-size:34px;color:var(--leaf-deep)">'+wpm+'語</b> よめる はやさ'+(best?'<br>🎉 じこベスト！':'')+
-          (ALL?(sec<=60?'<br>🎉 1分いないで よみきれた！':'<br>⏱️ 1分まで あと '+(sec-60).toFixed(1)+'びょう'):(wpm>=GOAL?'<br>🎯 もくひょう クリア！':'<br>🎯 もくひょう '+goalSec().toFixed(1)+'びょう まで あと '+(sec-goalSec()).toFixed(1)+'びょう'))); };
+      runT=setInterval(function(){ var c=$("#msClock"); if(!c){ stopAll(); return; } c.innerHTML=((Date.now()-t0)/1000).toFixed(1)+"<small>びょう</small>"; },100);
+      bt.onclick=function(){ if(!runT) return; var sec=Math.max(1,(Date.now()-t0)/1000); stopAll(); lockUntil=Date.now()+1500; bt.onclick=null;
+        setTimeout(function(){ // 聞きとりの のこりを 0.6びょう まつ
+          var R=SRc?reached():{n:words.length,heard:-1}, nRead=R.n, wpm=Math.round(nRead/sec*60), all=nRead>=words.length-1;
+          if(SRc && R.heard===0){ draw('🎤 こえが きこえなかったみたい。<br>マイクを「許可」して、こえに 出して よんでね。'); return; }
+          if(nRead<3 || wpm>250){ draw('😮 はやすぎるみたい。<br>さいごまで よんでから「よみおわった」を おしてね。'); return; }
+          last=wpm; lastSec=sec; var best=wpm>LS.timeBest; if(best) LS.timeBest=wpm; state.score+=20; popPoints(20,0); save(); (best?sfx.correct:sfx.pop)();
+          draw('<span style="font-size:15px">'+sec.toFixed(1)+'びょうで '+nRead+'語'+(all?'':'（'+words.length+'語の うち）')+'</span><br>1分間に <b style="font-size:34px;color:var(--leaf-deep)">'+wpm+'語</b> よめる はやさ'+(best?'<br>🎉 じこベスト！':'')+
+            (!all?'<br>📖 こんどは さいごまで よんでみよう':ALL?(sec<=60?'<br>🎉 1分いないで よみきれた！':'<br>⏱️ 1分まで あと '+(sec-60).toFixed(1)+'びょう'):(wpm>=GOAL?'<br>🎯 もくひょう クリア！':'<br>🎯 もくひょう '+goalSec().toFixed(1)+'びょう まで あと '+(sec-goalSec()).toFixed(1)+'びょう')));
+        }, SRc?600:0); };
     }
     draw();
   }
