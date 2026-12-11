@@ -427,6 +427,15 @@
   .reads-line{font-family:var(--font-round); font-size:13px; color:var(--ink); text-align:center; margin:4px 0 8px}
   .note-box{margin:10px 0 6px}
   .note-box .note-btn{width:100%; margin-top:6px}
+  .rv-box .rv-lock{opacity:.7}
+  .rv-bar{background:#fff7e6;border-radius:12px;padding:6px 10px;margin:4px 0 8px;font-family:var(--font-round);font-size:13px}
+  .rv-bar .rv-clock{font-weight:800;text-align:center;font-size:16px}
+  .rv-bar .rv-first{text-align:center;color:var(--muted);font-size:12px}
+  .rv-lane{display:flex;align-items:center;gap:6px;margin-top:3px}
+  .rv-lab{width:84px;font-size:12px}
+  .rv-track{position:relative;flex:1;height:22px;background:#eee;border-radius:11px}
+  .rv-run{position:absolute;top:-2px;font-size:18px;transition:left .3s}
+  .rv-n{width:40px;text-align:right;font-size:12px}
   .note-box .note-sub{font-family:var(--font-round); font-size:12px; color:var(--muted); text-align:center; margin-top:6px}
   .reads-line .rb{display:inline-block; margin-left:8px; font-size:11.5px; color:var(--muted)}
   .btn.rec-due{background:var(--apple); box-shadow:0 4px 0 #b3401f, 0 0 0 4px color-mix(in srgb, var(--apple) 18%, transparent); animation:nxblink 1.4s ease-in-out infinite}
@@ -1754,12 +1763,14 @@
     out.bfSeen={}; [srv.bfSeen||{}, loc.bfSeen||{}].forEach(function(o){ for(var k in o) out.bfSeen[k]=1; });
     out.chkDone={}; [srv.chkDone||{}, loc.chkDone||{}].forEach(function(o){ for(var k in o) out.chkDone[k]=mx(out.chkDone[k],o[k]); }); // 🎤 反映ずみの チェック番号（合わせる）
     var nt=NEW.otakaraNote||loc.otakaraNote||srv.otakaraNote; if(nt) out.otakaraNote=nt; // 📒 ノート＝新しい方
+    var nbk=NEW.otakaraBook||loc.otakaraBook||srv.otakaraBook; if(nbk) out.otakaraBook=nbk; // ⚔️ BOOK・マスターの お宝＝新しい方（2026-12-12）
+    out.revenge={}; [srv.revenge||{}, loc.revenge||{}, NEW.revenge||{}].forEach(function(o){ for(var k in o) out.revenge[k]=o[k]; }); // ⚔️ 前回の自分（新しい方が あと）
     if(loc.otakaraGrad||srv.otakaraGrad) out.otakaraGrad=mx(loc.otakaraGrad,srv.otakaraGrad);
     out.lessons={};
     var ids={}; for(var a in (loc.lessons||{})) ids[a]=1; for(var b in (srv.lessons||{})) ids[b]=1;
     for(var id in ids){
       var L1=(loc.lessons||{})[id]||{}, L2=(srv.lessons||{})[id]||{}, LN=srvNewer?L2:L1, m={};
-      m.grow=mx(L1.grow,L2.grow); m.gems=mx(L1.gems,L2.gems); m.reads=mx(L1.reads,L2.reads); if(L1.part||L2.part) m.part=mx(L1.part,L2.part);
+      m.grow=mx(L1.grow,L2.grow); m.gems=mx(L1.gems,L2.gems); if(L1.timeBest||L2.timeBest) m.timeBest=mx(L1.timeBest,L2.timeBest); m.reads=mx(L1.reads,L2.reads); if(L1.part||L2.part) m.part=mx(L1.part,L2.part);
       m.cleared={}; [L1.cleared||{}, L2.cleared||{}].forEach(function(o){ for(var k in o) m.cleared[k]=mx(m.cleared[k],o[k]); });
       m.readsBy={}; [L1.readsBy||{}, L2.readsBy||{}].forEach(function(o){ for(var k in o) m.readsBy[k]=mx(m.readsBy[k],o[k]); });
       m.plays={}; [L1.plays||{}, L2.plays||{}].forEach(function(o){ for(var k in o) m.plays[k]=mx(m.plays[k],o[k]); });
@@ -2374,6 +2385,8 @@
     }
     var oldNote=$("#noteExtra"); if(oldNote) oldNote.remove();
     if(isNhWord(LES)){ var nx=noteBox(); nx.id="noteExtra"; ($("#recExtra")||st).insertAdjacentElement("afterend", nx); }
+    var oldRv=$("#rvExtra"); if(oldRv) oldRv.remove();
+    if(isBook(LES) && !LES.mode){ var rx2=revengeBox(LES,LS,P,PS); rx2.id="rvExtra"; ($("#noteExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rx2); }
     // ハートワード・音読・中学651はステージ構成が違うので、NH2のフルーツ帯は隠す
     var fl=$("#fruitline");
     fl.style.display = (LES.mode==="heart"||LES.mode==="ondoku"||isUfli(LES)) ? "none" : "flex";
@@ -3635,8 +3648,9 @@
   }
   function noteTrack(kind){
     if(!cur) return; var w=cur.items[cur.i]; if(!w || !w.spell) return;
-    if(!cur.note && !(isNhWord(LES) && (cur.id==="meaning"||cur.id==="write"))) return;
-    var nb=noteBook(), en=String(w.en), d=todayStr();
+    var bk=(cur.note==="revenge") || (!cur.note && isBook(LES) && (cur.id==="read"||cur.id==="write")); // ⚔️ BOOK・マスターの 読む／きいて書く で まちがえた語も お宝に（2026-12-12）
+    if(!bk && !cur.note && !(isNhWord(LES) && (cur.id==="meaning"||cur.id==="write"))) return;
+    var nb=bk?bookNote():noteBook(), en=String(w.en), d=todayStr();
     if(kind==="treasure"){ var e=nb[en]||{l:w._lid||LES.id, st:cur.id, at:d}; e.ok=[]; e.miss=(e.miss||0)+1; nb[en]=e; (cur.noteIn=cur.noteIn||[]).push(en); return; }
     if(kind!=="perfect" || cur.id!=="write" || !nb[en]) return; // 卒業カウントは 🍓書く の一発正解だけ
     var e2=nb[en]; e2.ok=e2.ok||[]; if(e2.ok.indexOf(d)<0) e2.ok.push(d);
@@ -3675,6 +3689,7 @@
   function backFromNote(B){ if(B && B.L){ LES=B.L; LS=B.S; renderHome(); show("home"); } else { LES=null; LS=null; renderLessons(); show("lessons"); } }
   function noteExit(){ // 📒/🎯 のとちゅうで「もどる」：途中までの記録はノートに残したまま 元の画面へ
     if(!cur || !cur.note || !NOTE_BACK) return false;
+    rvStop();
     var B=NOTE_BACK; NOTE_BACK=null; cur=null; save(); backFromNote(B); return true;
   }
   function noteBox(){ // 📒ボタン（レッスン一覧の New Horizon と、NH レッスンのホーム）
@@ -3686,9 +3701,77 @@
     return d;
   }
 
+  // ===== ⚔️ お宝リベンジ（2026-12-12 ひろみさん）=====
+  //   ライバルは「昨日の自分！」＝前回の自分（1語あたりの びょうで くらべる・お宝の数が ちがっても くらべられる）
+  //   ことば＝これまで 拾った お宝（BOOK・マスターの 読む／きいて書く で まちがえた語）→ 🔊きいて 書く。たりなければ その本の ことば。10語
+  //   まちがえたら 赤い ところを 正しく 書きなおすまで つぎへ 行かない（そのぶん 時間が かかる＝+びょう は つけない）
+  //   レッスン（ステップ ぜんぶ）を おえると できる。おえていない時は 🔒「あと◯ステップで できるよ」
+  var RV_N=10, RV_T=null;
+  function bookNote(){ if(!state.otakaraBook) state.otakaraBook={}; return state.otakaraBook; }
+  function rvWordOf(en, lid){ var hit=null; LESSONS.forEach(function(l){ if(!hit && l.id===lid) hit=(l.words||[]).filter(function(w){ return String(w.en)===en; })[0]; }); return hit; }
+  function rvList(L){
+    var nb=bookNote(), mine=[], other=[], seen={};
+    Object.keys(nb).forEach(function(en){ var e=nb[en], w=rvWordOf(en, e.l); if(!w) return; (e.l===L.id?mine:other).push(tagLid(w,e.l)); });
+    var list=shuffle(mine).concat(shuffle(other)).slice(0,RV_N); list.forEach(function(w){ seen[String(w.en)]=1; });
+    var nOt=list.length;
+    shuffle(L.words||[]).forEach(function(w){ if(list.length<RV_N && !seen[String(w.en)] && /^[A-Za-z]/.test(String(w.en))){ seen[String(w.en)]=1; list.push(tagLid(w,L.id)); } });
+    return {list:list, ot:nOt};
+  }
+  function rvLeft(L,LS2,P,PS2){ var n=0; reqStages(L).forEach(function(s){ if(!(LS2.cleared[s.id]>0)) n++; }); if(P) reqStages(P).forEach(function(s){ if(!(PS2.cleared[s.id]>0)) n++; }); return n; }
+  function revengeBox(L,LS2,P,PS2){
+    var d=document.createElement("div"); d.className="note-box rv-box";
+    var left=rvLeft(L,LS2,P,PS2), prev=(state.revenge||{})[L.id], nOt=Object.keys(bookNote()).length;
+    if(left>0){
+      d.innerHTML='<button class="btn ghost note-btn rv-lock">🔒 ⚔️ お宝リベンジ</button>'+
+        '<div class="note-sub">ライバルは 昨日の自分！　ステップを ぜんぶ おえると できるよ（あと <b>'+left+'</b> ステップ）</div>';
+      d.querySelector("button").onclick=function(){ toastMsg("あと "+left+" ステップ おえたら ⚔️ お宝リベンジが できるよ！"); };
+    } else {
+      d.innerHTML='<button class="btn go note-btn">⚔️ お宝リベンジ　ライバルは 昨日の自分！</button>'+
+        '<div class="note-sub">💎 お宝 '+nOt+'語'+(prev?'　🐛 前回の自分＝1語 <b>'+prev.avg.toFixed(1)+'びょう</b>':'　はじめての 記録を つくろう')+'</div>';
+      d.querySelector("button").onclick=function(){ startRevenge(L); };
+    }
+    return d;
+  }
+  function rvStop(){ if(RV_T){ clearInterval(RV_T); RV_T=null; } var b=$("#rvBar"); if(b) b.remove(); }
+  function startRevenge(L){
+    var r=rvList(L), list=r.list; if(!list.length){ toastMsg("ことばが まだ ないよ"); return; }
+    NOTE_BACK={L:LES, S:LS};
+    var prev=(state.revenge||{})[L.id]||null;
+    LES={id:"msrevenge", title:"⚔️ お宝リベンジ", book:"お宝リベンジ", words:list}; LS={grow:0,gems:0,cleared:{}};
+    beginStage("write", list, true, null); cur.note="revenge"; cur.rv={lid:L.id, t0:Date.now(), prev:prev, ot:r.ot};
+    $("#stageName").textContent="⚔️ お宝リベンジ "+list.length+"語"; $("#stageLes").style.display="none";
+    rvStop(); var bar=document.createElement("div"); bar.id="rvBar"; bar.className="rv-bar"; $("#stageBody").insertAdjacentElement("beforebegin", bar);
+    var tick=function(){ var b=$("#rvBar"); if(!b||!cur||cur.note!=="revenge"){ rvStop(); return; }
+      var sec=(Date.now()-cur.rv.t0)/1000, n=cur.total, me=cur.i, gh=prev?Math.min(n, Math.floor(sec/prev.avg)):null;
+      var lane=function(ic,k,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(k/n*92)+'%">'+ic+'</span></span><span class="rv-n">'+k+'/'+n+'</span></div>'; };
+      b.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(prev?lane("🐛",gh,"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane("🦋",me,"きょうの自分"); };
+    tick(); RV_T=setInterval(tick,200);
+  }
+  function finishRevenge(){
+    var rv=cur.rv, n=cur.total, sec=(Date.now()-rv.t0)/1000, avg=sec/n, prev=rv.prev, ok=cur.firstTry, grad=cur.grad||[], inn=cur.noteIn||[];
+    rvStop(); state.revenge=state.revenge||{};
+    var win=!!(prev && avg<prev.avg), first=!prev;
+    state.revenge[rv.lid]={avg:avg, n:n, d:todayStr(), best:Math.min(avg, (prev&&prev.best)||avg)};
+    if(win){ gemsAdd(3); }
+    save();
+    reportResult({name:USER,lesson:rv.lid,lessonTitle:"⚔️ お宝リベンジ（"+n+"語・"+sec.toFixed(1)+"びょう・1語"+avg.toFixed(1)+"びょう"+(prev?"・前回"+prev.avg.toFixed(1):"")+"）",stage:"お宝リベンジ",stars:(win||first)?3:2,score:state.score,complete:false,missed:inn.join(", ")});
+    var m=$("#modal");
+    m.innerHTML='<div class="big-fruit">'+(win?"🏆":first?"📝":"⚔️")+'</div><h2>'+(win?"昨日の自分に かった！":first?"きょうの自分を 記録したよ！":"おしい！ あと すこし")+'</h2>'+
+      '<div class="rscore">'+n+'語を <b>'+sec.toFixed(1)+'びょう</b>（1語 <b>'+avg.toFixed(1)+'びょう</b>）'+
+      (prev?'<br>🐛 昨日の自分＝1語 '+prev.avg.toFixed(1)+'びょう'+(win?'<br>🎉 '+(prev.avg-avg).toFixed(1)+'びょう はやく なった！ 💎+3':'<br>あと 1語 '+(avg-prev.avg).toFixed(1)+'びょう！ つぎは かてるかな'):'<br>つぎは この 自分が ライバルだよ')+
+      '<br>一発で 書けた '+ok+' / '+n+'語'+
+      (grad.length?'<br>🎓 お宝 卒業 <b>'+grad.length+'語</b>（'+grad.join(", ")+'）💎+'+(grad.length*3):'')+
+      '<br><span style="font-size:12px">別の日に 2回 つづけて 一発で 書けた お宝は 卒業だよ</span></div>'+
+      '<button class="btn go" id="ok">もどる ▶</button>';
+    ((win||grad.length)?sfx.win:sfx.correct)(); if(win) confetti();
+    $("#overlay").classList.add("on");
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
+  }
+
   function finishStage(){
     clearNudge();
     $("#fill").style.width="100%";
+    if(cur.note==="revenge"){ finishRevenge(); return; }
     if(cur.note){ finishNote(); return; }
     // ★星：クリアで⭐⭐。見つけた💎を全部ひろう（＝全部できるようになる）と⭐⭐⭐。減点は無し。
     // ★cleared の初期値に無いステージID（中学651の listenwrite 等）は undefined との比較が
