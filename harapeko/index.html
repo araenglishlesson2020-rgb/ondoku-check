@@ -436,6 +436,15 @@
   .rv-track{position:relative;flex:1;height:22px;background:#eee;border-radius:11px}
   .rv-run{position:absolute;top:-2px;font-size:18px;transition:left .3s}
   .rv-n{width:40px;text-align:right;font-size:12px}
+  .rv-top{display:flex;align-items:center;gap:8px;justify-content:center;margin:2px 0 6px}
+  .rv-say{font-size:18px;padding:8px 16px}
+  .rv-ja{font-family:var(--font-round);font-size:15px;color:var(--muted)}
+  .rv-field{position:relative;height:52vh;min-height:300px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#eaf6ff,#f6fff0);box-shadow:inset 0 0 0 2px #d8ecd0;touch-action:manipulation}
+  .rv-tile{position:absolute;left:0;top:0;border:none;border-radius:999px;padding:10px 18px;font-size:26px;font-weight:800;font-family:var(--font-en,inherit);color:#333;box-shadow:0 3px 0 rgba(0,0,0,.12);cursor:pointer;white-space:nowrap;will-change:transform;transition:opacity .4s}
+  .rv-tile.rv-bad{animation:rvShake .4s;opacity:.25;filter:grayscale(1)}
+  .rv-tile.rv-good{background:#7bd389 !important;color:#fff;box-shadow:0 0 0 6px #fff7,0 0 24px #7bd389;z-index:2}
+  .rv-tile.rv-fade{opacity:0}
+  @keyframes rvShake{0%,100%{margin-left:0}25%{margin-left:-8px}75%{margin-left:8px}}
   .rc-text{font-family:var(--font-en,inherit);font-size:20px;line-height:1.9;text-align:left;max-height:46vh;overflow-y:auto;padding:8px 10px;background:var(--card,#fff);border-radius:12px;margin:8px 0}
   .rc-text .w{border-radius:6px;padding:0 2px;transition:background .2s}
   .rc-text .w.done{background:#d9f2d0;color:var(--leaf-deep,#2e7d32)}
@@ -3728,7 +3737,7 @@
   function rvLeft(L,LS2,P,PS2){ var n=0; reqStages(L).forEach(function(s){ if(!(LS2.cleared[s.id]>0)) n++; }); if(P) reqStages(P).forEach(function(s){ if(!(PS2.cleared[s.id]>0)) n++; }); return n; }
   function revengeBox(L,LS2,P,PS2){
     var d=document.createElement("div"); d.className="note-box rv-box";
-    var left=rvLeft(L,LS2,P,PS2), prev=(state.revenge||{})[L.id], nOt=Object.keys(bookNote()).length;
+    var left=rvLeft(L,LS2,P,PS2), prev=(state.revenge||{})[L.id]; if(prev&&prev.v!==2) prev=null; var nOt=Object.keys(bookNote()).length;
     if(left>0){
       d.innerHTML='<button class="btn ghost note-btn rv-lock">🔒 ⚔️ お宝リベンジ</button>'+
         '<div class="note-sub">ライバルは 昨日の自分！　ステップを ぜんぶ おえると できるよ（あと <b>'+left+'</b> ステップ）</div>';
@@ -3740,26 +3749,85 @@
     }
     return d;
   }
-  function rvStop(){ if(RV_T){ clearInterval(RV_T); RV_T=null; } var b=$("#rvBar"); if(b) b.remove(); }
+  var RV_RAF=null;
+  function rvStop(){ if(RV_T){ clearInterval(RV_T); RV_T=null; } if(RV_RAF){ cancelAnimationFrame(RV_RAF); RV_RAF=null; } var b=$("#rvBar"); if(b) b.remove(); }
+  // 2026-12-12 ひろみさん（子どもに やってもらって）：タイルを ならべるのは ゲームらしくない
+  //   → 🔊 きいたら、ふわふわ 動く タイルの 中から 正しい つづりを 見つけて タップ（にせものは よくある まちがい＝母音・b/d・二重字・e など）
+  //   まちがえたら そのタイルは きえて もう一度 きこえる → 正しいのを 見つけるまで つぎへ 行かない。だんだん はやく なる
+  function rvFakes(en){
+    var w=String(en), lo=w.toLowerCase(), out={}, V="aeiou";
+    var add=function(x){ if(x && x!==lo && /^[a-z]+$/.test(x.replace(/[ '-]/g,"")) && x.length>=2) out[x]=1; };
+    for(var i=0;i<lo.length;i++){ var c=lo[i];
+      if(V.indexOf(c)>=0) V.split("").forEach(function(v){ if(v!==c && Math.random()<.5) add(lo.slice(0,i)+v+lo.slice(i+1)); });
+      var bd={b:"d",d:"b",p:"q",m:"n",n:"m"}[c]; if(bd) add(lo.slice(0,i)+bd+lo.slice(i+1));
+      if(lo.length>3 && i>0) add(lo.slice(0,i)+lo.slice(i+1)); // 1文字目は けさない（すぐ ちがうと わかるので）
+      if(V.indexOf(c)<0 && i>0 && lo[i-1]!==c && Math.random()<.4) add(lo.slice(0,i)+c+lo.slice(i));
+      if(i<lo.length-1 && lo[i]!==lo[i+1] && Math.random()<.5) add(lo.slice(0,i)+lo[i+1]+lo[i]+lo.slice(i+2)); }
+    [["ck","k"],["k","ck"],["ee","ea"],["ea","ee"],["ai","ay"],["ay","ai"],["sh","s"],["ch","sh"],["th","t"],["ed","t"],["ll","l"],["ss","s"],["oa","o"],["igh","i"]].forEach(function(r){ if(lo.indexOf(r[0])>=0) add(lo.replace(r[0],r[1])); });
+    if(/[^aeiou][aeiou][^aeiouwxy]e$/.test(lo)) add(lo.slice(0,-1)); else if(/[^aeiou][aeiou][^aeiouwxy]$/.test(lo)) add(lo+"e");
+    var cap=w[0]!==lo[0];
+    return shuffle(Object.keys(out)).slice(0,4).map(function(x){ return cap?x[0].toUpperCase()+x.slice(1):x; });
+  }
   function startRevenge(L){
     var r=rvList(L), list=r.list; if(!list.length){ toastMsg("ことばが まだ ないよ"); return; }
     NOTE_BACK={L:LES, S:LS};
-    var prev=(state.revenge||{})[L.id]||null;
-    LES={id:"msrevenge", title:"⚔️ お宝リベンジ", book:"お宝リベンジ", words:list}; LS={grow:0,gems:0,cleared:{}};
-    beginStage("write", list, true, null); cur.note="revenge"; cur.rv={lid:L.id, t0:Date.now(), prev:prev, ot:r.ot};
-    $("#stageName").textContent="⚔️ お宝リベンジ "+list.length+"語"; $("#stageLes").style.display="none";
-    rvStop(); var bar=document.createElement("div"); bar.id="rvBar"; bar.className="rv-bar"; $("#stageBody").insertAdjacentElement("beforebegin", bar);
+    var prev=(state.revenge||{})[L.id]||null; if(prev && prev.v!==2) prev=null; // タイルを ならべる 版の 記録とは くらべない
+    rvStop();
+    cur={note:"revenge", id:"revenge", items:shuffle(list), i:0, total:list.length, firstTry:0, grad:[], noteIn:[], missed:[], rv:{lid:L.id, t0:Date.now(), prev:prev, ot:r.ot}};
+    $("#stageName").textContent="⚔️ お宝リベンジ"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%";
+    show("stage");
+    $("#stageBody").innerHTML='<div class="rv-top"><button class="btn ghost rv-say" id="rvSay">🔊 もう一回</button><span class="rv-ja" id="rvJa"></span></div>'+
+      '<div class="rv-field" id="rvField"></div><div class="od-note" style="text-align:center">🔊 きいて、正しい つづりを 見つけて タップ！ だんだん はやく なるよ</div>';
+    var bar=document.createElement("div"); bar.id="rvBar"; bar.className="rv-bar"; $("#stageBody").insertAdjacentElement("afterbegin", bar);
     var tick=function(){ var b=$("#rvBar"); if(!b||!cur||cur.note!=="revenge"){ rvStop(); return; }
       var sec=(Date.now()-cur.rv.t0)/1000, n=cur.total, me=cur.i, gh=prev?Math.min(n, Math.floor(sec/prev.avg)):null;
       var lane=function(ic,k,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(k/n*92)+'%">'+ic+'</span></span><span class="rv-n">'+k+'/'+n+'</span></div>'; };
       b.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(prev?lane("🐛",gh,"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane("🦋",me,"きょうの自分"); };
     tick(); RV_T=setInterval(tick,200);
+    $("#rvSay").onclick=function(){ var w=cur&&cur.items[cur.i]; if(w) sayEn(String(w.en)); };
+    rvWord();
+  }
+  var RV_COL=["#ffd6e7","#d6ecff","#dff5d0","#fff0b8","#eadcff"];
+  function rvWord(){
+    if(RV_RAF){ cancelAnimationFrame(RV_RAF); RV_RAF=null; }
+    if(!cur || cur.note!=="revenge") return;
+    if(cur.i>=cur.total){ finishRevenge(); return; }
+    var w=cur.items[cur.i], en=String(w.en), F=$("#rvField"); if(!F) return;
+    cur.miss1=false; $("#stageCount").textContent=(cur.i+1)+" / "+cur.total; $("#fill").style.width=(cur.i/cur.total*100)+"%";
+    $("#rvJa").textContent=w.ja?("（"+w.ja+"）"):"";
+    var fk=rvFakes(en), opts=shuffle([en].concat(fk)), W=F.clientWidth, H=F.clientHeight;
+    var sp=(0.7+cur.i*0.12)*Math.max(1,W/400); // だんだん はやく
+    F.innerHTML=""; var T=[];
+    opts.forEach(function(o,k){ var el=document.createElement("button"); el.className="rv-tile"; el.textContent=o; el.style.background=RV_COL[k%RV_COL.length]; F.appendChild(el);
+      var tw=el.offsetWidth, th=el.offsetHeight, ang=Math.random()*Math.PI*2;
+      var t={el:el, x:Math.random()*Math.max(1,W-tw), y:(H-th)*(k+0.5)/opts.length-th/2+ (Math.random()-.5)*20, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp*0.7, w:tw, h:th, ok:o===en, gone:false};
+      t.y=Math.max(0,Math.min(H-th,t.y)); T.push(t);
+      el.onclick=function(){ rvTap(t,T,w); }; });
+    var step=function(){ if(!cur||cur.note!=="revenge"||!$("#rvField")){ RV_RAF=null; return; }
+      T.forEach(function(t){ if(t.gone) return; t.x+=t.vx; t.y+=t.vy;
+        if(t.x<0){ t.x=0; t.vx=Math.abs(t.vx); } if(t.x>W-t.w){ t.x=W-t.w; t.vx=-Math.abs(t.vx); }
+        if(t.y<0){ t.y=0; t.vy=Math.abs(t.vy); } if(t.y>H-t.h){ t.y=H-t.h; t.vy=-Math.abs(t.vy); }
+        t.el.style.transform="translate("+t.x+"px,"+t.y+"px)"; });
+      RV_RAF=requestAnimationFrame(step); };
+    step(); sfx.pop(); setTimeout(function(){ sayEn(en); },250);
+  }
+  function rvTap(t,T,w){
+    if(t.gone || !cur || cur.note!=="revenge" || cur.lockTap) return;
+    var en=String(w.en), nb=bookNote(), d=todayStr();
+    if(!t.ok){ t.gone=true; t.el.classList.add("rv-bad"); sfx.treasure();
+      if(!cur.miss1){ cur.miss1=true; var e=nb[en]||{l:w._lid||cur.rv.lid, st:"revenge", at:d}; e.ok=[]; e.miss=(e.miss||0)+1; nb[en]=e; cur.noteIn.push(en); }
+      setTimeout(function(){ t.el.style.display="none"; },450); setTimeout(function(){ sayEn(en); },300); return; }
+    cur.lockTap=true; t.gone=true; t.el.classList.add("rv-good"); sfx.correct();
+    T.forEach(function(o){ if(o!==t){ o.gone=true; o.el.classList.add("rv-fade"); } });
+    if(!cur.miss1){ cur.firstTry++; if(nb[en]){ var e2=nb[en]; e2.ok=e2.ok||[]; if(e2.ok.indexOf(d)<0) e2.ok.push(d); if(e2.ok.length>=2){ delete nb[en]; state.otakaraGrad=(state.otakaraGrad||0)+1; cur.grad.push(en); gemsAdd(3); } } }
+    save();
+    setTimeout(function(){ if(!cur||cur.note!=="revenge") return; cur.lockTap=false; cur.i++; rvWord(); },650);
   }
   function finishRevenge(){
     var rv=cur.rv, n=cur.total, sec=(Date.now()-rv.t0)/1000, avg=sec/n, prev=rv.prev, ok=cur.firstTry, grad=cur.grad||[], inn=cur.noteIn||[];
     rvStop(); state.revenge=state.revenge||{};
     var win=!!(prev && avg<prev.avg), first=!prev;
-    state.revenge[rv.lid]={avg:avg, n:n, d:todayStr(), best:Math.min(avg, (prev&&prev.best)||avg)};
+    state.revenge[rv.lid]={v:2, avg:avg, n:n, d:todayStr(), best:Math.min(avg, (prev&&prev.best)||avg)};
     if(win){ gemsAdd(3); }
     save();
     reportResult({name:USER,lesson:rv.lid,lessonTitle:"⚔️ お宝リベンジ（"+n+"語・"+sec.toFixed(1)+"びょう・1語"+avg.toFixed(1)+"びょう"+(prev?"・前回"+prev.avg.toFixed(1):"")+"）",stage:"お宝リベンジ",stars:(win||first)?3:2,score:state.score,complete:false,missed:inn.join(", ")});
@@ -3767,9 +3835,9 @@
     m.innerHTML='<div class="big-fruit">'+(win?"🏆":first?"📝":"⚔️")+'</div><h2>'+(win?"昨日の自分に かった！":first?"きょうの自分を 記録したよ！":"おしい！ あと すこし")+'</h2>'+
       '<div class="rscore">'+n+'語を <b>'+sec.toFixed(1)+'びょう</b>（1語 <b>'+avg.toFixed(1)+'びょう</b>）'+
       (prev?'<br>🐛 昨日の自分＝1語 '+prev.avg.toFixed(1)+'びょう'+(win?'<br>🎉 '+(prev.avg-avg).toFixed(1)+'びょう はやく なった！ 💎+3':'<br>あと 1語 '+(avg-prev.avg).toFixed(1)+'びょう！ つぎは かてるかな'):'<br>つぎは この 自分が ライバルだよ')+
-      '<br>一発で 書けた '+ok+' / '+n+'語'+
+      '<br>一発で 見つけた '+ok+' / '+n+'語'+
       (grad.length?'<br>🎓 お宝 卒業 <b>'+grad.length+'語</b>（'+grad.join(", ")+'）💎+'+(grad.length*3):'')+
-      '<br><span style="font-size:12px">別の日に 2回 つづけて 一発で 書けた お宝は 卒業だよ</span></div>'+
+      '<br><span style="font-size:12px">別の日に 2回 つづけて 一発で 見つけた お宝は 卒業だよ</span></div>'+
       '<button class="btn go" id="ok">もどる ▶</button>';
     ((win||grad.length)?sfx.win:sfx.correct)(); if(win) confetti();
     $("#overlay").classList.add("on");
