@@ -3801,7 +3801,7 @@
   // 結果の 箱：今回の タイム v と サーバーの 返事 r
   function wkResult(r, v, unit){
     if(!r) return '';
-    if(r.teacher) return '<div class="wk-res">🏆 今週の1位 '+(r.top!=null?unit+Number(r.top).toFixed(1)+'びょう':'まだ いない')+'<br><span style="font-size:12px">（先生ログインの 記録は ランキングに 入らないよ）</span></div>';
+    if(r.teacher) return '<div class="wk-res">🏆 今週の1位 '+(r.top!=null?unit+Number(r.top).toFixed(1)+'びょう':'まだ いない')+'<span style="font-size:12px">（先生は 入らない）</span></div>';
     var top=Number(r.top), now1=(r.rank===1 && Math.abs(Number(r.mine)-v)<0.01);
     if(r.rank===1) return '<div class="wk-res wk-top">🥇 '+(now1?'今週の1位に なった！':'今週の1位を キープ中！')+'<br>'+unit+'<b>'+Number(r.mine).toFixed(1)+'びょう</b>（'+r.of+'人中 1位）</div>';
     var gap=Math.max(0.1, Number(r.mine)-top);
