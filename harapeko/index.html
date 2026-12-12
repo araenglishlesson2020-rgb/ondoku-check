@@ -3946,7 +3946,7 @@
   //   よめずに ぶつかったら つまずいて ことばが きこえる（お宝に はいる）。だんだん はやく なる
   //   ライバルは 昨日の自分（ゴールまでの タイム）。先生ログイン／マイクが ない時は「よんだら タップ」
   var DD_N=12, DD={};
-  function ddStop(){ if(DD.raf){ cancelAnimationFrame(DD.raf); } DD.raf=null; DD.on=false; try{ DD.rec&&DD.rec.stop(); }catch(_){ } DD.rec=null; }
+  function ddStop(){ if(DD.raf){ cancelAnimationFrame(DD.raf); } DD.raf=null; DD.on=false; clearTimeout(DD.recT); var r=DD.rec; DD.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } }
   function ddList(L){ var r=rvList(L), seen={}, list=r.list.slice(0,DD_N); list.forEach(function(w){ seen[String(w.en)]=1; });
     LESSONS.forEach(function(l){ if(list.length<DD_N && isBook(l) && l.id!==L.id && (state.lessons[l.id]||{}).cleared && !lockedLesson(l)) shuffle(l.words||[]).forEach(function(w){ if(list.length<DD_N*2 && !seen[String(w.en)] && /^[A-Za-z]/.test(String(w.en))){ seen[String(w.en)]=1; list.push(tagLid(w,l.id)); } }); });
     return shuffle(list.slice(0,r.ot)).concat(shuffle(list.slice(r.ot))).slice(0,DD_N); }
@@ -3991,12 +3991,21 @@
     bar.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(prev?lane("🐛",Math.min(N,sec/prev.sec*N),"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane(DD.combo>=3?"🦋":"🐛",DD.i,"きょうの自分"); }
   function ddBanner(t){ var F=$("#ddField"); if(!F) return; var e=document.createElement("div"); e.className="dd-banner"; e.textContent=t; F.appendChild(e); setTimeout(function(){ e.remove(); },1600); }
   function ddCountdown(n){ if(!DD.on) return; if(n===0){ ddBanner("スタート！"); sfx.start(); ddGo(); return; } ddBanner(String(n)); sfx.tick(); setTimeout(function(){ ddCountdown(n-1); },700); }
-  function ddRecStart(){ var SRc=DD.SRc; if(!SRc) return;
+  // 2026-12-12 ひろみさん：とちゅうから 音を 聞きとらなくなる → ①きれたら 同じ ものを すぐ start() し直すのを やめ、少し まって 新しく 作り直す
+  //   ②見はり：きいている はずなのに 7びょう 何も とどかない（iPhoneで だまって 止まる）時は こわして 作り直す
+  //   ③マイクが つかえない（not-allowed）時は「よんだら タップ」に きりかえる
+  function ddRecStart(){ var SRc=DD.SRc; if(!SRc || !DD.on) return;
+    var old=DD.rec; DD.rec=null; if(old){ try{ old.onend=null; old.onresult=null; old.onerror=null; old.abort(); }catch(_){ } }
+    clearTimeout(DD.recT); DD.recAt=Date.now();
     try{ var r=new SRc(); DD.rec=r; r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=3;
-      r.onstart=function(){ DD.toks=[]; DD.used=[]; var m=$("#ddMic"); if(m){ m.classList.add("on"); m.textContent="🎤 きいてるよ！ こえに 出して よもう"; } };
-      r.onresult=function(e){ for(var i=e.resultIndex;i<e.results.length;i++){ var all=[]; for(var a=0;a<e.results[i].length;a++) all=all.concat(String(e.results[i][a].transcript).split(/\s+/).map(normEnA).filter(Boolean)); DD.toks[i]=all; } ddCheck(); };
-      r.onend=function(){ if(DD.on && DD.rec===r){ try{ r.start(); }catch(_){ } } };
-      r.onerror=function(){}; r.start(); }catch(_){ DD.rec=null; } }
+      r.onstart=function(){ if(DD.rec!==r) return; DD.recAt=Date.now(); DD.toks=[]; DD.used=[]; var m=$("#ddMic"); if(m){ m.classList.add("on"); m.textContent="🎤 きいてるよ！ こえに 出して よもう"; } };
+      r.onaudiostart=r.onspeechstart=function(){ if(DD.rec===r) DD.recAt=Date.now(); };
+      r.onresult=function(e){ if(DD.rec!==r) return; DD.recAt=Date.now(); for(var i=e.resultIndex;i<e.results.length;i++){ var all=[]; for(var a=0;a<e.results[i].length;a++) all=all.concat(String(e.results[i][a].transcript).split(/\s+/).map(normEnA).filter(Boolean)); DD.toks[i]=all; } ddCheck(); };
+      r.onend=function(){ if(DD.on && DD.rec===r){ var m=$("#ddMic"); if(m) m.classList.remove("on"); clearTimeout(DD.recT); DD.recT=setTimeout(function(){ if(DD.on && DD.rec===r) ddRecStart(); },250); } };
+      r.onerror=function(ev){ if(DD.rec!==r) return; var er=ev&&ev.error;
+        if(er==="not-allowed"||er==="service-not-allowed"){ DD.SRc=null; DD.rec=null; var m=$("#ddMic"); if(m){ m.classList.remove("on"); m.textContent="👆 マイクが つかえないので、こえに 出して よんだら ことばを タップ！"; } if(DD.box && DD.box.el) DD.box.el.classList.add("tap"); } };
+      r.start(); }catch(_){ DD.rec=null; DD.recT=setTimeout(function(){ if(DD.on && DD.SRc && !DD.rec) ddRecStart(); },800); } }
+  function ddRecWatch(){ if(!DD.on || !DD.SRc) return; if(Date.now()-(DD.recAt||0)>4500){ ddRecStart(); } }
   function ddCheck(){ var B=DD.box; if(!B || B.done) return; var t=normEnA(B.w.en);
     for(var i=0;i<DD.toks.length;i++){ var tk=DD.toks[i]||[], u=DD.used[i]||0; for(var k=u;k<tk.length;k++){ if(ddOk(tk[k],t)){ ddConsume(); ddHit(); return; } } } }
   function ddConsume(){ for(var i=0;i<DD.toks.length;i++) DD.used[i]=(DD.toks[i]||[]).length; }
@@ -4008,7 +4017,7 @@
       var g=F.querySelector(".dd-ground"); DD.gx=(DD.gx||0)-sp*dt; if(g) g.style.backgroundPosition=DD.gx+"px 0";
       DD.decs.forEach(function(d){ d.x-=sp*dt*d.f; if(d.x<-50){ d.x=W+Math.random()*120; } d.el.style.transform="translate("+d.x+"px,0)"; });
       var B=DD.box; if(B && !B.done){ B.x-=sp*dt; B.el.style.transform="translate("+B.x+"px,0)"; if(B.x<=W*0.10+40) ddMissed(); }
-      ddPaintBar((Date.now()-DD.t0)/1000);
+      ddPaintBar((Date.now()-DD.t0)/1000); ddRecWatch();
       DD.raf=requestAnimationFrame(step); };
     DD.raf=requestAnimationFrame(step);
   }
@@ -4029,8 +4038,10 @@
     DD.box={w:w, el:el, x:x0, done:false, t:Date.now()}; el.style.transform="translate("+x0+"px,0)";
     ddConsume();
     el.onclick=function(){ if(!DD.SRc) ddHit(); };
+    if(DD.SRc && Date.now()-(DD.recAt||0)>2500) ddRecStart(); // 新しい ことばの 時に しずかすぎたら 先に 作り直す
   }
   function ddHit(){ var B=DD.box; if(!B||B.done) return; B.done=true; var F=$("#ddField"); if(!F) return;
+    if(DD.SRc) setTimeout(function(){ if(DD.on) ddRecStart(); },60); // よめたら マイクを 新しく（ながく つかうと とちゅうで だまって 止まる 端末が ある）
     DD.ok++; DD.combo++; DD.best=Math.max(DD.best,DD.combo); var fever=DD.combo>=3, p=(fever?20:10)+Math.max(0,Math.round((B.x/F.clientWidth)*10));
     DD.pts+=p; var me=$("#ddMe"); me.textContent=fever?"🦋":"🐛"; me.classList.remove("run","jump"); void me.offsetWidth; me.classList.add("jump");
     setTimeout(function(){ if(me){ me.classList.remove("jump"); me.classList.add("run"); } },560);
@@ -4076,7 +4087,7 @@
   //   ステップを ぜんぶ おえると できる（ほかの ゲームと 同じ）
   var MG_N=5, MG={};
   var MG_SKIP={the:1,and:1,a:1,an:1,is:1,are:1,was:1,to:1,of:1,in:1,on:1,at:1,it:1,he:1,she:1,i:1,you:1,we:1,they:1,his:1,her:1,my:1,be:1,do:1,for:1,with:1,as:1,but:1,or:1,so:1,not:1,no:1,oh:1};
-  function mgStop(){ if(MG.t){ clearInterval(MG.t); } MG.t=null; MG.on=false; try{ stopVoice(); }catch(e){} }
+  function mgStop(){ if(MG.t){ clearInterval(MG.t); } MG.t=null; MG.on=false; MG.u=null; try{ stopVoice(); }catch(e){} }
   function mgSents(P){ return (P.sents||[]).map(function(x){ return String(x.en||""); }).filter(function(t){ var w=msToks(t).filter(function(k){ return /[A-Za-z]{3,}/.test(k) && !MG_SKIP[normEnA(k)]; }); return w.length>=1 && msToks(t).length>=3 && msToks(t).length<=16; }); }
   // ローマ字よみ：子音のあとに 母音が なければ「う（t・dは お）」を つける・母音は あ い う え お
   function mgRoma(w){ var lo=w.toLowerCase().replace(/[^a-z]/g,""), V={a:"ah",i:"ee",u:"oo",e:"eh",o:"oh"}, out="", i=0;
@@ -4087,27 +4098,52 @@
       var cc=CON(); if(i<lo.length && V[lo[i]]){ out+=cc+V[lo[i]]+" "; i++; }
       else { if(cc==="ng"){ out=out.replace(/ $/,"")+"ng "; continue; } out+=cc+((cc==="t"||cc==="d")?"oh":"oo")+" "; } }
     return out.trim().replace(/ /g,""); }
-  // 1音ちがい（ひろみさんの 例：ship→sip・b/d・短母音・e の あり/なし）
-  function mgOne(w){ var lo=w.toLowerCase(), c=[];
-    var vm={a:["o","u","i"],e:["i","a"],i:["a","e"],o:["a","u"],u:["a","o"]};
-    var m=lo.match(/^([^aeiou]*)([aeiou])([^aeiou])/); if(m){ vm[m[2]].forEach(function(v){ c.push({t:m[1]+v+lo.slice(m[1].length+1), k:"母音"}); }); }
-    if(/b/.test(lo)) c.push({t:lo.replace("b","d"), k:"b と d"}); else if(/d/.test(lo)) c.push({t:lo.replace("d","b"), k:"b と d"});
-    if(/^sh/.test(lo)) c.push({t:lo.replace(/^sh/,"s"), k:"sh と s"}); else if(/^s[aeiou]/.test(lo)) c.push({t:"sh"+lo.slice(1), k:"sh と s"});
-    if(/^ch/.test(lo)) c.push({t:lo.replace(/^ch/,"sh"), k:"ch と sh"});
-    if(/^th/.test(lo)) c.push({t:lo.replace(/^th/,"t"), k:"th と t"});
-    if(/[^aeiou][aeiou][^aeiouwxy]e$/.test(lo)) c.push({t:lo.slice(0,-1), k:"さいごの e"}); else if(/^[^aeiou]*[aeiou][^aeiouwxyr]$/.test(lo)) c.push({t:lo+"e", k:"さいごの e"});
-    c=c.filter(function(x){ return x.t!==lo && /^[a-z]+$/.test(x.t); });
-    return c.length?c[Math.floor(Math.random()*c.length)]:null; }
-  function mgMake(sent, L){ // → {toks, idx, say, kind, wrong}
-    var toks=msToks(sent), lw={}; (L.words||[]).forEach(function(w){ lw[normEnA(w.en)]=1; });
-    var cand=[]; toks.forEach(function(t,k){ var n=normEnA(t); if(n.length>=3 && /^[A-Za-z'’]+[^A-Za-z]*$/.test(t.replace(/^[^A-Za-z]+/,"")) && !MG_SKIP[n]) cand.push(k); });
-    if(!cand.length) return null;
-    var pref=cand.filter(function(k){ return lw[normEnA(toks[k])]; }); var pool=pref.length&&Math.random()<.75?pref:cand;
-    var idx=pool[Math.floor(Math.random()*pool.length)], raw=toks[idx], core=raw.replace(/^[^A-Za-z]+|[^A-Za-z]+$/g,"");
-    var one=mgOne(core), roma=Math.random()<.4||!one, said, kind, wrong;
-    if(roma){ said=mgRoma(core); kind="ローマ字よみ"; wrong=said; } else { said=one.t; kind="1音ちがい（"+one.k+"）"; wrong=one.t; }
+  // 2026-12-12 ひろみさん：ローマ字よみ ばかりは へた・おもしろくない → ①ほとんどは「ほんとうに ある 英語の 語」で まちがえやすい ものに おきかえる
+  //   （ship→sip・sheep・shop／light→right／best→vest／think→sink／cat→cut など）②ローマ字よみは ときどき（5この うち 多くて 1こ）
+  //   ③その レッスンの ターゲットの 音（ことばの リストで いちばん 多い つづり＝ar・sh・ee・a_e…）の よみまちがいを かならず 入れる
+  var MG_SWAP=[["sh","s"],["s","sh"],["ch","sh"],["sh","ch"],["th","s"],["th","t"],["s","th"],["l","r"],["r","l"],["b","v"],["v","b"],["b","d"],["d","b"],["f","h"],["h","f"],["p","b"],["m","n"],["n","m"],["ck","k"],["g","k"],["t","d"],
+    ["ee","i"],["i","ee"],["ea","e"],["e","ee"],["ai","a"],["ay","a"],["oa","o"],["o","oa"],["oo","u"],["u","oo"],["ar","or"],["or","ar"],["ar","er"],["er","ar"],["ir","ar"],["ur","or"],["ow","o"],["ou","o"],["igh","i"],["i","igh"],["oi","o"],["oy","o"],["ng","n"],["nk","ng"],["wh","w"],
+    ["a","u"],["u","a"],["a","o"],["o","a"],["i","e"],["e","i"],["o","u"],["u","o"],["i","a"],["e","a"]];
+  var MG_PAT=["igh","ar","or","er","ir","ur","ee","ea","ai","ay","oa","ow","ou","oi","oy","oo","sh","ch","th","wh","ck","ng","nk","a_e","i_e","o_e","u_e"];
+  var MG_DICT=null;
+  function mgDict(){ if(MG_DICT && MG_DICT._n===(WORD_AUDIO?1:0)) return MG_DICT; var d={_n:WORD_AUDIO?1:0};
+    Object.keys(WORD_AUDIO||{}).forEach(function(k){ d[k]=1; }); (LESSONS||[]).forEach(function(l){ (l.words||[]).forEach(function(w){ var n=normEnA(w.en); if(n) d[n]=1; }); (l.sents||[]).forEach(function(x){ msToks(x.en).forEach(function(t){ var n=normEnA(t); if(n) d[n]=1; }); }); });
+    "ship sheep shop sip chip chop cap cup cut cat hat hot hut bed bad bud bid big bag bug beg pig peg pen pin pan bat bet bit but bus boss fun fan fin fox box six sax sun son sit set sat sack sock suck kit cot cut mat met mitt map mop nap net not nut red rid rod rat rot rut leg log lag lip lap lot hit hen ten tin tan top tip tap dip dig dog dug sell shell sea she see shin sin thin thing sing sink think three free tree sick thick fork fake make mate meat met cake coke bike bake back bark park pork car core cart court card cord farm form star store hard horde shark short barn born far for corn cane can cone cub cube kit kite hop hope rob robe not note tub tube pet peat feet fit bit beat seat set meet mitt need nod read red rid road rod boat but goat got coat cot light right lock rock lead read late rate long wrong fly fry glass grass play pray clap crap vest best very berry van ban vet bet hill fill hat fat hold fold heat feet day dad pay pad rain ran pain pan wait wet maid mad sail sell tail tell".split(" ").forEach(function(k){ d[k]=1; });
+    MG_DICT=d; return d; }
+  function mgReal(t){ return !!mgDict()[t]; }
+  function mgTargetPat(L){ var cnt={}; (L.words||[]).forEach(function(w){ var lo=String(w.en).toLowerCase(); MG_PAT.forEach(function(pt){
+      if(pt.indexOf("_")>0){ var re=new RegExp(pt[0]+"[^aeiou]e$"); if(re.test(lo)) cnt[pt]=(cnt[pt]||0)+1; } else if(lo.indexOf(pt)>=0) cnt[pt]=(cnt[pt]||0)+1; }); });
+    var best=null; Object.keys(cnt).forEach(function(k){ if(!best || cnt[k]>cnt[best] || (cnt[k]===cnt[best] && k.length>best.length)) best=k; });
+    return (best && cnt[best]>=2)?best:null; }
+  function mgHas(lo,pt){ return pt.indexOf("_")>0 ? new RegExp(pt[0]+"[^aeiou]e$").test(lo) : lo.indexOf(pt)>=0; }
+  // その語の よみまちがい 候補（1か所 だけ かえる）→ [{t, k, real, tgt}]
+  function mgVars(core, tgt){ var lo=core.toLowerCase(), out=[], seen={};
+    var push=function(t,k,isT){ if(!t || t===lo || seen[t] || !/^[a-z]+$/.test(t) || t.length<2) return; seen[t]=1; out.push({t:t, k:k, real:mgReal(t), tgt:!!isT}); };
+    MG_SWAP.forEach(function(sw){ var i=lo.indexOf(sw[0]); while(i>=0){
+        // 1文字の 母音／子音を かえる時は 二重字の 一部（sh の s・ee の e など）を こわさない
+        var okCut=sw[0].length>1 || !( (sw[0]==="s"&&lo[i+1]==="h") || (sw[0]==="h"&&/[sctw]/.test(lo[i-1]||"")) || (/[aeiou]/.test(sw[0]) && (/[aeiou]/.test(lo[i+1]||"")||/[aeiou]/.test(lo[i-1]||""))) || (sw[0]==="r"&&/[aeiou]/.test(lo[i-1]||"")) );
+        if(okCut){ var t=lo.slice(0,i)+sw[1]+lo.slice(i+sw[0].length); var isT=tgt && (sw[0]===tgt || (tgt.indexOf(sw[0])>=0 && sw[0].length>=2)); push(t, sw[0]+" と "+sw[1], isT); }
+        i=lo.indexOf(sw[0], i+1); } });
+    if(/[^aeiou][aeiou][^aeiouwxy]e$/.test(lo)) push(lo.slice(0,-1), "さいごの e", tgt && tgt.indexOf("_e")>0);
+    else if(/^[^aeiou]*[aeiou][^aeiouwxyr]$/.test(lo)) push(lo+"e", "さいごの e", false);
+    return out; }
+  function mgCands(sent){ var toks=msToks(sent), r=[]; toks.forEach(function(t,k){ var core=t.replace(/^[^A-Za-z]+|[^A-Za-z']+$/g,""), n=normEnA(core);
+      if(n.length>=3 && /^[A-Za-z]+$/.test(core) && !MG_SKIP[n]) r.push({k:k, core:core}); }); return {toks:toks, list:r}; }
+  // mode：'tgt'＝ターゲットの音（ほんとうの語が なければ にせの語でも よい）／'real'＝ほんとうに ある 語／'roma'＝ローマ字よみ
+  function mgMake(sent, L, mode, tgt){
+    var C=mgCands(sent), toks=C.toks, pick=[];
+    C.list.forEach(function(c){
+      if(mode==="roma"){ if(c.core.length>=4) pick.push({c:c, v:{t:mgRoma(c.core), k:"ローマ字よみ"}}); return; }
+      mgVars(c.core, tgt).forEach(function(v){
+        if(mode==="tgt"){ if(v.tgt) pick.push({c:c, v:v, w:v.real?3:1}); }
+        else if(v.real) pick.push({c:c, v:v, w:/[aeiou]/.test(v.k[0])?1:2}); }); });
+    if(!pick.length) return null;
+    if(mode==="tgt"){ var rp=pick.filter(function(x){ return x.v.real; }); if(rp.length) pick=rp; }
+    var x=pick[Math.floor(Math.random()*pick.length)], idx=x.c.k, raw=toks[idx], core=x.c.core, cap=core[0]!==core[0].toLowerCase();
+    var said=x.v.t; if(cap && mode!=="roma") said=said[0].toUpperCase()+said.slice(1);
     var sp=toks.slice(); sp[idx]=raw.replace(core, said);
-    return {toks:toks, idx:idx, say:sp.join(" "), kind:kind, wrong:wrong, right:core};
+    var kind=mode==="roma"?"ローマ字よみ":(x.v.k+(mode==="tgt"?"（この レッスンの 音）":""));
+    return {toks:toks, idx:idx, say:sp.join(" "), kind:kind, wrong:mode==="roma"?"ローマ字よみ":said, right:core, mode:mode};
   }
   function mgBox(L,LS2,P,PS2){
     var d=document.createElement("div"); d.className="note-box rv-box";
@@ -4126,9 +4162,14 @@
     return d;
   }
   function startMachigai(L,P){
-    var ss=shuffle(mgSents(P)), cases=[], k=0, guard=0;
-    var seenC={}; // 同じ文の 同じ語は 2回 出さない（本文が みじかい 本）
-    while(cases.length<MG_N && ss.length && guard<60){ var c=mgMake(ss[k%ss.length], L); guard++; if(!c) { k++; continue; } var key=c.toks.join(" ")+"#"+c.idx; if(seenC[key]){ if(guard%3===0) k++; continue; } seenC[key]=1; cases.push(c); k++; }
+    var ss=shuffle(mgSents(P)), cases=[], seenC={}, tgt=mgTargetPat(L);
+    // じけん5こ＝ターゲットの音 2こ（できれば）＋ ローマ字よみ 0〜1こ ＋ のこりは ほんとうに ある 語
+    var plan=["tgt","tgt"]; if(Math.random()<.35) plan.push("roma"); while(plan.length<MG_N) plan.push("real");
+    plan.forEach(function(mode){ if(cases.length>=MG_N) return; var got=null;
+      for(var tries=0; tries<ss.length*2 && !got; tries++){ var c=mgMake(ss[(cases.length+tries)%ss.length], L, mode, tgt); if(!c) continue; var key=c.toks.join(" ")+"#"+c.idx; if(seenC[key]) continue; seenC[key]=1; got=c; }
+      if(!got && mode!=="real"){ for(var t2=0; t2<ss.length*2 && !got; t2++){ var c2=mgMake(ss[(cases.length+t2)%ss.length], L, "real", tgt); if(!c2) continue; var k2=c2.toks.join(" ")+"#"+c2.idx; if(seenC[k2]) continue; seenC[k2]=1; got=c2; } }
+      if(got) cases.push(got); });
+    cases=shuffle(cases);
     if(cases.length<2){ toastMsg("本文が まだ ないよ"); return; }
     mgStop(); NOTE_BACK={L:LES, S:LS}; cur={note:"machigai", id:"machigai"};
     var prev=(state.machigai||{})[L.id]||null;
@@ -4140,14 +4181,24 @@
       '<div class="wk-line" style="text-align:center">'+(WK.machigai?wkPre(WK.machigai,''):'')+'</div>'+
       '<div class="actions"><button class="btn go" id="mgGo" style="font-size:24px">▶ スタート！</button></div></div>';
     mgPaint(0);
-    $("#mgGo").onclick=function(){ MG.t0=Date.now(); MG.t=setInterval(function(){ if(!MG.on||!$("#rvBar")){ mgStop(); return; } mgPaint(mgSec()); },200); sfx.start(); mgCase(); };
+    $("#mgGo").onclick=function(){ MG.t0=Date.now(); MG.t=setInterval(function(){ if(!MG.on||!$("#rvBar")){ mgStop(); return; } mgPaint(mgSec()); },200); mgCase(true); };
   }
   function mgSec(){ return MG.t0?((Date.now()-MG.t0)/1000+MG.pen):0; }
   function mgPaint(sec){ var bar=$("#rvBar"); if(!bar) return; var N=MG.N, prev=MG.prev, wt=WK.machigai&&WK.machigai.top;
     var lane=function(ic,k,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(Math.min(k,N)/N*92)+'%">'+ic+'</span></span><span class="rv-n">'+(k>=N?"🏁":Math.floor(k)+"/"+N)+'</span></div>'; };
     bar.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう'+(MG.pen?' <span style="font-size:12px;color:#d33">（+'+MG.pen+'）</span>':'')+'</div>'+
       (wt?lane("👑",sec/wt*N,"今週の1位"):'')+(prev?lane("🐛",sec/prev.sec*N,"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane("🕵️",MG.i,"きょうの自分"); }
-  function mgCase(){
+  // 2026-12-12 ひろみさん：音を よんでくれない → ①iPhone／iPad は さいしょの 声を「タップの その場」で 出さないと だまる（▶スタートで すぐ よむ）
+  //   ②cancel() の すぐあとの speak() が のみこまれる（Safari）→ しゃべっている 時だけ 止めて 少し まってから よむ
+  //   ③1.5びょう たっても よみはじめない 時は もう一度
+  function mgSay(t, rate){ var ss=window.speechSynthesis; if(!ss) return;
+    try{ var a=wordPlayer(); if(a && !a.paused) a.pause(); }catch(_){ }
+    var make=function(){ var u=new SpeechSynthesisUtterance(fixSpoken(t)); u.lang="en-US"; u.rate=rate||.82; u.pitch=1; var v=pickVoice(); if(v) u.voice=v; return u; };
+    var u=make(), started=false; u.onstart=function(){ started=true; }; MG.u=u;
+    var go=function(x){ try{ ss.resume(); ss.speak(x); }catch(_){ } };
+    if(ss.speaking||ss.pending){ try{ ss.cancel(); }catch(_){ } setTimeout(function(){ if(MG.u===u) go(u); },150); } else go(u);
+    setTimeout(function(){ if(MG.u===u && !started && MG.on){ try{ ss.cancel(); }catch(_){ } var u2=make(); MG.u=u2; setTimeout(function(){ go(u2); },120); } },1600); }
+  function mgCase(now){
     if(!MG.on) return; if(MG.i>=MG.N){ mgEnd(); return; }
     var c=MG.cases[MG.i], M=$("#mgMain"); if(!M) return; MG.wrong=0; MG.done=false;
     $("#stageCount").textContent=(MG.i+1)+" / "+MG.N; $("#fill").style.width=(MG.i/MG.N*100)+"%";
@@ -4156,21 +4207,21 @@
       '<div class="mg-card" id="mgCard"><div class="mg-sent">'+c.toks.map(function(t,k){ return '<button class="mg-w" data-k="'+k+'">'+escT(t)+'</button>'; }).join("")+'</div><div class="mg-reveal" id="mgRev"></div></div>'+
       '<div class="mg-tools"><button class="btn ghost" id="mgAgain">🔊 もう一回 きく</button></div>';
     M.querySelectorAll(".mg-w").forEach(function(b){ b.onclick=function(){ mgTap(b, Number(b.dataset.k)); }; });
-    $("#mgAgain").onclick=function(){ if(!MG.done) ttsSay(c.say, .82); };
-    sfx.pop(); setTimeout(function(){ if(MG.on && !MG.done) ttsSay(c.say, .82); },350);
+    $("#mgAgain").onclick=function(){ if(!MG.done) mgSay(c.say, .82); };
+    if(now){ mgSay(c.say, .82); } else { sfx.pop(); setTimeout(function(){ if(MG.on && !MG.done) mgSay(c.say, .82); },350); }
   }
   function mgTap(b,k){
     if(!MG.on || MG.done || b.classList.contains("mg-bad")) return;
     var c=MG.cases[MG.i];
     if(k!==c.idx){ b.classList.add("mg-bad"); MG.wrong++; MG.pen+=3; MG.combo=0; sfx.nudge&&sfx.nudge();
       var card=$("#mgCard"); if(card){ var e=document.createElement("div"); e.className="mg-pen"; e.textContent="+3びょう"; card.appendChild(e); setTimeout(function(){ e.remove(); },1200); }
-      if(MG.wrong===2){ var r=$("#mgRev"); if(r) r.innerHTML='💡 ヒント：もう一回 きいて みよう'; setTimeout(function(){ if(MG.on&&!MG.done) ttsSay(c.say,.7); },300); }
+      if(MG.wrong===2){ var r=$("#mgRev"); if(r) r.innerHTML='💡 ヒント：もう一回 きいて みよう'; setTimeout(function(){ if(MG.on&&!MG.done) mgSay(c.say,.7); },300); }
       return; }
     MG.done=true; b.classList.add("mg-good"); document.querySelectorAll("#mgCard .mg-w").forEach(function(x){ x.classList.add("mg-lock"); });
     if(MG.wrong===0){ MG.first++; MG.combo++; MG.best=Math.max(MG.best,MG.combo); MG.pts+=10*(MG.combo>=3?2:1); } else MG.pts+=4;
     sfx.correct();
     var r=$("#mgRev"); if(r) r.innerHTML='🕵️ みやぶった！'+(MG.wrong===0?(MG.combo>=3?' 🔥'+MG.combo+'れんぞく（点2ばい）':' 一発！'):'')+'<br>'+
-      '🔊 <span class="mg-x">'+escT(c.kind.indexOf("ローマ字")===0?"ローマ字よみ":c.wrong)+'</span> → <span class="mg-o">'+escT(c.right)+'</span><br><span style="font-size:13px">'+escT(c.kind)+'</span>';
+      '🔊 <span class="mg-x">'+escT(c.wrong)+'</span> → <span class="mg-o">'+escT(c.right)+'</span><br><span style="font-size:13px">'+escT(c.kind)+'</span>';
     MG.i++; mgPaint(mgSec());
     setTimeout(function(){ if(MG.on) say(c.right); },250);
     setTimeout(function(){ if(MG.on) mgCase(); },2300);
