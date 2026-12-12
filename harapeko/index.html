@@ -3972,16 +3972,16 @@
     var list=ddList(L); if(list.length<3){ toastMsg("ことばが まだ ないよ"); return; }
     ddStop(); NOTE_BACK={L:LES, S:LS};
     var prev=(state.dash||{})[L.id]||null, N=list.length;
-    var SRc=(String(state.course||"").trim()==="先生")?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
+    var isT=(String(state.course||"").trim()==="先生"), SRc=isT?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
     cur={note:"dash", id:"dash"};
-    DD={on:true, L:L, list:list, N:N, i:0, ok:0, combo:0, best:0, pts:0, miss:[], prev:prev, SRc:SRc, t0:0, raf:null, rec:null, box:null, toks:[], used:[], th:-1};
+    DD={teacher:isT, on:true, L:L, list:list, N:N, i:0, ok:0, combo:0, best:0, pts:0, miss:[], prev:prev, SRc:SRc, t0:0, raf:null, rec:null, box:null, toks:[], used:[], th:-1};
     $("#stageName").textContent="👀 よみよみダッシュ"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="0 / "+N;
     show("stage");
     var b=$("#stageBody");
     b.innerHTML='<div id="rvBar" class="rv-bar"></div>'+
       '<div class="dd-hud"><span id="ddPts">⭐ 0</span><span class="dd-combo" id="ddCombo"></span><span id="ddTh"></span></div>'+
       '<div class="dd-field th0" id="ddField"><div class="dd-ground"></div><div class="dd-me" id="ddMe">🐛</div></div>'+
-      '<div class="dd-mic" id="ddMic">'+(SRc?'🎤 ことばが きたら こえに 出して よもう！':'👆 こえに 出して よんだら、ことばを タップ！')+'</div>'+
+      '<div class="dd-mic" id="ddMic">'+(SRc?'🎤 ことばが きたら こえに 出して よもう！':isT?'👆 先生：子どもが よんだら ことばを タップ':'🎤 この ブラウザでは マイクが つかえないよ。Safari か Chrome で ひらいてね')+'</div>'+
       '<div class="actions" id="ddStartBox"><button class="btn go" id="ddGo" style="font-size:24px">▶ スタート！</button></div>';
     ddPaintBar(0);
     $("#ddGo").onclick=function(){ $("#ddStartBox").remove(); ddCountdown(3); };
@@ -3998,12 +3998,14 @@
     var old=DD.rec; DD.rec=null; if(old){ try{ old.onend=null; old.onresult=null; old.onerror=null; old.abort(); }catch(_){ } }
     clearTimeout(DD.recT); DD.recAt=Date.now();
     try{ var r=new SRc(); DD.rec=r; r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=3;
-      r.onstart=function(){ if(DD.rec!==r) return; DD.recAt=Date.now(); DD.toks=[]; DD.used=[]; var m=$("#ddMic"); if(m){ m.classList.add("on"); m.textContent="🎤 きいてるよ！ こえに 出して よもう"; } };
+      r.onstart=function(){ if(DD.rec!==r) return; DD.recAt=Date.now(); DD.micOk=true; DD.toks=[]; DD.used=[]; var m=$("#ddMic"); if(m){ m.classList.add("on"); m.textContent="🎤 きいてるよ！ こえに 出して よもう"; } };
       r.onaudiostart=r.onspeechstart=function(){ if(DD.rec===r) DD.recAt=Date.now(); };
       r.onresult=function(e){ if(DD.rec!==r) return; DD.recAt=Date.now(); for(var i=e.resultIndex;i<e.results.length;i++){ var all=[]; for(var a=0;a<e.results[i].length;a++) all=all.concat(String(e.results[i][a].transcript).split(/\s+/).map(normEnA).filter(Boolean)); DD.toks[i]=all; } ddCheck(); };
       r.onend=function(){ if(DD.on && DD.rec===r){ var m=$("#ddMic"); if(m) m.classList.remove("on"); clearTimeout(DD.recT); DD.recT=setTimeout(function(){ if(DD.on && DD.rec===r) ddRecStart(); },250); } };
       r.onerror=function(ev){ if(DD.rec!==r) return; var er=ev&&ev.error;
-        if(er==="not-allowed"||er==="service-not-allowed"){ DD.SRc=null; DD.rec=null; var m=$("#ddMic"); if(m){ m.classList.remove("on"); m.textContent="👆 マイクが つかえないので、こえに 出して よんだら ことばを タップ！"; } if(DD.box && DD.box.el) DD.box.el.classList.add("tap"); } };
+        // 2026-12-12 ひろみさん：タップで すすめると よみまちがいが わからない → タップには ぜったい きりかえない（マイクで 聞きとれた 時だけ パクッ）
+        //   iPhone は タップ以外の 作り直しで not-allowed を 出す ことが ある → 少し まって もう一度。いちども きけていない 時だけ「マイクを ゆるしてね」
+        if(er==="not-allowed"||er==="service-not-allowed"){ if(!DD.micOk){ var m=$("#ddMic"); if(m){ m.classList.remove("on"); m.textContent="🎤 マイクが つかえないよ。マイクを ゆるしてね（設定 → Safari → マイク）"; } } } };
       r.start(); }catch(_){ DD.rec=null; DD.recT=setTimeout(function(){ if(DD.on && DD.SRc && !DD.rec) ddRecStart(); },800); } }
   function ddRecWatch(){ if(!DD.on || !DD.SRc) return; if(Date.now()-(DD.recAt||0)>4500){ ddRecStart(); } }
   function ddCheck(){ var B=DD.box; if(!B || B.done) return; var t=normEnA(B.w.en);
@@ -4030,14 +4032,14 @@
   function ddSpawn(){ var F=$("#ddField"); if(!F || !DD.on) return;
     if(DD.i>=DD.N){ ddGoal(); return; }
     ddTheme(Math.min(2,Math.floor(DD.i/4)));
-    var w=DD.list[DD.i], el=document.createElement("div"); el.className="dd-box"+(DD.SRc?"":" tap");
+    var w=DD.list[DD.i], el=document.createElement("div"); el.className="dd-box"+((!DD.SRc&&DD.teacher)?" tap":"");
     el.innerHTML='<span class="dd-w">'+escT(w.en)+'</span><span class="dd-fr">'+DD_FR[DD.i%DD_FR.length]+'</span>'; F.appendChild(el);
     var W=F.clientWidth, travel=Math.max(3.4, 7-DD.i*0.3)*(DD.combo>=3?0.85:1); // だんだん はやく（さいしょは ゆっくり 7びょう）
     DD.speed=(W-W*0.10-40)/travel;
     var bw=el.offsetWidth||120, x0=Math.max(W*0.45, W-bw-8); DD.speed=(x0-W*0.10-40)/travel; // ことばは すぐ ぜんぶ 見える ところから
     DD.box={w:w, el:el, x:x0, done:false, t:Date.now()}; el.style.transform="translate("+x0+"px,0)";
     ddConsume();
-    el.onclick=function(){ if(!DD.SRc) ddHit(); };
+    el.onclick=function(){ if(!DD.SRc && DD.teacher) ddHit(); }; // タップで すすめるのは 先生ログイン（画面共有）だけ
     if(DD.SRc && Date.now()-(DD.recAt||0)>2500) ddRecStart(); // 新しい ことばの 時に しずかすぎたら 先に 作り直す
   }
   function ddHit(){ var B=DD.box; if(!B||B.done) return; B.done=true; var F=$("#ddField"); if(!F) return;
