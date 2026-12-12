@@ -13,7 +13,7 @@
 // fetch(POST {action:'rpc', fn, args}) で Apps Script の doPost（handleRpc_）に送る。
 (function(){
   var EXEC="https://script.google.com/macros/s/AKfycbxXxNHogj9Rs5oVNbGio-xJLOPy-jmix20MLfGuqf0gW7tkv5sC9EGQKDyD7icAWCg/exec";
-  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend","getMaster"];
+  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend","getMaster","weekRank"];
   function Runner(ok,ng){ this._ok=ok||null; this._ng=ng||null; }
   Runner.prototype.withSuccessHandler=function(f){ return new Runner(f,this._ng); };
   Runner.prototype.withFailureHandler=function(f){ return new Runner(this._ok,f); };
@@ -431,6 +431,10 @@
   .note-box{margin:10px 0 6px}
   .note-box .note-btn{width:100%; margin-top:6px}
   .rv-box .rv-lock{opacity:.7}
+  .wk-line{margin-top:4px;font-family:var(--font-round);font-size:13px;color:#a86b00}
+  .wk-res{margin:8px auto 4px;padding:8px 12px;border-radius:12px;background:#fff4d6;font-family:var(--font-round);font-size:14px;line-height:1.6;max-width:320px}
+  .wk-res b{font-size:17px}
+  .wk-res.wk-top{background:linear-gradient(90deg,#fff1a8,#ffd6e7);box-shadow:0 0 0 3px #ffd24a}
   .rv-bar{background:#fff7e6;border-radius:12px;padding:6px 10px;margin:4px 0 8px;font-family:var(--font-round);font-size:13px}
   .rv-bar .rv-clock{font-weight:800;text-align:center;font-size:16px}
   .rv-bar .rv-first{text-align:center;color:var(--muted);font-size:12px}
@@ -3762,6 +3766,29 @@
     return d;
   }
 
+  // ===== 🏆 今週の1位（2026-12-12 ひろみさん）：名前は 出さない。今週の1位の タイムと「◯人中◯位」だけ =====
+  //   サーバー weekRank(name, game, val)：val を入れると 書いてから 返す。先生ログインは 書かない・数えない
+  var WK={};
+  function wkOn(){ return !!(USER && CONFIG.backend && window.google && google.script && google.script.run); }
+  function wkFetch(game, val, cb){
+    if(!wkOn()){ cb&&cb(null); return; }
+    var isT=(String(state.course||"").trim()==="先生");
+    try{ google.script.run.withSuccessHandler(function(r){ if(r&&r.ok){ WK[game]=r; } cb&&cb((r&&r.ok)?r:null); })
+      .withFailureHandler(function(){ cb&&cb(null); }).weekRank(USER, game, (val==null||isT)?null:Math.round(val*100)/100); }catch(e){ cb&&cb(null); }
+  }
+  // スタート前の 1行：「🏆 今週の1位 1.4びょう に いどもう！」
+  function wkPre(r, unit){ if(!r || r.top==null) return '🏆 今週は まだ だれも いないよ。1位を とっちゃおう！';
+    return '🏆 今週の1位 <b>'+unit+Number(r.top).toFixed(1)+'びょう</b> に いどもう！'+(r.rank?'（いまの あなたは '+r.of+'人中 '+r.rank+'位）':''); }
+  // 結果の 箱：今回の タイム v と サーバーの 返事 r
+  function wkResult(r, v, unit){
+    if(!r) return '';
+    if(r.teacher) return '<div class="wk-res">🏆 今週の1位 '+(r.top!=null?unit+Number(r.top).toFixed(1)+'びょう':'まだ いない')+'<br><span style="font-size:12px">（先生ログインの 記録は ランキングに 入らないよ）</span></div>';
+    var top=Number(r.top), now1=(r.rank===1 && Math.abs(Number(r.mine)-v)<0.01);
+    if(r.rank===1) return '<div class="wk-res wk-top">🥇 '+(now1?'今週の1位に なった！':'今週の1位を キープ中！')+'<br>'+unit+'<b>'+Number(r.mine).toFixed(1)+'びょう</b>（'+r.of+'人中 1位）</div>';
+    var gap=Math.max(0.1, Number(r.mine)-top);
+    return '<div class="wk-res">🏆 今週の1位 '+unit+'<b>'+top.toFixed(1)+'びょう</b><br>あなたは '+r.of+'人中 <b>'+r.rank+'位</b>・1位まで あと <b>'+gap.toFixed(1)+'びょう</b>！</div>';
+  }
+
   // ===== ⚔️ お宝リベンジ（2026-12-12 ひろみさん）=====
   //   ライバルは「昨日の自分！」＝前回の自分（1語あたりの びょうで くらべる・お宝の数が ちがっても くらべられる）
   //   ことば＝これまで 拾った お宝（BOOK・マスターの 読む／きいて書く で まちがえた語）→ 🔊きいて 書く。たりなければ その本の ことば。10語
@@ -3788,8 +3815,10 @@
       d.querySelector("button").onclick=function(){ toastMsg("あと "+left+" ステップ おえたら ⚔️ お宝リベンジが できるよ！"); };
     } else {
       d.innerHTML='<button class="btn go note-btn">⚔️ お宝リベンジ　ライバルは 昨日の自分！</button>'+
-        '<div class="note-sub">💎 お宝 '+nOt+'語'+(prev?'　🐛 前回の自分＝1語 <b>'+prev.avg.toFixed(1)+'びょう</b>':'　はじめての 記録を つくろう')+'</div>';
+        '<div class="note-sub">💎 お宝 '+nOt+'語'+(prev?'　🐛 前回の自分＝1語 <b>'+prev.avg.toFixed(1)+'びょう</b>':'　はじめての 記録を つくろう')+'</div>'+
+        '<div class="wk-line">'+(WK.revenge?wkPre(WK.revenge,'1語 '):'')+'</div>';
       d.querySelector("button").onclick=function(){ startRevenge(L); };
+      wkFetch("revenge", null, function(r){ var e=d.querySelector(".wk-line"); if(e&&r) e.innerHTML=wkPre(r,'1語 '); });
     }
     return d;
   }
@@ -3826,7 +3855,8 @@
     var tick=function(){ var b=$("#rvBar"); if(!b||!cur||cur.note!=="revenge"){ rvStop(); return; }
       var sec=(Date.now()-cur.rv.t0)/1000, n=cur.total, me=cur.i, gh=prev?Math.min(n, Math.floor(sec/prev.avg)):null;
       var lane=function(ic,k,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(k/n*92)+'%">'+ic+'</span></span><span class="rv-n">'+k+'/'+n+'</span></div>'; };
-      b.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(prev?lane("🐛",gh,"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane("🦋",me,"きょうの自分"); };
+      var wt=WK.revenge&&WK.revenge.top, wg=wt?Math.min(n, Math.floor(sec/wt)):null;
+      b.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(wt?lane("👑",wg,"今週の1位"):'')+(prev?lane("🐛",gh,"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane("🦋",me,"きょうの自分"); };
     tick(); RV_T=setInterval(tick,200);
     $("#rvSay").onclick=function(){ var w=cur&&cur.items[cur.i]; if(w) sayEn(String(w.en)); };
     rvWord();
@@ -3882,8 +3912,11 @@
       '<br>一発で 見つけた '+ok+' / '+n+'語'+
       (grad.length?'<br>🎓 お宝 卒業 <b>'+grad.length+'語</b>（'+grad.join(", ")+'）💎+'+(grad.length*3):'')+
       '<br><span style="font-size:12px">別の日に 2回 つづけて 一発で 見つけた お宝は 卒業だよ</span></div>'+
+      '<div id="wkRes">'+(wkOn()?'<div class="wk-res">🏆 今週の1位を しらべているよ…</div>':'')+'</div>'+
       '<button class="btn go" id="ok">もどる ▶</button>';
     ((win||grad.length)?sfx.win:sfx.correct)(); if(win) confetti();
+    wkFetch("revenge", avg, function(r){ var e=$("#wkRes"); if(!e) return; e.innerHTML=wkResult(r, avg, '1語 ');
+      if(r && r.rank===1 && !r.teacher && Math.abs(Number(r.mine)-avg)<0.01){ try{ sfx.win(); confetti(); }catch(_){ } } });
     $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
   }
