@@ -277,8 +277,11 @@
   .back{background:var(--surface); border:1px solid var(--line); border-radius:12px; height:40px; padding:0 12px; font-size:14px; font-family:var(--font-round); font-weight:700; cursor:pointer; color:var(--ink); flex:none; display:flex; align-items:center; gap:4px; white-space:nowrap}
   #homeFab{position:fixed; bottom:16px; right:16px; z-index:60; width:56px; height:56px; border-radius:50%; background:var(--surface); border:1.5px solid var(--line); box-shadow:var(--shadow); font-size:26px; cursor:pointer; display:none; align-items:center; justify-content:center; line-height:1}
   /* 2026-12-05 ひろみさん：「‹ もどる」を 常に 表示（スクロール位置に 関係なく・左下に固定・右下の🏠と 対）。押すと その画面の もどる と同じ。z-index は overlay(40) より下 */
-  #fixBack{position:fixed; bottom:16px; left:16px; z-index:30; display:none; font-family:var(--font-round); font-size:17px; font-weight:800; color:var(--leaf-deep); background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:14px 20px; box-shadow:var(--shadow); cursor:pointer}
+  #fixBack{position:fixed; top:calc(8px + env(safe-area-inset-top)); left:8px; z-index:30; display:none; font-family:var(--font-round); font-size:17px; font-weight:800; color:var(--leaf-deep); background:var(--surface); border:1.5px solid var(--line); border-radius:999px; padding:8px 14px; box-shadow:var(--shadow); cursor:pointer; font-size:15px}
   #fixBack.on{display:block}
+  /* 2026-12-12 ひろみさん：下の もどるボタンが 押したい ボタンと 重なる → ‹もどる は 左上（スクロールした時だけ）・🏠は 小さく・ポップアップや ゲーム中は かくす */
+  body.ov #fixBack, body.ov #homeFab, body.game #homeFab{display:none !important}
+  #homeFab{width:46px !important; height:46px !important; font-size:20px !important; bottom:calc(10px + env(safe-area-inset-bottom)) !important; right:10px !important; opacity:.85}
   .wrap{padding-bottom:96px} /* 左下「‹ もどる」・右下🏠に 中身が かくれないように */
   #homeFab .fablbl{position:absolute; bottom:-16px; left:50%; transform:translateX(-50%); font-family:var(--font-round); font-size:10px; color:var(--muted); white-space:nowrap}
   #growBadge{margin-top:10px; background:var(--surface); color:var(--ink); border:1.5px solid var(--line); border-radius:14px; padding:10px 14px; font-family:var(--font-round); font-size:14px; box-shadow:var(--shadow)}
@@ -445,6 +448,39 @@
   .rv-tile.rv-good{background:#7bd389 !important;color:#fff;box-shadow:0 0 0 6px #fff7,0 0 24px #7bd389;z-index:2}
   .rv-tile.rv-fade{opacity:0}
   @keyframes rvShake{0%,100%{margin-left:0}25%{margin-left:-8px}75%{margin-left:8px}}
+  /* 👀 よみよみダッシュ */
+  .dd-box-btn{background:linear-gradient(90deg,#ffb3d1,#ffd27a,#9fe3a8,#9fd3ff);color:#333 !important;border:none !important;font-weight:900;animation:ddGlow 2.4s ease-in-out infinite}
+  @keyframes ddGlow{0%,100%{box-shadow:0 0 0 0 #ffd27a99}50%{box-shadow:0 0 0 8px #ffd27a33}}
+  .dd-teaser{font-size:28px;letter-spacing:4px;margin:2px 0}
+  .dd-field{position:relative;height:360px;border-radius:20px;overflow:hidden;margin:6px 0;transition:background 1s}
+  .dd-field.th0{background:linear-gradient(180deg,#bfe9ff 0%,#e8f8ff 62%,#8fd16a 62%,#6fb84d 100%)}
+  .dd-field.th1{background:linear-gradient(180deg,#ffd9a8 0%,#fff1d6 55%,#5ec5e8 55%,#2f9fcf 74%,#f3dd9b 74%,#e8c97a 100%)}
+  .dd-field.th2{background:linear-gradient(180deg,#1d2a5c 0%,#3b3f86 62%,#4d6a3c 62%,#36502a 100%)}
+  .dd-field.fever{box-shadow:inset 0 0 0 5px #ffd27a,0 0 18px #ffb3d1}
+  .dd-ground{position:absolute;left:0;right:0;bottom:0;height:38%;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 18px,transparent 18px 60px)}
+  .dd-dec{position:absolute;font-size:34px;pointer-events:none;will-change:transform}
+  .dd-me{position:absolute;left:10%;bottom:32%;font-size:52px;transform-origin:50% 100%;transition:filter .3s;z-index:3}
+  .dd-me.run{animation:ddRun .32s ease-in-out infinite}
+  .dd-me.jump{animation:ddJump .55s ease-out}
+  .dd-me.trip{animation:ddTrip .6s ease-out}
+  .dd-field.fever .dd-me{filter:drop-shadow(0 0 10px #ffd27a)}
+  @keyframes ddRun{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-6px) scaleY(.94)}}
+  @keyframes ddJump{0%{transform:translateY(0)}45%{transform:translateY(-90px) rotate(-12deg)}100%{transform:translateY(0)}}
+  @keyframes ddTrip{0%{transform:rotate(0)}30%{transform:rotate(25deg) translateX(-8px)}100%{transform:rotate(0)}}
+  .dd-box{position:absolute;bottom:32%;left:0;z-index:2;text-align:center;will-change:transform}
+  .dd-box .dd-fr{font-size:40px;display:block;line-height:1}
+  .dd-box .dd-w{display:inline-block;background:#fff;border-radius:14px;padding:6px 14px;font-family:var(--font-en,inherit);font-size:30px;font-weight:900;color:#2b2b2b;box-shadow:0 3px 0 rgba(0,0,0,.15);margin-bottom:4px;white-space:nowrap}
+  .dd-box.tap .dd-w{outline:3px dashed #ffb3d1}
+  .dd-box.eat{animation:ddEat .5s ease-in forwards}
+  .dd-box.miss .dd-w{background:#ffe3ec}
+  @keyframes ddEat{to{transform:translate(var(--ex),-120px) scale(.2);opacity:0}}
+  .dd-pop{position:absolute;z-index:4;font-family:var(--font-round);font-weight:900;font-size:24px;color:#ff5a8a;text-shadow:0 2px 0 #fff;animation:ddPop .9s ease-out forwards;pointer-events:none;white-space:nowrap}
+  @keyframes ddPop{from{transform:translateY(0);opacity:1}to{transform:translateY(-60px);opacity:0}}
+  .dd-hud{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-round);font-weight:800;font-size:16px;margin:2px 4px}
+  .dd-combo{color:#ff5a8a}
+  .dd-banner{position:absolute;left:0;right:0;top:12%;text-align:center;font-family:var(--font-round);font-weight:900;font-size:26px;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.4);z-index:5;animation:ddPop 1.6s ease-out forwards;pointer-events:none}
+  .dd-mic{font-size:13px;text-align:center;color:var(--muted);font-family:var(--font-round)}
+  .dd-mic.on{color:#2e7d32}
   .rc-text{font-family:var(--font-en,inherit);font-size:20px;line-height:1.9;text-align:left;max-height:46vh;overflow-y:auto;padding:8px 10px;background:var(--card,#fff);border-radius:12px;margin:8px 0}
   .rc-text .w{border-radius:6px;padding:0 2px;transition:background .2s}
   .rc-text .w.done{background:#d9f2d0;color:var(--leaf-deep,#2e7d32)}
@@ -1779,7 +1815,8 @@
     var nt=NEW.otakaraNote||loc.otakaraNote||srv.otakaraNote; if(nt) out.otakaraNote=nt; // 📒 ノート＝新しい方
     var nbk=NEW.otakaraBook||loc.otakaraBook||srv.otakaraBook; if(nbk) out.otakaraBook=nbk; // ⚔️ BOOK・マスターの お宝＝新しい方（2026-12-12）
     out.revenge={}; [srv.revenge||{}, loc.revenge||{}, NEW.revenge||{}].forEach(function(o){ for(var k in o) out.revenge[k]=o[k]; }); // ⚔️ 前回の自分（新しい方が あと）
-    out.race={}; [srv.race||{}, loc.race||{}, NEW.race||{}].forEach(function(o){ for(var k in o) out.race[k]=o[k]; }); // 🏁 音読レースの 前回の自分（2026-12-12）
+    out.race={}; [srv.race||{}, loc.race||{}, NEW.race||{}].forEach(function(o){ for(var k in o) out.race[k]=o[k]; });
+    out.dash={}; [srv.dash||{}, loc.dash||{}, NEW.dash||{}].forEach(function(o){ for(var k in o) out.dash[k]=o[k]; }); // 👀 よみよみダッシュ（2026-12-12） // 🏁 音読レースの 前回の自分（2026-12-12）
     if(loc.otakaraGrad||srv.otakaraGrad) out.otakaraGrad=mx(loc.otakaraGrad,srv.otakaraGrad);
     out.lessons={};
     var ids={}; for(var a in (loc.lessons||{})) ids[a]=1; for(var b in (srv.lessons||{})) ids[b]=1;
@@ -2404,6 +2441,8 @@
     if(isBook(LES) && !LES.mode){ var rx2=revengeBox(LES,LS,P,PS); rx2.id="rvExtra"; ($("#noteExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rx2); }
     var oldRc=$("#rcExtra"); if(oldRc) oldRc.remove();
     if(isBook(LES) && !LES.mode && P && (P.sents||[]).length){ var rc2=raceBox(LES,LS,P,PS); rc2.id="rcExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rc2); }
+    var oldDd=$("#ddExtra"); if(oldDd) oldDd.remove();
+    if(isBook(LES) && !LES.mode){ var dd2=dashBox(LES,LS,P,PS); dd2.id="ddExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", dd2); }
     // ハートワード・音読・中学651はステージ構成が違うので、NH2のフルーツ帯は隠す
     var fl=$("#fruitline");
     fl.style.display = (LES.mode==="heart"||LES.mode==="ondoku"||isUfli(LES)) ? "none" : "flex";
@@ -2422,7 +2461,11 @@
     var fab=$("#homeFab"); if(fab) fab.style.display=(id==="login"||id==="lessons")?"none":"flex"; updFixBack(); }
   // 2026-12-05 ひろみさん「スクロールしていても 左上に もどるボタン」：いまの画面の もどる（表示中のもの）を探し、40px以上 スクロールしたら 固定の「‹ もどる」を出す。押すと そのボタンと同じ動き
   function curBackBtn(){ var sc=document.querySelector(".screen.on"); if(!sc) return null; var b=sc.querySelector("#lsBack, .topbar .back"); if(!b || b.style.display==="none" || b.offsetParent===null) return null; return b; }
-  function updFixBack(){ var fb=$("#fixBack"); if(!fb) return; fb.classList.toggle("on", !!curBackBtn()); } // 常に表示（もどる先が ある時）
+  function updFixBack(){ var fb=$("#fixBack"); if(!fb) return; fb.classList.toggle("on", !!curBackBtn() && window.scrollY>40);
+    document.body.classList.toggle("ov", $("#overlay").classList.contains("on"));
+    document.body.classList.toggle("game", !!document.querySelector(".screen.on #rvField, .screen.on #ddField, .screen.on #rcText")); }
+  window.addEventListener("scroll", updFixBack, {passive:true});
+  try{ new MutationObserver(updFixBack).observe($("#overlay"), {attributes:true, attributeFilter:["class"]}); }catch(e){} // 常に表示（もどる先が ある時）
   setInterval(updFixBack, 800); // 一覧の 階層が変わって #lsBack の表示が 変わった時も 追いかける
   $("#fixBack").onclick=function(){ var b=curBackBtn(); if(b) b.click(); };
 
@@ -3706,7 +3749,7 @@
   function backFromNote(B){ if(B && B.L){ LES=B.L; LS=B.S; renderHome(); show("home"); } else { LES=null; LS=null; renderLessons(); show("lessons"); } }
   function noteExit(){ // 📒/🎯 のとちゅうで「もどる」：途中までの記録はノートに残したまま 元の画面へ
     if(!cur || !cur.note || !NOTE_BACK) return false;
-    rvStop(); rcStop();
+    rvStop(); rcStop(); ddStop();
     var B=NOTE_BACK; NOTE_BACK=null; cur=null; save(); backFromNote(B); return true;
   }
   function noteBox(){ // 📒ボタン（レッスン一覧の New Horizon と、NH レッスンのホーム）
@@ -3842,6 +3885,134 @@
     ((win||grad.length)?sfx.win:sfx.correct)(); if(win) confetti();
     $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
+  }
+
+  // ===== 👀 よみよみダッシュ（2026-12-12 ひろみさん：レッスンを がんばったら「あれ やりたい！」と おもえる 楽しいものに）=====
+  //   🐛が はしる → 前から ことばの ついた くだものが くる → こえに 出して よめたら ジャンプして パクッ！
+  //   3つ つづけて よめると 🦋に へんしん（フィーバー・点2ばい）。4語ごとに けしきが かわる（森→海→夜空）→ 🏁ゴール
+  //   よめずに ぶつかったら つまずいて ことばが きこえる（お宝に はいる）。だんだん はやく なる
+  //   ライバルは 昨日の自分（ゴールまでの タイム）。先生ログイン／マイクが ない時は「よんだら タップ」
+  var DD_N=12, DD={};
+  function ddStop(){ if(DD.raf){ cancelAnimationFrame(DD.raf); } DD.raf=null; DD.on=false; try{ DD.rec&&DD.rec.stop(); }catch(_){ } DD.rec=null; }
+  function ddList(L){ var r=rvList(L), seen={}, list=r.list.slice(0,DD_N); list.forEach(function(w){ seen[String(w.en)]=1; });
+    LESSONS.forEach(function(l){ if(list.length<DD_N && isBook(l) && l.id!==L.id && (state.lessons[l.id]||{}).cleared && !lockedLesson(l)) shuffle(l.words||[]).forEach(function(w){ if(list.length<DD_N*2 && !seen[String(w.en)] && /^[A-Za-z]/.test(String(w.en))){ seen[String(w.en)]=1; list.push(tagLid(w,l.id)); } }); });
+    return shuffle(list.slice(0,r.ot)).concat(shuffle(list.slice(r.ot))).slice(0,DD_N); }
+  function dashBox(L,LS2,P,PS2){
+    var d=document.createElement("div"); d.className="note-box rv-box";
+    var left=rvLeft(L,LS2,P,PS2), prev=(state.dash||{})[L.id];
+    if(left>0){
+      d.innerHTML='<div class="dd-teaser">🐛💨 🍎 🍓 🍌 🏁</div><button class="btn ghost note-btn rv-lock">🔒 👀 よみよみダッシュ</button>'+
+        '<div class="note-sub">よめたら パクッ！ 3つ つづけて 🦋に へんしん！　あと <b>'+left+'</b> ステップで できるよ</div>';
+      d.querySelector("button").onclick=function(){ toastMsg("あと "+left+" ステップ おえたら 👀 よみよみダッシュが できるよ！"); };
+    } else {
+      d.innerHTML='<div class="dd-teaser">🐛💨 🍎 🍓 🍌 🏁</div><button class="btn go note-btn dd-box-btn">👀 よみよみダッシュ！</button>'+
+        '<div class="note-sub">'+(prev?'🐛 昨日の自分＝ゴールまで <b>'+prev.sec.toFixed(1)+'びょう</b>・パクッ '+prev.ok+'こ':'ことばを よんで くだものを パクッ！ はじめての 記録を つくろう')+'</div>';
+      d.querySelector("button").onclick=function(){ startDash(L); };
+    }
+    return d;
+  }
+  function ddOk(h,t){ if(!h||!t) return false; if(h===t) return true; if(h.length>=3 && t.length>=3){ if(h.replace(/s$/,"")===t.replace(/s$/,"")) return true;
+      if(Math.abs(h.length-t.length)<=1 && t.length>=4){ var a=h,b=t,i=0,j=0,e=0; while(i<a.length&&j<b.length){ if(a[i]===b[j]){i++;j++;} else { e++; if(e>1) return false; if(a.length>b.length) i++; else if(b.length>a.length) j++; else {i++;j++;} } } return e+(a.length-i)+(b.length-j)<=1; } }
+    return false; }
+  var DD_FR=["🍎","🍓","🍌","🍇","🍑","🍒","🍐","🍉","🥝","🍊","🫐","🍋"], DD_TH=[{dec:["🌳","🌲","☁️","🌼"],nm:"🌳 森"},{dec:["🌴","⛵","☁️","🐚"],nm:"🌊 海"},{dec:["⭐","🌙","✨","🌲"],nm:"🌙 夜空"}];
+  function startDash(L){
+    var list=ddList(L); if(list.length<3){ toastMsg("ことばが まだ ないよ"); return; }
+    ddStop(); NOTE_BACK={L:LES, S:LS};
+    var prev=(state.dash||{})[L.id]||null, N=list.length;
+    var SRc=(String(state.course||"").trim()==="先生")?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
+    cur={note:"dash", id:"dash"};
+    DD={on:true, L:L, list:list, N:N, i:0, ok:0, combo:0, best:0, pts:0, miss:[], prev:prev, SRc:SRc, t0:0, raf:null, rec:null, box:null, toks:[], used:[], th:-1};
+    $("#stageName").textContent="👀 よみよみダッシュ"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="0 / "+N;
+    show("stage");
+    var b=$("#stageBody");
+    b.innerHTML='<div id="rvBar" class="rv-bar"></div>'+
+      '<div class="dd-hud"><span id="ddPts">⭐ 0</span><span class="dd-combo" id="ddCombo"></span><span id="ddTh"></span></div>'+
+      '<div class="dd-field th0" id="ddField"><div class="dd-ground"></div><div class="dd-me" id="ddMe">🐛</div></div>'+
+      '<div class="dd-mic" id="ddMic">'+(SRc?'🎤 ことばが きたら こえに 出して よもう！':'👆 こえに 出して よんだら、ことばを タップ！')+'</div>'+
+      '<div class="actions" id="ddStartBox"><button class="btn go" id="ddGo" style="font-size:24px">▶ スタート！</button></div>';
+    ddPaintBar(0);
+    $("#ddGo").onclick=function(){ $("#ddStartBox").remove(); ddCountdown(3); };
+  }
+  function ddPaintBar(sec){ var bar=$("#rvBar"); if(!bar) return; var N=DD.N, prev=DD.prev;
+    var lane=function(ic,k,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(Math.min(k,N)/N*92)+'%">'+ic+'</span></span><span class="rv-n">'+(k>=N?"🏁":Math.floor(k)+"/"+N)+'</span></div>'; };
+    bar.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(prev?lane("🐛",Math.min(N,sec/prev.sec*N),"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane(DD.combo>=3?"🦋":"🐛",DD.i,"きょうの自分"); }
+  function ddBanner(t){ var F=$("#ddField"); if(!F) return; var e=document.createElement("div"); e.className="dd-banner"; e.textContent=t; F.appendChild(e); setTimeout(function(){ e.remove(); },1600); }
+  function ddCountdown(n){ if(!DD.on) return; if(n===0){ ddBanner("スタート！"); sfx.start(); ddGo(); return; } ddBanner(String(n)); sfx.tick(); setTimeout(function(){ ddCountdown(n-1); },700); }
+  function ddRecStart(){ var SRc=DD.SRc; if(!SRc) return;
+    try{ var r=new SRc(); DD.rec=r; r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=3;
+      r.onstart=function(){ DD.toks=[]; DD.used=[]; var m=$("#ddMic"); if(m){ m.classList.add("on"); m.textContent="🎤 きいてるよ！ こえに 出して よもう"; } };
+      r.onresult=function(e){ for(var i=e.resultIndex;i<e.results.length;i++){ var all=[]; for(var a=0;a<e.results[i].length;a++) all=all.concat(String(e.results[i][a].transcript).split(/\s+/).map(normEnA).filter(Boolean)); DD.toks[i]=all; } ddCheck(); };
+      r.onend=function(){ if(DD.on && DD.rec===r){ try{ r.start(); }catch(_){ } } };
+      r.onerror=function(){}; r.start(); }catch(_){ DD.rec=null; } }
+  function ddCheck(){ var B=DD.box; if(!B || B.done) return; var t=normEnA(B.w.en);
+    for(var i=0;i<DD.toks.length;i++){ var tk=DD.toks[i]||[], u=DD.used[i]||0; for(var k=u;k<tk.length;k++){ if(ddOk(tk[k],t)){ ddConsume(); ddHit(); return; } } } }
+  function ddConsume(){ for(var i=0;i<DD.toks.length;i++) DD.used[i]=(DD.toks[i]||[]).length; }
+  function ddGo(){
+    DD.t0=Date.now(); DD.last=performance.now(); DD.decs=[]; ddRecStart(); var me=$("#ddMe"); if(me) me.classList.add("run");
+    ddTheme(0); ddSpawn();
+    var step=function(now){ if(!DD.on) return; var F=$("#ddField"); if(!F || !$("#stage").classList.contains("on")){ ddStop(); return; }
+      var dt=Math.min(.05,(now-DD.last)/1000); DD.last=now; var W=F.clientWidth, sp=DD.speed||80;
+      var g=F.querySelector(".dd-ground"); DD.gx=(DD.gx||0)-sp*dt; if(g) g.style.backgroundPosition=DD.gx+"px 0";
+      DD.decs.forEach(function(d){ d.x-=sp*dt*d.f; if(d.x<-50){ d.x=W+Math.random()*120; } d.el.style.transform="translate("+d.x+"px,0)"; });
+      var B=DD.box; if(B && !B.done){ B.x-=sp*dt; B.el.style.transform="translate("+B.x+"px,0)"; if(B.x<=W*0.10+40) ddMissed(); }
+      ddPaintBar((Date.now()-DD.t0)/1000);
+      DD.raf=requestAnimationFrame(step); };
+    DD.raf=requestAnimationFrame(step);
+  }
+  function ddTheme(k){ if(k===DD.th) return; DD.th=k; var F=$("#ddField"); if(!F) return; F.classList.remove("th0","th1","th2"); F.classList.add("th"+k);
+    (DD.decs||[]).forEach(function(d){ d.el.remove(); }); DD.decs=[]; var W=F.clientWidth;
+    DD_TH[k].dec.forEach(function(e,j){ for(var r=0;r<2;r++){ var el=document.createElement("div"); el.className="dd-dec"; el.textContent=e; var sky=(e==="☁️"||e==="⭐"||e==="🌙"||e==="✨"||e==="⛵");
+      el.style.top=sky?(8+Math.random()*28)+"%":"auto"; if(!sky) el.style.bottom=(34+Math.random()*6)+"%"; if(e==="⛵") { el.style.top="auto"; el.style.bottom="34%"; }
+      F.insertBefore(el,F.firstChild); DD.decs.push({el:el, x:Math.random()*W*1.2, f:sky?.3:.6}); } });
+    $("#ddTh").textContent=DD_TH[k].nm; if(k>0){ ddBanner(DD_TH[k].nm+" に ついた！"); sfx.win(); } }
+  function ddSpawn(){ var F=$("#ddField"); if(!F || !DD.on) return;
+    if(DD.i>=DD.N){ ddGoal(); return; }
+    ddTheme(Math.min(2,Math.floor(DD.i/4)));
+    var w=DD.list[DD.i], el=document.createElement("div"); el.className="dd-box"+(DD.SRc?"":" tap");
+    el.innerHTML='<span class="dd-w">'+escT(w.en)+'</span><span class="dd-fr">'+DD_FR[DD.i%DD_FR.length]+'</span>'; F.appendChild(el);
+    var W=F.clientWidth, travel=Math.max(3.4, 7-DD.i*0.3)*(DD.combo>=3?0.85:1); // だんだん はやく（さいしょは ゆっくり 7びょう）
+    DD.speed=(W-W*0.10-40)/travel;
+    var bw=el.offsetWidth||120, x0=Math.max(W*0.45, W-bw-8); DD.speed=(x0-W*0.10-40)/travel; // ことばは すぐ ぜんぶ 見える ところから
+    DD.box={w:w, el:el, x:x0, done:false, t:Date.now()}; el.style.transform="translate("+x0+"px,0)";
+    ddConsume();
+    el.onclick=function(){ if(!DD.SRc) ddHit(); };
+  }
+  function ddHit(){ var B=DD.box; if(!B||B.done) return; B.done=true; var F=$("#ddField"); if(!F) return;
+    DD.ok++; DD.combo++; DD.best=Math.max(DD.best,DD.combo); var fever=DD.combo>=3, p=(fever?20:10)+Math.max(0,Math.round((B.x/F.clientWidth)*10));
+    DD.pts+=p; var me=$("#ddMe"); me.textContent=fever?"🦋":"🐛"; me.classList.remove("run","jump"); void me.offsetWidth; me.classList.add("jump");
+    setTimeout(function(){ if(me){ me.classList.remove("jump"); me.classList.add("run"); } },560);
+    B.el.style.setProperty("--ex", (F.clientWidth*0.10-B.x)+"px"); B.el.classList.add("eat"); (fever?sfx.correct:sfx.eat)();
+    var pp=document.createElement("div"); pp.className="dd-pop"; pp.textContent="パクッ！ +"+p; pp.style.left=Math.min(B.x, F.clientWidth-150)+"px"; pp.style.top="30%"; F.appendChild(pp); setTimeout(function(){ pp.remove(); },900);
+    if(DD.combo===3){ F.classList.add("fever"); ddBanner("🦋 へんしん！ フィーバー！"); sfx.win(); }
+    else if(DD.combo>3 && DD.combo%3===0) ddBanner("🔥 "+DD.combo+"れんぞく！");
+    ddHud(); ddNext(550); }
+  function ddMissed(){ var B=DD.box; if(!B||B.done) return; B.done=true; var F=$("#ddField");
+    DD.combo=0; if(F) F.classList.remove("fever"); var me=$("#ddMe"); if(me){ me.textContent="🐛"; me.classList.remove("run","jump"); void me.offsetWidth; me.classList.add("trip"); setTimeout(function(){ if(me){ me.classList.remove("trip"); me.classList.add("run"); } },620); }
+    B.el.classList.add("miss"); sfx.treasure(); var en=String(B.w.en); sayEn(en); DD.miss.push(en);
+    var nb=bookNote(), d=todayStr(), e=nb[en]||{l:B.w._lid||DD.L.id, st:"dash", at:d}; e.ok=[]; e.miss=(e.miss||0)+1; nb[en]=e;
+    ddHud(); ddNext(1600); }
+  function ddNext(ms){ var B=DD.box; DD.i++; $("#stageCount").textContent=DD.i+" / "+DD.N; $("#fill").style.width=(DD.i/DD.N*100)+"%";
+    setTimeout(function(){ if(B&&B.el) B.el.remove(); if(DD.on) ddSpawn(); }, ms); }
+  function ddHud(){ var a=$("#ddPts"), c=$("#ddCombo"); if(a) a.textContent="⭐ "+DD.pts; if(c) c.textContent=DD.combo>=2?("🔥 "+DD.combo+"れんぞく"):""; }
+  function ddGoal(){ var sec=(Date.now()-DD.t0)/1000, F=$("#ddField");
+    if(F){ var fl=document.createElement("div"); fl.className="dd-dec"; fl.style.fontSize="60px"; fl.style.bottom="32%"; fl.style.right="8%"; fl.textContent="🏁"; F.appendChild(fl); }
+    ddStop(); var me=$("#ddMe"); if(me) me.classList.remove("run");
+    var prev=DD.prev, N=DD.N, ok=DD.ok, win=!!(prev && sec<prev.sec), first=!prev, L=DD.L;
+    state.dash=state.dash||{}; state.dash[L.id]={v:1, sec:sec, n:N, ok:ok, pts:DD.pts, d:todayStr(), best:Math.min(sec,(prev&&prev.best)||sec)};
+    state.score+=DD.pts; if(win) gemsAdd(3); if(ok===N) gemsAdd(1); save();
+    reportResult({name:USER,lesson:L.id,lessonTitle:"👀 よみよみダッシュ（"+N+"語・"+sec.toFixed(1)+"びょう・パクッ"+ok+"・"+DD.best+"れんぞく"+(prev?"・前回"+prev.sec.toFixed(1)+"びょう":"")+"）",stage:"よみよみダッシュ",stars:(win||first)?3:2,score:state.score,complete:false,missed:DD.miss.join(", ")});
+    setTimeout(function(){
+      var m=$("#modal");
+      m.innerHTML='<div class="big-fruit">'+(win?"🏆":first?"🏁":ok===N?"🌟":"🐛")+'</div><h2>'+(win?"昨日の自分に かった！":first?"ゴール！ きょうの自分を 記録したよ":"ゴール！ あと すこし")+'</h2>'+
+        '<div class="rscore">'+N+'こ中 <b>'+ok+'こ</b> パクッ！'+(ok===N?' 🌟ぜんぶ！ 💎+1':'')+'<br>いちばんの れんぞく <b>'+DD.best+'</b>　⭐ <b>'+DD.pts+'</b><br>ゴールまで <b>'+sec.toFixed(1)+'びょう</b>'+
+        (prev?'<br>🐛 昨日の自分＝'+prev.sec.toFixed(1)+'びょう'+(win?'<br>🎉 '+(prev.sec-sec).toFixed(1)+'びょう はやく なった！ 💎+3':'<br>あと '+(sec-prev.sec).toFixed(1)+'びょう！ つぎは かてるかな'):'<br>つぎは この 自分が ライバルだよ')+
+        (DD.miss.length?'<br><span style="font-size:13px">💎 お宝に はいった ことば：'+DD.miss.map(escT).join(", ")+'</span>':'')+
+        '</div><button class="btn go" id="ddAgain" style="width:100%;margin-bottom:8px">🔁 もう一回！</button><button class="btn ghost" id="ok">もどる ▶</button>';
+      (win||ok===N?sfx.win:sfx.correct)(); if(win||ok===N) confetti();
+      $("#overlay").classList.add("on");
+      $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
+      $("#ddAgain").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; LES=B.L; LS=B.S; startDash(L); };
+    }, 700);
   }
 
   // ===== 🏁 音読レース（2026-12-12 ひろみさん：ライバルは「昨日の自分！」）=====
@@ -4055,7 +4226,7 @@
   $("#toLessons").onclick=function(){ odGen++; stopVoice(); renderLessons(); show("lessons"); };
   $("#backBtn").onclick=function(){ odGen++; stopVoice(); if(noteExit()) return; renderHome(); show("home"); };
   // 🏠 どこからでもレッスン一覧へ（音声停止・モーダルも閉じる＝フリーズ脱出用の非常口）
-  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); }catch(e){} renderLessons(); show("lessons"); };
+  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); ddStop(); }catch(e){} renderLessons(); show("lessons"); };
   // モーダルの外側をタップ→OK系ボタンがあればそれを押した扱い、なければ閉じるだけ（ボタンが見つけられず固まる事故の防止）
   $("#overlay").addEventListener("click", function(e){
     if(e.target!==this) return;
