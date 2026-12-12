@@ -2440,7 +2440,8 @@
     var oldRv=$("#rvExtra"); if(oldRv) oldRv.remove();
     if(isBook(LES) && !LES.mode){ var rx2=revengeBox(LES,LS,P,PS); rx2.id="rvExtra"; ($("#noteExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rx2); }
     var oldRc=$("#rcExtra"); if(oldRc) oldRc.remove();
-    if(isBook(LES) && !LES.mode && P && (P.sents||[]).length){ var rc2=raceBox(LES,LS,P,PS); rc2.id="rcExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rc2); }
+    var RACE_ON=false; // 2026-12-12 ひろみさん：🏁音読レースは いまのままだと ゲーム性が ない → いったん 引っこめる（コードは のこす・true で もどる）
+    if(RACE_ON && isBook(LES) && !LES.mode && P && (P.sents||[]).length){ var rc2=raceBox(LES,LS,P,PS); rc2.id="rcExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rc2); }
     var oldDd=$("#ddExtra"); if(oldDd) oldDd.remove();
     if(isBook(LES) && !LES.mode){ var dd2=dashBox(LES,LS,P,PS); dd2.id="ddExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", dd2); }
     // ハートワード・音読・中学651はステージ構成が違うので、NH2のフルーツ帯は隠す
