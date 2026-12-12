@@ -436,6 +436,11 @@
   .rv-track{position:relative;flex:1;height:22px;background:#eee;border-radius:11px}
   .rv-run{position:absolute;top:-2px;font-size:18px;transition:left .3s}
   .rv-n{width:40px;text-align:right;font-size:12px}
+  .rc-text{font-family:var(--font-en,inherit);font-size:20px;line-height:1.9;text-align:left;max-height:46vh;overflow-y:auto;padding:8px 10px;background:var(--card,#fff);border-radius:12px;margin:8px 0}
+  .rc-text .w{border-radius:6px;padding:0 2px;transition:background .2s}
+  .rc-text .w.done{background:#d9f2d0;color:var(--leaf-deep,#2e7d32)}
+  .rc-text .w.now{background:#ffe08a}
+  .rc-goal{font-size:18px}
   .note-box .note-sub{font-family:var(--font-round); font-size:12px; color:var(--muted); text-align:center; margin-top:6px}
   .reads-line .rb{display:inline-block; margin-left:8px; font-size:11.5px; color:var(--muted)}
   .btn.rec-due{background:var(--apple); box-shadow:0 4px 0 #b3401f, 0 0 0 4px color-mix(in srgb, var(--apple) 18%, transparent); animation:nxblink 1.4s ease-in-out infinite}
@@ -1765,6 +1770,7 @@
     var nt=NEW.otakaraNote||loc.otakaraNote||srv.otakaraNote; if(nt) out.otakaraNote=nt; // 📒 ノート＝新しい方
     var nbk=NEW.otakaraBook||loc.otakaraBook||srv.otakaraBook; if(nbk) out.otakaraBook=nbk; // ⚔️ BOOK・マスターの お宝＝新しい方（2026-12-12）
     out.revenge={}; [srv.revenge||{}, loc.revenge||{}, NEW.revenge||{}].forEach(function(o){ for(var k in o) out.revenge[k]=o[k]; }); // ⚔️ 前回の自分（新しい方が あと）
+    out.race={}; [srv.race||{}, loc.race||{}, NEW.race||{}].forEach(function(o){ for(var k in o) out.race[k]=o[k]; }); // 🏁 音読レースの 前回の自分（2026-12-12）
     if(loc.otakaraGrad||srv.otakaraGrad) out.otakaraGrad=mx(loc.otakaraGrad,srv.otakaraGrad);
     out.lessons={};
     var ids={}; for(var a in (loc.lessons||{})) ids[a]=1; for(var b in (srv.lessons||{})) ids[b]=1;
@@ -2387,6 +2393,8 @@
     if(isNhWord(LES)){ var nx=noteBox(); nx.id="noteExtra"; ($("#recExtra")||st).insertAdjacentElement("afterend", nx); }
     var oldRv=$("#rvExtra"); if(oldRv) oldRv.remove();
     if(isBook(LES) && !LES.mode){ var rx2=revengeBox(LES,LS,P,PS); rx2.id="rvExtra"; ($("#noteExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rx2); }
+    var oldRc=$("#rcExtra"); if(oldRc) oldRc.remove();
+    if(isBook(LES) && !LES.mode && P && (P.sents||[]).length){ var rc2=raceBox(LES,LS,P,PS); rc2.id="rcExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rc2); }
     // ハートワード・音読・中学651はステージ構成が違うので、NH2のフルーツ帯は隠す
     var fl=$("#fruitline");
     fl.style.display = (LES.mode==="heart"||LES.mode==="ondoku"||isUfli(LES)) ? "none" : "flex";
@@ -3689,7 +3697,7 @@
   function backFromNote(B){ if(B && B.L){ LES=B.L; LS=B.S; renderHome(); show("home"); } else { LES=null; LS=null; renderLessons(); show("lessons"); } }
   function noteExit(){ // 📒/🎯 のとちゅうで「もどる」：途中までの記録はノートに残したまま 元の画面へ
     if(!cur || !cur.note || !NOTE_BACK) return false;
-    rvStop();
+    rvStop(); rcStop();
     var B=NOTE_BACK; NOTE_BACK=null; cur=null; save(); backFromNote(B); return true;
   }
   function noteBox(){ // 📒ボタン（レッスン一覧の New Horizon と、NH レッスンのホーム）
@@ -3764,6 +3772,99 @@
       '<br><span style="font-size:12px">別の日に 2回 つづけて 一発で 書けた お宝は 卒業だよ</span></div>'+
       '<button class="btn go" id="ok">もどる ▶</button>';
     ((win||grad.length)?sfx.win:sfx.correct)(); if(win) confetti();
+    $("#overlay").classList.add("on");
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
+  }
+
+  // ===== 🏁 音読レース（2026-12-12 ひろみさん：ライバルは「昨日の自分！」）=====
+  //   本文を さいしょから さいごまで こえに 出して よむ。🎤 マイクで 聞きとった ところまで 🦋きょうの自分が すすむ
+  //   🐛昨日の自分＝前回の はやさ（1分間に 何語）で すすむ。さいごまで よめたら 記録・前回より はやければ 🏆💎+3
+  //   先生ログイン（画面共有）は マイクなし＝時間だけで 計算。ステップを ぜんぶ おえると できる（お宝リベンジと 同じ）
+  var RC_T=null, RC_REC=null, RC_ON=false;
+  function rcStop(){ if(RC_T){ clearInterval(RC_T); RC_T=null; } RC_ON=false; try{ RC_REC&&RC_REC.stop(); }catch(_){ } RC_REC=null; }
+  function rcWords(P){ var w=[]; (P.sents||[]).forEach(function(s){ msToks(s.en).forEach(function(t){ if(/[A-Za-z0-9]/.test(t)) w.push(t); }); }); return w; }
+  function raceBox(L,LS2,P,PS2){
+    var d=document.createElement("div"); d.className="note-box rv-box";
+    var left=rvLeft(L,LS2,P,PS2), prev=(state.race||{})[P.id];
+    if(left>0){
+      d.innerHTML='<button class="btn ghost note-btn rv-lock">🔒 🏁 音読レース</button>'+
+        '<div class="note-sub">ライバルは 昨日の自分！　ステップを ぜんぶ おえると できるよ（あと <b>'+left+'</b> ステップ）</div>';
+      d.querySelector("button").onclick=function(){ toastMsg("あと "+left+" ステップ おえたら 🏁 音読レースが できるよ！"); };
+    } else {
+      d.innerHTML='<button class="btn go note-btn">🏁 音読レース　ライバルは 昨日の自分！</button>'+
+        '<div class="note-sub">📖 さいしょから さいごまで よもう'+(prev?'　🐛 前回の自分＝1分間に <b>'+prev.wpm+'語</b>（'+prev.sec.toFixed(1)+'びょう）':'　はじめての 記録を つくろう')+'</div>';
+      d.querySelector("button").onclick=function(){ startRace(L,P); };
+    }
+    return d;
+  }
+  function startRace(L,P){
+    var words=rcWords(P), N=words.length; if(N<3){ toastMsg("本文が まだ ないよ"); return; }
+    rcStop(); NOTE_BACK={L:LES, S:LS}; cur={note:"race"};
+    var prev=(state.race||{})[P.id]||null, SRc=(String(state.course||"").trim()==="先生")?null:(window.SpeechRecognition||window.webkitSpeechRecognition);
+    var WN=words.map(normEnA), heard=[], interim="", t0=0, lock=0, done=false;
+    $("#stageName").textContent="🏁 音読レース"; $("#stageLes").style.display="none"; $("#stageCount").textContent=N+"語"; $("#fill").style.width="0%"; $("#comboBox").textContent="";
+    show("stage");
+    var b=$("#stageBody"), k=0;
+    b.innerHTML='<div id="rvBar" class="rv-bar"></div>'+
+      '<div class="card"><div class="od-phase">🏁 音読レース</div>'+
+      '<div class="ms-goal rc-goal">📖 '+escT(P.title||L.title||"")+'（'+N+'語）を さいしょから さいごまで！</div>'+
+      '<div class="rc-text" id="rcText">'+words.map(function(w,i){ return '<span class="w" data-i="'+i+'">'+escT(w)+'</span>'; }).join(" ")+'</div>'+
+      '<div class="ms-fb" id="rcMsg"></div></div>'+
+      '<div class="actions"><button class="btn go" id="rcGo" style="font-size:24px">▶ スタート</button></div>'+
+      '<div class="od-note">💡 スタートを おして こえに 出して よもう。🎤 よめた ところまで 🦋が すすむよ'+(SRc?'（さいごまで よむと 自動で ゴール）':'')+'。とちゅうで やめる時は「もどる」</div>';
+    function reached(){ var H=(heard.join(" ")+" "+interim).split(/\s+/).map(normEnA).filter(Boolean), p=0;
+      H.forEach(function(h){ for(var j=p;j<Math.min(N,p+6);j++){ if(WN[j]===h || (h.length>3 && WN[j].length>3 && (WN[j].indexOf(h)===0||h.indexOf(WN[j])===0))){ p=j+1; break; } } });
+      return {n:p, heard:H.length}; }
+    function lane(ic,n,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(Math.min(n,N)/N*92)+'%">'+ic+'</span></span><span class="rv-n">'+(n>=N?"🏁":Math.round(n/N*100)+"%")+'</span></div>'; }
+    function paint(sec){ var bar=$("#rvBar"); if(!bar) return;
+      var gh=prev?Math.min(N, sec*prev.wpm/60):null;
+      bar.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう</div>'+(prev?lane("🐛",gh,"昨日の自分"):'<div class="rv-first">はじめての 記録！ つぎから この 自分が ライバルだよ</div>')+lane("🦋",k,"きょうの自分"); }
+    function mark(){ var tx=$("#rcText"); if(!tx) return; var sp=tx.querySelectorAll(".w");
+      for(var i=0;i<sp.length;i++){ sp[i].className="w"+(i<k?" done":i===k?" now":""); }
+      var nw=sp[Math.min(k,N-1)]; if(nw && t0){ var top=nw.offsetTop-tx.offsetTop; if(top>tx.scrollTop+tx.clientHeight*0.6 || top<tx.scrollTop) tx.scrollTop=Math.max(0,top-tx.clientHeight*0.3); }
+      $("#fill").style.width=(k/N*100)+"%"; }
+    function recStart(){ heard=[]; interim=""; if(!SRc) return; RC_ON=true;
+      try{ var r=new SRc(); RC_REC=r; r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=1;
+        r.onresult=function(e){ interim=""; for(var i=e.resultIndex;i<e.results.length;i++){ var t=e.results[i][0].transcript; if(e.results[i].isFinal) heard.push(t); else interim+=" "+t; } };
+        r.onend=function(){ if(RC_ON && RC_REC===r){ if(interim){ heard.push(interim); interim=""; } try{ r.start(); }catch(_){ } } };
+        r.onerror=function(){}; r.start(); }catch(_){ RC_REC=null; } }
+    paint(0); mark();
+    $("#rcGo").onclick=function go(){
+      if(Date.now()<lock || t0) return; t0=Date.now(); done=false; k=0; sfx.start(); recStart(); mark();
+      var bt=$("#rcGo"); bt.textContent="⏹ よみおわった！"; bt.classList.add("nudge");
+      bt.onclick=function(){ finish(false); };
+      RC_T=setInterval(function(){
+        if(!$("#rcText") || !$("#stage").classList.contains("on")){ rcStop(); return; }
+        var sec=(Date.now()-t0)/1000; if(SRc){ var R=reached(); if(R.n>k){ k=R.n; mark(); } if(k>=N) finish(true); }
+        paint(sec);
+      },200);
+    };
+    function finish(auto){ if(!t0 || done) return; done=true; var sec=Math.max(1,(Date.now()-t0)/1000); rcStop(); lock=Date.now()+1500;
+      setTimeout(function(){
+        if(SRc){ var R=reached(); if(R.n>k) k=R.n; } else k=N;
+        var all=k>=N-1, wpm=Math.round(k/sec*60), msg=$("#rcMsg");
+        var again=function(t){ t0=0; if(msg) msg.innerHTML=t; var bt=$("#rcGo"); if(bt){ bt.textContent="▶ もう一回"; bt.classList.remove("nudge"); bt.onclick=function(){ startRace(L,P); }; } mark(); paint(sec); };
+        if(SRc && reached().heard===0){ again('🎤 こえが きこえなかったみたい。<br>マイクを「許可」して、こえに 出して よんでね。'); return; }
+        if(wpm>250 || k<3){ again('😮 はやすぎるみたい。<br>さいごまで よんでから「よみおわった」を おしてね。'); return; }
+        if(!all){ again('📖 '+k+'語まで よめたよ（'+N+'語の うち）。<br>さいごまで よめたら 記録に なるよ！'); return; }
+        rcResult(L,P,N,sec,Math.round(N/sec*60),prev);
+      }, SRc&&!auto?600:0);
+    }
+  }
+  function rcResult(L,P,N,sec,wpm,prev){
+    state.race=state.race||{};
+    var win=!!(prev && wpm>prev.wpm), first=!prev;
+    state.race[P.id]={wpm:wpm, sec:sec, n:N, d:todayStr(), best:Math.max(wpm,(prev&&prev.best)||0)};
+    state.score+=20; if(win) gemsAdd(3);
+    var lt=lstate(P.id); if(wpm>(lt.timeBest||0)) lt.timeBest=wpm;
+    save();
+    reportResult({name:USER,lesson:P.id,lessonTitle:"🏁 音読レース（"+N+"語・"+sec.toFixed(1)+"びょう・1分間に"+wpm+"語"+(prev?"・前回"+prev.wpm+"語":"")+"）",stage:"音読レース",stars:(win||first)?3:2,score:state.score,complete:false,missed:""});
+    var m=$("#modal");
+    m.innerHTML='<div class="big-fruit">'+(win?"🏆":first?"📝":"🏁")+'</div><h2>'+(win?"昨日の自分に かった！":first?"きょうの自分を 記録したよ！":"おしい！ あと すこし")+'</h2>'+
+      '<div class="rscore">'+N+'語を <b>'+sec.toFixed(1)+'びょう</b><br>1分間に <b style="font-size:28px">'+wpm+'語</b> よめる はやさ'+
+      (prev?'<br>🐛 昨日の自分＝1分間に '+prev.wpm+'語'+(win?'<br>🎉 1分間に '+(wpm-prev.wpm)+'語 ぶん はやく なった！ 💎+3':'<br>あと 1分間に '+(prev.wpm-wpm+1)+'語！ つぎは かてるかな'):'<br>つぎは この 自分が ライバルだよ')+
+      '</div><button class="btn go" id="ok">もどる ▶</button>';
+    (win?sfx.win:sfx.correct)(); if(win) confetti();
     $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
   }
@@ -3886,7 +3987,7 @@
   $("#toLessons").onclick=function(){ odGen++; stopVoice(); renderLessons(); show("lessons"); };
   $("#backBtn").onclick=function(){ odGen++; stopVoice(); if(noteExit()) return; renderHome(); show("home"); };
   // 🏠 どこからでもレッスン一覧へ（音声停止・モーダルも閉じる＝フリーズ脱出用の非常口）
-  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } renderLessons(); show("lessons"); };
+  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); }catch(e){} renderLessons(); show("lessons"); };
   // モーダルの外側をタップ→OK系ボタンがあればそれを押した扱い、なければ閉じるだけ（ボタンが見つけられず固まる事故の防止）
   $("#overlay").addEventListener("click", function(e){
     if(e.target!==this) return;
