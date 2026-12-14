@@ -944,13 +944,13 @@
   }
   msBook("msjg",MS_UNIT,"🐌",msW,["Snail","Spain","plane","train","like","here","sail","ship","plan","huge","eight","weeks","spend","hike"],"p.3〜p.8");
   // 📚 復習3冊（2026-12-10 ひろみさん：お話レッスンの 1分音読を はらぺこの ⏱️タイム音読で・レッスンで パート1→のこりは 家で）
-  //   Jill and Bill（UFLI L42）／Kate and Jake（L54）／Fixed!（L64）。本文・しつもんは サーバー getMaster から（公開ページに 置かない）
+  //   Jill and Bill（UFLI L42）／Kate and Jake（L54）。（Fixed!（L64）は 2026-12-14 に はずした）本文・しつもんは サーバー getMaster から（公開ページに 置かない）
   //   「ぜんぶ」＝本を さいしょから さいごまで ⏱️タイム音読だけ（1分で よみきれるか）
   var MS_W2={"hill":["hill","おか"],"drops":["drops","しずく"],"mill":["mill","こなひき小屋"],"fill":["fill","いっぱいに する"],"pan":["pan","なべ"],"water":["water","水"],"lip":["lip","くちびる"],"sip":["sip","ひとくち のむ"],"dog":["dog","犬"],"ran":["ran","走った"],"hit":["hit","ぶつかった"],"tripped":["tripped","つまずいた"],"fell":["fell","ころんだ・おちた"],"down":["down","下へ"],"frog":["frog","かえる"],"lake":["lake","みずうみ"],"mate":["mate","なかま"],"name":["name","名前"],"swim":["swim","およぐ"],"nice":["nice","すてきな"],"place":["place","ところ"],"bugs":["bugs","むし"],"plan":["plan","けいかく"],"tree":["tree","木"],"fig":["fig","いちじく"],"jumps":["jumps","とぶ"],"grabs":["grabs","つかむ"],"yelled":["yelled","大きな 声で よんだ"],"helped":["helped","手伝った"],"rose":["rose","バラ"],"planned":["planned","けいかくした"],"picked":["picked","ぬいた・つんだ"],"weeds":["weeds","ざっそう"],"planted":["planted","うえた"],"added":["added","たした"],"wanted":["wanted","〜したかった"],"rack":["rack","たな"],"broke":["broke","こわれた"],"fixed":["fixed","なおした"],"played":["played","あそんだ"],"bus":["bus","バス"]};
   function msW2(a){ return a.map(function(k){ return {en:MS_W2[k][0],syl:MS_W2[k][0],ipa:"",ja:MS_W2[k][1],spell:true}; }); }
   msBook("msjb","Jill and Bill","🌄",msW2,["hill","mill","fill","pan","water","lip","sip","dog","ran","hit","tripped","fell","down"],"p.3〜p.6");
   msBook("mskj","Kate and Jake","🐸",msW2,["frog","lake","mate","name","swim","nice","place","bugs","plan","tree","fig","jumps","grabs","down"],"p.3〜p.6");
-  msBook("msfx","Fixed!","🌹",msW2,["yelled","helped","rose","planned","picked","weeds","planted","added","water","drops","wanted","rack","broke","fixed","played","bus"],"p.3〜p.6");
+  // 2026-12-14 ひろみさん：Fixed! は はずす（復習2冊に）
   var MS_LOADED=false, MS_LOADING=false;
   function msLoad(){ var c=String(state.course||"").trim(); if(MS_LOADED||MS_LOADING||!USER||(c!=="先生"&&c!=="マスター")) return;
     if(!(window.google&&google.script&&google.script.run)) return; MS_LOADING=true;
