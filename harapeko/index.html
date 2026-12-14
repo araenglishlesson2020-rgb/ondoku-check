@@ -932,14 +932,21 @@
   ];
   // 体験レッスンと同じ「Jake and Gail Go to Spain」（p.3／p.4／p.6／p.8＝パート1〜4・2026-12-10 ひろみさん）
   //   本の文・しつもんは 公開ページに 置かない → ログイン後に サーバー getMaster（先生・マスターだけ）から 入れる（msLoad）
-  var MS_W={Snail:["Snail","かたつむり"],Spain:["Spain","スペイン"],plane:["plane","ひこうき"],train:["train","でんしゃ"],like:["like","すき"],here:["here","ここ"],
+  var MS_W={Snail:["snail","かたつむり"],Spain:["Spain","スペイン"],plane:["plane","ひこうき"],train:["train","でんしゃ"],like:["like","すき"],here:["here","ここ"],
     sail:["sail","ふねで 行く"],ship:["ship","大きな ふね"],plan:["plan","けいかく"],huge:["huge","とても 大きい"],eight:["eight","8"],weeks:["weeks","週（しゅう）"],spend:["spend","すごす"],hike:["hike","ハイキングする"]};
   function msW(a){ return a.map(function(k){ return {en:MS_W[k][0],syl:MS_W[k][0],ipa:"",ja:MS_W[k][1],spell:true}; }); }
   var MS_BOOK="マスターコース", MS_UNIT="Jake and Gail Go to Spain";
   var MASTER_LESSONS=[];
   // 2026-12-11 ひろみさん：1冊＝1つに まとめる（ことば Step1〜3 ＋ 本文 Step4〜7・1日1ステップでも 2〜3ステップ まとめても いい）
+  // ✏️「きいて書く」に出す語（2026-12-15 ひろみさん：最大10語・かんたんすぎる語は外す・ハートワードは入れる・形の変わった語もOK・固有名詞は外す／一般名詞は小文字で）
+  var MS_WRITE={
+    msjg:["snail","plane","train","sail","here","huge","eight","weeks","spend","hike"],
+    msjb:["hill","mill","fill","water","lip","sip","ran","tripped","fell","down"],
+    mskj:["frog","lake","mate","name","place","nice","tree","jumps","grabs","down"]
+  };
   function msBook(id,unit,badge,W,keys,sub){
-    MASTER_LESSONS.push({id:id,book:MS_BOOK,unit:unit,title:unit,sub:sub+"・7ステップ",badge:badge,words:W(keys)});
+    var ws=W(keys); if(MS_WRITE[id]) ws.forEach(function(w){ w.spell = MS_WRITE[id].indexOf(w.en)>=0; });
+    MASTER_LESSONS.push({id:id,book:MS_BOOK,unit:unit,title:unit,sub:sub+"・7ステップ",badge:badge,words:ws});
     MASTER_LESSONS.push({id:"od_"+id,book:MS_BOOK,unit:unit,title:unit,sub:sub+"・7ステップ",badge:badge,mode:"ondoku",sents:[],qa:[]});
   }
   msBook("msjg",MS_UNIT,"🐌",msW,["Snail","Spain","plane","train","like","here","sail","ship","plan","huge","eight","weeks","spend","hike"],"p.3〜p.8");
