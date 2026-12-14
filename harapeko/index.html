@@ -946,7 +946,7 @@
   // 📚 復習3冊（2026-12-10 ひろみさん：お話レッスンの 1分音読を はらぺこの ⏱️タイム音読で・レッスンで パート1→のこりは 家で）
   //   Jill and Bill（UFLI L42）／Kate and Jake（L54）／Fixed!（L64）。本文・しつもんは サーバー getMaster から（公開ページに 置かない）
   //   「ぜんぶ」＝本を さいしょから さいごまで ⏱️タイム音読だけ（1分で よみきれるか）
-  var MS_W2={"hill":["hill","おか"],"mill":["mill","こなを ひく 小屋"],"fill":["fill","いっぱいに する"],"pan":["pan","なべ"],"water":["water","水"],"lip":["lip","くちびる"],"sip":["sip","ひとくち のむ"],"dog":["dog","犬"],"ran":["ran","走った"],"hit":["hit","ぶつかった"],"tripped":["tripped","つまずいた"],"fell":["fell","ころんだ・おちた"],"down":["down","下へ"],"frog":["frog","かえる"],"lake":["lake","みずうみ"],"mate":["mate","なかま"],"name":["name","名前"],"swim":["swim","およぐ"],"nice":["nice","すてきな"],"place":["place","ところ"],"bugs":["bugs","むし"],"plan":["plan","けいかく"],"tree":["tree","木"],"fig":["fig","いちじく"],"jumps":["jumps","とぶ"],"grabs":["grabs","つかむ"],"yelled":["yelled","大きな 声で よんだ"],"helped":["helped","手伝った"],"rose":["rose","バラ"],"planned":["planned","けいかくした"],"picked":["picked","ぬいた・つんだ"],"weeds":["weeds","ざっそう"],"planted":["planted","うえた"],"added":["added","たした"],"wanted":["wanted","〜したかった"],"rack":["rack","たな"],"broke":["broke","こわれた"],"fixed":["fixed","なおした"],"played":["played","あそんだ"],"bus":["bus","バス"]};
+  var MS_W2={"hill":["hill","おか"],"mill":["mill","こなひき小屋"],"fill":["fill","いっぱいに する"],"pan":["pan","なべ"],"water":["water","水"],"lip":["lip","くちびる"],"sip":["sip","ひとくち のむ"],"dog":["dog","犬"],"ran":["ran","走った"],"hit":["hit","ぶつかった"],"tripped":["tripped","つまずいた"],"fell":["fell","ころんだ・おちた"],"down":["down","下へ"],"frog":["frog","かえる"],"lake":["lake","みずうみ"],"mate":["mate","なかま"],"name":["name","名前"],"swim":["swim","およぐ"],"nice":["nice","すてきな"],"place":["place","ところ"],"bugs":["bugs","むし"],"plan":["plan","けいかく"],"tree":["tree","木"],"fig":["fig","いちじく"],"jumps":["jumps","とぶ"],"grabs":["grabs","つかむ"],"yelled":["yelled","大きな 声で よんだ"],"helped":["helped","手伝った"],"rose":["rose","バラ"],"planned":["planned","けいかくした"],"picked":["picked","ぬいた・つんだ"],"weeds":["weeds","ざっそう"],"planted":["planted","うえた"],"added":["added","たした"],"wanted":["wanted","〜したかった"],"rack":["rack","たな"],"broke":["broke","こわれた"],"fixed":["fixed","なおした"],"played":["played","あそんだ"],"bus":["bus","バス"]};
   function msW2(a){ return a.map(function(k){ return {en:MS_W2[k][0],syl:MS_W2[k][0],ipa:"",ja:MS_W2[k][1],spell:true}; }); }
   msBook("msjb","Jill and Bill","🌄",msW2,["hill","mill","fill","pan","water","lip","sip","dog","ran","hit","tripped","fell","down"],"p.3〜p.6");
   msBook("mskj","Kate and Jake","🐸",msW2,["frog","lake","mate","name","swim","nice","place","bugs","plan","tree","fig","jumps","grabs","down"],"p.3〜p.6");
@@ -3293,6 +3293,11 @@
             if(ok){ sfx.correct(); state.score+=10; popPoints(10,0); save();
               b.querySelector("#msLine").innerHTML='<div class="ms-q" style="color:var(--leaf-deep)">⭕ '+escT(ans)+'</div>';
               var fb=b.querySelector(".ms-fb"); if(fb) fb.remove();
+              // 2026-12-14 ひろみさん：とんでもない No の しつもん → ならべおえた しゅんかんに おもしろい絵が パッと 出る（絵が まだ ない時は 出さない）
+              if(Q.img){ var im=document.createElement("img"); im.src="img/ms/"+Q.img; im.alt=""; im.className="ms-fun";
+                im.style.cssText="display:block;max-width:86%;max-height:42vh;margin:12px auto 0;border-radius:16px;transform:scale(.2);opacity:0;transition:transform .35s cubic-bezier(.2,1.6,.4,1),opacity .2s";
+                im.onerror=function(){ im.remove(); }; im.onload=function(){ requestAnimationFrame(function(){ im.style.transform="scale(1)"; im.style.opacity="1"; }); };
+                b.querySelector("#msLine").appendChild(im); }
               ck.outerHTML='<button class="btn go" id="msNext" style="font-size:22px">🔊 きいて つぎへ ▶</button>';
               sayEn(ans);
               $("#msNext").onclick=function(){ stopVoice(); arrange(ai+1); };
