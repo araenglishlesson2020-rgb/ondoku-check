@@ -955,6 +955,7 @@
   function msLoad(){ var c=String(state.course||"").trim(); if(MS_LOADED||MS_LOADING||!USER||(c!=="先生"&&c!=="マスター")) return;
     if(!(window.google&&google.script&&google.script.run)) return; MS_LOADING=true;
     google.script.run.withSuccessHandler(function(r){ MS_LOADING=false; if(!r||!r.ok||!r.data) return; MS_LOADED=true;
+      MS_OPEN=(r.open==="all")?"all":(r.open||[]); /* 2026-12-14 ひろみさん：レッスンでやったお話だけ あく */
       MASTER_LESSONS.forEach(function(L){ var d=r.data[L.id]; if(d){ L.sents=d.sents||[]; L.qa=d.qa||[]; } });
       LESSONS.forEach(function(L){ var d=r.data[L.id]; if(d){ L.sents=d.sents||[]; L.qa=d.qa||[]; } });
       if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on")) renderHome();
@@ -2373,12 +2374,17 @@
     if(k==="master") return c==="マスター";
     if(k==="jr") return c==="中学生"||c==="小学生上級";
     return c==="中学生"; }
-  function lockedLesson(L){ return !canPlayBook(L&&L.book); }
-  function lockedCardText(L){ var k=bookKind(L&&L.book); return k==="master" ? "マスターコースで あそべるよ" : k==="jhs" ? "ちゅうがくせいに なったら あそべるよ" : "じょうきゅうが おわったら あそべるよ"; }
+  // 2026-12-14 ひろみさん：🎓マスターは レッスンで やった お話だけ あく（サーバー getMaster の open）。ほかの本は 見えるけど🔒
+  var MS_OPEN=null;
+  function msBase(L){ return String((L&&L.id)||"").replace(/^od_/,"").replace(/\d+$/,""); }
+  function msBookLocked(L){ if(String(state.course||"").trim()==="先生") return false; if(MS_OPEN==="all") return false; return !(MS_OPEN&&MS_OPEN.indexOf(msBase(L))>=0); }
+  function lockedLesson(L){ if(!canPlayBook(L&&L.book)) return true; if(bookKind(L&&L.book)==="master") return msBookLocked(L); return false; }
+  function lockedCardText(L){ var k=bookKind(L&&L.book); if(k==="master" && String(state.course||"").trim()==="マスター") return "レッスンで やったら ひらくよ"; return k==="master" ? "マスターコースで あそべるよ" : k==="jhs" ? "ちゅうがくせいに なったら あそべるよ" : "じょうきゅうが おわったら あそべるよ"; }
   function showLockedModal(L){
     var k=bookKind(L&&L.book);
     var title = k==="master" ? "ここは マスターコース" : k==="jhs" ? "ここは ちゅうがくの ほん" : "ここは じょうきゅうの つぎ";
-    var msg = k==="master"
+    if(k==="master" && String(state.course||"").trim()==="マスター"){ title="この お話は まだ ひらいて いないよ"; }
+    var msg = (k==="master" && String(state.course||"").trim()==="マスター") ? "レッスンで この お話を やったら ひらくよ。<br>いま ひらいて いる お話から やってみよう！" : k==="master"
       ? "英語よみかきの コースを おえた人の ばしょだよ。<br>いまの BOOK を ひとつずつ クリアして いこう。おたのしみに！"
       : k==="jhs"
       ? "いまの レッスンを すすんでいくと、ここに たどりつくよ。<br>ちゅうがくせいに なったら あそべるよ。おたのしみに！"
