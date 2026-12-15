@@ -65,8 +65,8 @@
   .misslist{font-family:var(--font-en); font-size:16px; line-height:1.9; margin-top:6px}
   .misslist span{display:inline-block; background:color-mix(in srgb,var(--bad) 12%, transparent); color:var(--bad); border-radius:10px; padding:2px 10px; margin:2px}
   .sendst{font-family:var(--font-round); font-size:12.5px; color:var(--muted); margin-top:10px; min-height:18px}
-  .tip{background:color-mix(in srgb,var(--sun) 14%, transparent); border:1.5px dashed var(--sun); border-radius:16px; padding:10px 12px; margin-top:12px; text-align:left; font-family:var(--font-round); font-size:12.5px; line-height:1.7}
-  .tip b{color:var(--ink)} .tip .ttl{font-weight:700; font-size:13.5px} .tip .btn{padding:9px 8px; font-size:13px; margin-top:8px; width:100%}
+  .tip{background:color-mix(in srgb,var(--sun) 14%, transparent); border:1.5px dashed var(--sun); border-radius:16px; padding:10px 12px; margin-top:12px; text-align:left; font-family:var(--font-round); font-size:15px; line-height:1.7}
+  .tip b{color:var(--ink)} .tip .ttl{font-weight:700; font-size:16px} .tip .btn{padding:9px 8px; font-size:13px; margin-top:8px; width:100%}
   .err{background:color-mix(in srgb,var(--sun) 18%, transparent); border:1.5px solid var(--sun); border-radius:16px;
     padding:12px 14px; font-size:13px; line-height:1.7; text-align:left; margin-top:12px; font-family:var(--font-round)}
   .hidden{display:none !important}
@@ -231,7 +231,7 @@
       var box=$("#permTip"); if(!box) return;
       box.innerHTML='<div class="tip"><div class="ttl">🔔 まいかい「マイクを許可」ときかれない ようにする（1回だけ）</div>'+
         (isIOS
-          ? 'アドレスバーの <b>「aA」</b>（または ページの設定アイコン）→ <b>Webサイトの設定</b> → <b>マイク</b> → <b>許可</b> にしてね。<br>おうちの人と いっしょに やってね。'
+          ? 'アドレスバーの よこの ボタン（<b>「aA」「ぁあ」「…」</b>など）→ <b>Webサイトの設定</b> → <b>マイク</b> → <b>許可</b> にしてね。<br>おうちの人と いっしょに やってね。'
           : 'メニューの <b>Safari → 設定 → Webサイト → マイク</b> で、このサイトを <b>許可</b> にしてね。')+
         '<button class="btn ghost" id="permTipOk">せっていした！（もう出さない）</button></div>';
       $("#permTipOk").onclick=function(){ try{localStorage.setItem(KEY,"1")}catch(e){} box.innerHTML=""; };
@@ -242,6 +242,18 @@
       } else show();
     }catch(e){ show(); }
   })();
+
+  // 2026-12-15 ひろみさん：ろくおんの マイクが 許可されない 時に、その端末の 直し方を その場に出す（「せっていした！」を おした後でも 出す）
+  function micHelp(){
+    var box=$("#permTip"); if(!box) return;
+    var ua=navigator.userAgent||"", ios=/iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints>1), h;
+    if(ios && /CriOS/.test(ua)) h='iPhone・iPadの <b>設定</b> → <b>アプリ</b> → <b>Chrome</b> → <b>マイク</b> を オンにしてね。';
+    else if(ios) h='アドレスバーの よこの ボタン（<b>「aA」「ぁあ」「…」</b>など）→ <b>Webサイトの設定</b> → <b>マイク</b> → <b>許可</b> にしてね。<br>ボタンが ないときは、<b>設定</b> → <b>アプリ</b> → <b>Safari</b> → <b>マイク</b> → <b>許可</b>。';
+    else if(/Android/.test(ua)) h='Chromeの 右上の <b>「︙」</b> → <b>サイトの設定</b>（または 設定 → サイトの設定）→ <b>マイク</b> → <b>許可</b> にしてね。';
+    else if(/Macintosh/.test(ua) && !/Chrome|Edg|Firefox/.test(ua)) h='メニューの <b>Safari → 設定 → Webサイト → マイク</b> で、このサイトを <b>許可</b> にしてね。';
+    else h='アドレスバーの 左の マークを おして、<b>マイク</b> を <b>許可</b> にしてね。';
+    box.innerHTML='<div class="tip"><div class="ttl">🎤 マイクを つかえるように する</div>'+h+'<br>おわったら この画面を ひらきなおして、もう一回 🎙️ を おしてね。おうちの人と いっしょに やってね。</div>';
+  }
 
   // ---- 単語モード（ハートワード：1語ずつ読めたか判定） ----
   var WORD=DATA.mode==="word";
@@ -637,6 +649,7 @@
     document.querySelector(".wrap").appendChild(recSec);
     // 🎙️は文より上：マイクを押してから、スクロールしながら読む（2026-07-29ひろみ指示）
     recSec.appendChild($("#recCard"));
+    recSec.appendChild($("#permTip")); // 2026-12-15 🔔「まいかい きかれない ように する」を ろくおん画面にも 出す（スタート画面ごと かくれていた）
     $("#recCard").querySelector(".rc-ttl").textContent="🎙️ ろくおんして 先生に おくろう！";
     var rn=$("#recCard").querySelector(".note");
     if(rn) rn.textContent="🎙️を おしてから、下の文を さいしょから 声に出して 読んでね。よみおわったら ⏹（右下にも あるよ）。";
@@ -712,7 +725,9 @@
           recStopIfOver("timer");
         },1000);
         mr.start(1000);
-      }).catch(function(){ recStream=null; $("#recLbl").textContent="マイクが つかえなかった…もう一回 おしてね"; });
+      }).catch(function(e){ recStream=null;
+        if(e && e.name==="NotAllowedError"){ $("#recLbl").textContent="マイクが 許可されていないみたい。下の 🎤 を 見てね"; micHelp(); }
+        else $("#recLbl").textContent="マイクが つかえなかった…もう一回 おしてね"; });
     };
     $("#recRedo").onclick=function(){
       blob=null; $("#recPlay").style.display="none"; $("#recActions").classList.add("hidden"); $("#recSend").classList.remove("sendglow");
