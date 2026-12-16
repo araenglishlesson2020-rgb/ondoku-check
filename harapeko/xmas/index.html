@@ -219,6 +219,18 @@ body[data-p=coop] #app,body[data-p=run] #app{height:100vh;height:100dvh;min-heig
 .race.many{gap:4px}.race.many .lane,.teach .race.many .lane{height:30px}.race.many .lane .who .av{height:32px}.race.many .sl{height:26px}.race.many .lane .n{font-size:17px}
 #go{position:sticky;bottom:10px;z-index:6}.house .hr .av{height:1.3em}
 html,body{overflow-x:clip}
+/* スマホ 横むき：左に 雪だるま・右に ことば */
+@media(max-height:560px) and (orientation:landscape){
+body[data-p=coop] #app{display:grid;grid-template-columns:42% 1fr;grid-template-rows:auto 1fr;max-width:none;gap:6px 12px;padding:8px 14px}body[data-p=coop] .bar{grid-column:1/-1}
+.bar>div{padding:1px 8px;font-size:11px}.bar b{font-size:20px;display:inline-block;margin-left:6px}
+.sm:not(.mine) .nmz{font-size:0}.sm .bod img,.sm.mine .bod img,.men.many .sm:not(.mine) .bod img,.men.many .sm.mine .bod img{height:84px}.men.many .sm:not(.mine) .bod img{height:52px}.sm.mine .sx{display:none}.sm:not(.mine) .em,.men.many .sm:not(.mine) .em{top:36px;font-size:20px!important}.sm .pips i,.sm.mine .pips i{width:8px;height:8px;border-width:1px}
+.ptop{min-height:44px}.bl{height:34px}.fs .tile{padding:8px 18px}.tile .w{font-size:26px}.fg .gf{height:50px;margin-bottom:-14px}body[data-p=run] #app{max-width:none;padding:8px 14px}.spurt{min-height:0}}
+/* ‹ やめる */
+#quit{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:20;min-height:44px;padding:6px 16px;border-radius:22px;background:rgba(12,14,50,.72);border:2px solid rgba(255,255,255,.55);color:#fff;font-size:16px;font-weight:900}
+.solo #app{padding-top:calc(60px + env(safe-area-inset-top))}
+#qask{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(8,9,35,.82)}
+#qask .card{width:100%;max-width:400px;text-align:center;display:grid;gap:14px}
+@media(max-height:740px){body.solo[data-p=coop] #app,body.solo[data-p=run] #app{padding-top:calc(8px + env(safe-area-inset-top))}body.solo[data-p=coop] .bar,body.solo[data-p=run] .bar{margin-left:104px}}
 </style>
 </head>
 <body>
@@ -249,6 +261,8 @@ function $(s){return app.querySelector(s)}
 function ls(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||"null")}localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function norm(t){return String(t).toLowerCase().replace(/[^a-z0-9]/g,"")}
+function late(p,s){return new Promise(function(ok,ng){var t=setTimeout(function(){ng(new Error("late"))},s*1000);p.then(function(v){clearTimeout(t);ok(v)},function(e){clearTimeout(t);ng(e)})})}
+function twice(f){return late(f(),15).catch(function(){return late(f(),25)})}
 function rpc(fn,args){return fetch(EXEC,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"rpc",fn:fn,args:args})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||"rpc");return j.r})}
 
 // ---- おと ----
@@ -270,7 +284,8 @@ var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 // ---- 先生の部屋（サーバー）／おためし（この端末だけ）----
 var OFF=0,RTT=1e9,ST={phase:"closed",g:0},LIST=[];
-function now(){return Date.now()+OFF}
+var STOP=0; // やめる？ を 出している あいだは 時計を とめる
+function now(){return STOP||Date.now()+OFF}
 function take(r,t0){var t1=Date.now(),d=t1-t0;if(d<=RTT+150){RTT=Math.min(RTT,d);OFF=r.now-(t0+d*.6)}if(r.s.at&&ST.at&&r.s.at<ST.at)return r;ST=r.s;NET=r.list||[];LIST=NET.concat(roomBots());var L=TEACH||!r.t;if(L!==LEAD){LEAD=L;if(!/^(count|coop|run|pick|wait)$/.test(phase()))VIEW=""}return r}
 var NET=[];
 // たりない人数の コンピューター：どの端末でも 同じ動きに なるように、部屋の番号から 計算する
@@ -291,8 +306,8 @@ function score(p,list,n){var t=0;for(var r=0;r<n;r++)t+=p.D[r]+share(p,list,r);r
 // ---- たんご（その子が やった レッスンから・ハートワードは ならった ものだけ）----
 function loadWords(){
  var S=ls("nh2vocab_v3");
- return Promise.all([rpc("getLessons",[]),fetch(BASE+"audio/manifest.json?t="+Date.now()).then(function(r){return r.json()}),
-  (USER&&!LOCAL)?rpc("loadState",[USER]).catch(function(){return null}):Promise.resolve(null)]).then(function(a){
+ return Promise.all([twice(function(){return rpc("getLessons",[])}),twice(function(){return fetch(BASE+"audio/manifest.json?t="+Date.now()).then(function(r){return r.json()})}),
+  (USER&&!LOCAL)?late(rpc("loadState",[USER]),15).catch(function(){return null}):Promise.resolve(null)]).then(function(a){
   var L=a[0],A=(a[1]&&a[1]._words)||{};
   try{if(a[2]&&a[2].json)S=JSON.parse(a[2].json)}catch(e){}
   var done={},sl=(S&&S.lessons)||{};
@@ -475,7 +490,12 @@ var GOAL=0,BACK=!LOCAL&&!TEACH?"<a class='btn sub' href='"+(SOLO||ROOM?"./":"../
 var SEC=15,NAMES=false,WORD="said",WORDS=["the","is","said","do","of","to","his","are","you","have","what","was"];
 function tools(){if(!TEACH&&!LOCAL)return"";return"<details class='tools'><summary>先生の設定</summary><p>ダッシュの長さ <select id='sec'>"+[10,15,20].map(function(s){return"<option"+(s===SEC?" selected":"")+">"+s+"</option>"}).join("")+"</select> 秒</p><p>雪だるまへの最後の一発 <select id='wd'>"+WORDS.map(function(w){return"<option"+(w===WORD?" selected":"")+">"+w+"</option>"}).join("")+"</select></p>"+(TEACH&&DEMO?"<p><label><input type='checkbox' id='nmx'"+(NAMES?" checked":"")+"> 名前を出す（自分の確認用）</label></p>":"")+"</details>"}
 function bindTools(){var a=$("#sec"),b=$("#wd"),c=$("#nmx");if(a)a.onchange=function(){SEC=+a.value};if(b)b.onchange=function(){WORD=b.value};if(c)c.onchange=function(){NAMES=c.checked;VIEW=""}}
-function tick(){if(!TEACH&&!REC)return;if(ROOM)LIST=NET.map(function(p){return REC&&REC.g===ST.g&&p.pid===REC.pid?REC:p}).concat(roomBots());var p=phase();document.body.dataset.p=p;var V={closed:vLobby,lobby:vLobby,count:vCount,coop:vCoop,shout:vShout,win:vWin,run:TEACH?tRun:vRun,pick:vPick,wait:vWait,show:vShow,final:vFinal};V[p]()}
+// ‹ やめる（1人用・2026-12-16 ひろみさん）
+var QB=null;
+function quitShow(){if(!SOLO)return;if(!QB){QB=document.createElement("button");QB.id="quit";QB.textContent="‹ やめる";document.body.appendChild(QB);QB.onclick=quitAsk;document.body.classList.add("solo")}QB.hidden=!REC||phase()==="final"}
+function quitAsk(){if(STOP)return;STOP=now();try{WP.pause()}catch(e){}var d=document.createElement("div");d.id="qask";d.innerHTML="<div class='card' role='dialog' aria-label='やめる？'><h2>やめる？</h2><p>いまの きろくは のこらないよ</p><button class='btn' id='qno'>つづける</button><a class='btn sub' href='../'>やめて はらぺこに もどる</a></div>";document.body.appendChild(d);
+ d.querySelector("#qno").onclick=function(){var w=Date.now()+OFF-STOP;STOP=0;if(ST.startAt)ST.startAt+=w;d.remove();tick()};d.querySelector("#qno").focus()}
+function tick(){if(STOP)return;quitShow();if(!TEACH&&!REC)return;if(ROOM)LIST=NET.map(function(p){return REC&&REC.g===ST.g&&p.pid===REC.pid?REC:p}).concat(roomBots());var p=phase();document.body.dataset.p=p;var V={closed:vLobby,lobby:vLobby,count:vCount,coop:vCoop,shout:vShout,win:vWin,run:TEACH?tRun:vRun,pick:vPick,wait:vWait,show:vShow,final:vFinal};V[p]()}
 function tRun(){var s=Math.ceil(ST.dur-T());if(paint("trun"+key(),"<h1>"+ST.round+"かいせん　ダッシュ！</h1><div style='flex:1;display:grid;place-items:center'><div class='count' id='tm'></div></div><p class='lead' id='sp'></p>"))SE.go();$("#tm").textContent=s;tickSound(s);if(s<=5)$("#sp").innerHTML="<span class='mul'>🔔 ラストスパート！ ぜんぶ ＋2</span>"}
 
 // ---- つなぐ ----
@@ -498,12 +518,12 @@ function uniq(){if(!REC)return;var t=LIST.filter(function(p){return p.pid!==REC.
 function loop(){clearTimeout(timer);(function f(){push();timer=setTimeout(f,DEMO?500:ST.phase==="coop"?1000:1800)})()}
 
 // ---- はいる ----
-function vJoin(){paint("join","<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>だれに なって あそぶ？</p><div class='card'>"+(USER||DEMO?"":"<p>はらぺこの あいことば</p><p><input id='pw' autocomplete='off' autocapitalize='none' aria-label='あいことば'></p>")+"<div class='chars'>"+CHARS.map(function(c){return"<button data-c='"+c+"' aria-label='"+CNAME[c]+"'>"+av(c)+"</button>"}).join("")+"</div><p class='err' id='er' role='status'></p><button class='btn' id='in' disabled>はいる</button></div>"+BACK);
- var pick=null;app.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){pick=b.dataset.c;app.querySelectorAll("[data-c]").forEach(function(x){x.classList.toggle("on",x===b)});$("#in").disabled=false;unlock();SE.bell()}});
- $("#in").onclick=function(){unlock();var bt=$("#in"),er=$("#er"),pw=$("#pw");bt.disabled=true;er.textContent="じゅんび しているよ…";
+function vJoin(){paint("join","<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>だれに なって あそぶ？</p><div class='card'>"+(USER||DEMO?"":"<p>はらぺこの あいことば</p><p><input id='pw' autocomplete='off' autocapitalize='none' aria-label='あいことば'></p>")+"<div class='chars'>"+CHARS.map(function(c){return"<button data-c='"+c+"' aria-label='"+CNAME[c]+"'>"+av(c)+"</button>"}).join("")+"</div><p class='err' id='er' role='status'></p><button class='btn' id='in'>はいる</button></div>"+BACK);
+ var pick=null,WDS=loadWords();WDS.catch(function(){});app.querySelectorAll("[data-c]").forEach(function(b){b.onclick=function(){pick=b.dataset.c;app.querySelectorAll("[data-c]").forEach(function(x){x.classList.toggle("on",x===b)});$("#in").disabled=false;unlock();SE.bell()}});
+ $("#in").onclick=function(){unlock();var bt=$("#in"),er=$("#er"),pw=$("#pw");if(!pick){er.textContent="うえの なかまを 1つ えらんでね";return}bt.disabled=true;er.textContent="じゅんび しているよ…";
   (USER||DEMO?Promise.resolve({ok:true,name:USER}):rpc("loginByPw",[pw.value])).then(function(r){if(!r||!r.ok){er.textContent="あいことばが ちがうみたい。もう1ど 入れてね";bt.disabled=false;return}
    if(r.name){USER=r.name;ls("hrpk_xm_user",USER)}
-   return loadWords().then(function(){return DEMO?ctl("open",{}):sync()}).then(function(){var o=DEMO?null:ls("hrpk_xm_rec");REC=newRec(pick);if(DEMO)BOTS=null;if(o&&o.pid){REC.pid=o.pid;if(o.g===ST.g&&ST.g&&o.H&&o.help){o.c=pick;REC=o}}keep();loop();tick()})
+   return WDS.catch(function(){return loadWords()}).then(function(){return DEMO?ctl("open",{}):sync()}).then(function(){var o=DEMO?null:ls("hrpk_xm_rec");REC=newRec(pick);if(DEMO)BOTS=null;if(o&&o.pid){REC.pid=o.pid;if(o.g===ST.g&&ST.g&&o.H&&o.help){o.c=pick;REC=o}}keep();loop();tick()})
   }).catch(function(){er.textContent=/full/.test(arguments[0])?"へやが いっぱいだよ（12人まで）":"つながらなかったよ。もう1ど おしてね";bt.disabled=false})}}
 function tLogin(msg){paint("tlogin"+(msg||""),"<h1>🎄 はらぺこ クリスマス（先生）</h1><div class='card' style='max-width:420px;margin:20px auto;width:100%'><p>はらぺこの先生の名前と合言葉</p><p style='margin:8px 0'><input id='n' aria-label='名前'></p><p><input id='p' type='password' aria-label='合言葉'></p><p class='err'>"+(msg||"")+"</p><button class='btn' id='ok'>はいる</button></div>");
  $("#ok").onclick=function(){CRED={n:$("#n").value.trim(),p:$("#p").value.trim()};sync().then(function(){ls("hrpk_live_teacher",CRED);go()}).catch(function(){tLogin("入れませんでした。名前と合言葉を確かめてください")})}}
