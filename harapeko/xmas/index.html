@@ -211,6 +211,10 @@ body[data-p=coop] #app,body[data-p=run] #app{height:100vh;height:100dvh;min-heig
 @media(max-width:559px) and (max-height:740px){.sm .bod img{height:60px}.sm.mine .bod img{height:100px}.sm .pips{margin-top:1px}#msg{margin-top:3px;font-size:14px;padding:2px 12px}.bar>div{padding:3px 8px}.bar b{font-size:25px}.ptop{min-height:48px}.bl{height:36px}.fs .tile{padding:10px 18px}.tile .w{font-size:28px}}
 @media(max-height:560px){.sm .bod img,.sm.mine .bod img{height:70px}.sm{flex:1 1 60px!important;order:0!important}.men{flex-wrap:nowrap}#msg{display:none}}
 .sm.mine .say{top:26%}
+#quit{position:fixed;left:calc(10px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));z-index:20;min-height:44px;padding:6px 16px;border-radius:22px;background:rgba(12,14,50,.72);border:2px solid rgba(255,255,255,.55);color:#fff;font-size:16px;font-weight:900}
+.solo #app{padding-top:calc(60px + env(safe-area-inset-top))}
+#qask{position:fixed;inset:0;z-index:30;display:grid;place-items:center;padding:20px;background:rgba(8,9,35,.82)}
+#qask .card{width:100%;max-width:400px;text-align:center;display:grid;gap:14px}
 </style>
 </head>
 <body>
@@ -262,7 +266,8 @@ var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 
 // ---- 先生の部屋（サーバー）／おためし（この端末だけ）----
 var OFF=0,RTT=1e9,ST={phase:"closed",g:0},LIST=[];
-function now(){return Date.now()+OFF}
+var STOP=0; // やめる？ を 出している あいだは 時計を とめる
+function now(){return STOP||Date.now()+OFF}
 function take(r,t0){var t1=Date.now(),d=t1-t0;if(d<=RTT+150){RTT=Math.min(RTT,d);OFF=r.now-(t0+d*.6)}ST=r.s;LIST=r.list||[];return r}
 // ---- じぶん ----
 var USER=null,CRED=null,REC=null,POOL=[],HEARTS=[];
@@ -457,12 +462,17 @@ function total(){return LIST.reduce(function(a,p){return a+score(p,LIST,ROUNDS)}
 function vFinal(){var t=total(),goal=ST.goal||(Math.ceil((t+3)/10)*10),gold=t>=goal;if(DEMO||TEACH)GOAL=goal;
  if(paint("final"+t+NAMES+LIST.length,"<h1>🎄 けっか はっぴょう</h1><div class='awards'>"+awards().map(function(x,i){return"<div class='aw"+(REC&&x.p.pid===REC.pid?" me":"")+"' style='animation-delay:"+(i*.6)+"s'><div class='c'>"+av(x.p.c)+nm(x.p)+"</div><div class='a'>"+x.a+"</div><div class='w'>"+x.w+"</div></div>"}).join("")+"</div><div class='card total'><p>みんなの プレゼントを あわせると</p><b>"+t+"こ</b><h2>"+(gold?"🌟 金のツリーに なった！":"あと "+(goal-t)+"こで 金のツリー！")+"</h2></div>"+treeSvg(LIST,t,gold)+(LEAD?btn("go","もう1かい やる！")+BACK:"")))SE.win();
  on("go",function(){return ctl("open",{goal:GOAL})})}
+// ‹ やめる（1人用・2026-12-16 ひろみさん）
+var QB=null;
+function quitShow(){if(!SOLO)return;if(!QB){QB=document.createElement("button");QB.id="quit";QB.textContent="‹ やめる";document.body.appendChild(QB);QB.onclick=quitAsk;document.body.classList.add("solo")}QB.hidden=!REC||phase()==="final"}
+function quitAsk(){if(STOP)return;STOP=now();try{WP.pause()}catch(e){}var d=document.createElement("div");d.id="qask";d.innerHTML="<div class='card' role='dialog' aria-label='やめる？'><h2>やめる？</h2><p>いまの きろくは のこらないよ</p><button class='btn' id='qno'>つづける</button><a class='btn sub' href='../'>やめて はらぺこに もどる</a></div>";document.body.appendChild(d);
+ d.querySelector("#qno").onclick=function(){var w=Date.now()+OFF-STOP;STOP=0;if(ST.startAt)ST.startAt+=w;d.remove();tick()};d.querySelector("#qno").focus()}
 var GOAL=0,BACK=SOLO?"<a class='btn sub' href='../'>‹ はらぺこに もどる</a>":"";
 // 先生の せってい
 var SEC=15,NAMES=false,WORD="said",WORDS=["the","is","said","do","of","to","his","are","you","have","what","was"];
 function tools(){if(SOLO)return"";return"<details class='tools'><summary>先生の設定</summary><p>ダッシュの長さ <select id='sec'>"+[10,15,20].map(function(s){return"<option"+(s===SEC?" selected":"")+">"+s+"</option>"}).join("")+"</select> 秒</p><p>雪だるまへの最後の一発 <select id='wd'>"+WORDS.map(function(w){return"<option"+(w===WORD?" selected":"")+">"+w+"</option>"}).join("")+"</select></p>"+(TEACH?"<p><label><input type='checkbox' id='nmx'"+(NAMES?" checked":"")+"> 名前を出す（自分の確認用）</label></p>":"")+"</details>"}
 function bindTools(){var a=$("#sec"),b=$("#wd"),c=$("#nmx");if(a)a.onchange=function(){SEC=+a.value};if(b)b.onchange=function(){WORD=b.value};if(c)c.onchange=function(){NAMES=c.checked;VIEW=""}}
-function tick(){if(!TEACH&&!REC)return;var p=phase();document.body.dataset.p=p;var V={closed:vLobby,lobby:vLobby,count:vCount,coop:vCoop,shout:vShout,win:vWin,run:TEACH?tRun:vRun,pick:vPick,wait:vWait,show:vShow,final:vFinal};V[p]()}
+function tick(){if(STOP)return;quitShow();if(!TEACH&&!REC)return;var p=phase();document.body.dataset.p=p;var V={closed:vLobby,lobby:vLobby,count:vCount,coop:vCoop,shout:vShout,win:vWin,run:TEACH?tRun:vRun,pick:vPick,wait:vWait,show:vShow,final:vFinal};V[p]()}
 function tRun(){var s=Math.ceil(ST.dur-T());if(paint("trun"+key(),"<h1>"+ST.round+"かいせん　ダッシュ！</h1><div style='flex:1;display:grid;place-items:center'><div class='count' id='tm'></div></div><p class='lead' id='sp'></p>"))SE.go();$("#tm").textContent=s;tickSound(s);if(s<=5)$("#sp").innerHTML="<span class='mul'>🔔 ラストスパート！ ぜんぶ ＋2</span>"}
 
 // ---- つなぐ ----
