@@ -1207,7 +1207,7 @@
     if(GROWTH && GROWTH.pos!=null){ var cy=Number(GROWTH.cyc)||0; return {c:cy, r:GROWTH.stale?0:(Number(GROWTH.pos)||0), pos:Number(GROWTH.pos)||0, stale:!!GROWTH.stale, sp:bfFor(cy)}; }
     t=Math.max(0,Number(t)||0); if(t===0) return {c:0, r:0, pos:0, sp:bfFor(0)}; var c=Math.floor((t-1)/7), r=((t-1)%7)+1; return {c:c, r:r, pos:r, sp:bfFor(c)}; }
   // 7日目で 4ひきめを えらびおわった（＝ちょうちょは もりへ・🥚表示）
-  function cycFlown(ci){ return ci.r===7 && !!COMP && !((COMP.pending||0)>0); }
+  function cycFlown(ci){ return ci.r===7 && !!COMP && !COMP_OLD && !((COMP.pending||0)>0); }
   // 2026-10-22 回数制（サーバー step/half）：1段階＝step かい。nx(n)＝n段階さきまで あと何かい。旧サーバー（step なし）は1かい＝1段階
   function gStep(){ return (GROWTH&&GROWTH.step)?Number(GROWTH.step):1; }
   function nx(n){ var st=gStep(), h=(GROWTH&&!GROWTH.stale&&GROWTH.half)?Number(GROWTH.half):0; return Math.max(1, n*st-h); }
@@ -1294,9 +1294,11 @@
   function showGrowthDetail(m){
     var mo=$("#modal");
     mo.innerHTML='<div class="big-fruit">'+(m.sp?bfIcon(m.sp,72):m.i)+'</div><h2 style="font-size:19px">'+m.t+'</h2>'+
+      ((COMP&&COMP.pending>0&&(COMP.choices||[]).length)?'<button class="btn go" id="gdPick" style="margin-top:10px;width:100%">🐾 なかまを えらぶ</button>':'')+
       (m.sp?'<button class="btn ghost" id="bfZk" style="margin-top:10px;width:100%">📖 ちょうちょ図鑑</button>':'')+
       '<button class="btn go" id="ok" style="margin-top:10px;width:100%">わかった！</button>';
     $("#overlay").classList.add("on");
+    var gp=$("#gdPick"); if(gp) gp.onclick=function(){ showCompPick(); };
     var bz=$("#bfZk"); if(bz) bz.onclick=function(){ $("#overlay").classList.remove("on"); showBfZukan(); };
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); };
   }
@@ -1461,7 +1463,7 @@
   }
   // ===== 🌳 なかまのもり（週3日で1匹なかまに。集めたなかまはサーバー保存＝消えない） =====
   // 通信に失敗しても なかまバーが消えないよう、最後にもらった一覧を端末にも控えておく
-  var COMP=null;
+  var COMP=null, COMP_OLD=false; // COMP_OLD＝やった あとで まだ サーバーに ききなおしていない
   function compCacheLoad(){ try{ var s=localStorage.getItem("nh2vocab_comp_"+USER); if(s){ var c=JSON.parse(s); c.fresh=[]; return c; } }catch(e){} return null; }
   function compCacheSave(r){ try{ localStorage.setItem("nh2vocab_comp_"+USER, JSON.stringify({list:r.list,zukan:r.zukan,total:r.total,waza:r.waza,count:r.count})); }catch(e){} }
   function fetchCompanions(){
@@ -1469,7 +1471,7 @@
     if(!COMP){ COMP=compCacheLoad(); if(COMP) renderCompBar(); }
     if(CONFIG.backend && window.google && google.script && google.script.run){
       try{ google.script.run.withSuccessHandler(function(r){
-        if(r){ COMP=r; compCacheSave(r); renderCompBar(); if(r.fresh && r.fresh.length) showHenshin(r.fresh.slice()); else if((r.pending||0)>0 && !$("#overlay").classList.contains("on")) showCompPick(); }
+        if(r){ COMP=r; COMP_OLD=false; compCacheSave(r); renderCompBar(); if(r.fresh && r.fresh.length) showHenshin(r.fresh.slice()); else if((r.pending||0)>0 && !document.querySelector("#stage.on") && !$("#overlay").classList.contains("on")) showCompPick(); }
       }).withFailureHandler(function(){}).companions(USER); }catch(e){}
     }
   }
@@ -1650,9 +1652,14 @@
         try{ if(LAST_CHECKS) applyPendingChecks(LAST_CHECKS); }catch(e){} } // 🎤 シート経由の チェック結果も 本文一覧が そろってから やりなおす（2026-10-14）
     }).withFailureHandler(function(){}).getOndoku(); }catch(e){}
   }
+  // 2026-12-16：ちょうちょの まま たまごに もどらない（ことみさん）→ 開きっぱなしだと なかまの「えらべる数」が 古いままで、4ひきめを えらぶ 画面が 出なかった
+  var SYNC_AT=Date.now();
+  function onList(){ var l=document.querySelector("#lessons"); return !!(USER && l && l.classList.contains("on")); }
+  document.addEventListener("visibilitychange", function(){ // 開きっぱなしの アプリに もどってきた時（30分以上たっていたら）とりなおす
+    if(document.visibilityState==="visible" && onList() && Date.now()-SYNC_AT>30*60000){ SYNC_AT=Date.now(); COMP_OLD=true; fetchGrowth(); fetchCompanions(); } });
   function reportResult(payload){
-    try{ if(CONFIG.backend && window.google && google.script && google.script.run){ google.script.run.saveRecord(payload); } }catch(e){}
-    GROWTH=null; // 次にレッスン一覧へ戻ったとき育成バッジを取り直す
+    try{ if(CONFIG.backend && window.google && google.script && google.script.run){ google.script.run.withSuccessHandler(function(){ GROWTH=null; COMP_OLD=true; if(onList()){ fetchGrowth(); fetchCompanions(); } }).saveRecord(payload); } }catch(e){}
+    COMP_OLD=true; GROWTH=null; // 次にレッスン一覧へ戻ったとき育成バッジを取り直す
   }
 
   // ===== 🐾 あしあと（2026-10-13 ひろみさん）：「きょう N番のり！」「今 おともだちも N人 やってる！」の2つだけ・名前は出さない =====
@@ -2189,7 +2196,7 @@
     var box=$("#lessonList"); box.innerHTML="";
     $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
     renderGrowth(); if(USER && !GROWTH) fetchGrowth();
-    renderCompBar(); if(USER && !COMP) fetchCompanions();
+    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions();
     renderFoodBar();
     // 🎯ルーレットは廃止（2026-09-10 ひろみさん：その人に最適なものが出ない）→ かわりに「▶ つづきから」カード
     var qr=$("#rouletteBar"); if(qr) qr.innerHTML="";
@@ -2477,7 +2484,8 @@
     var RACE_ON=false; // 2026-12-12 ひろみさん：🏁音読レースは いまのままだと ゲーム性が ない → いったん 引っこめる（コードは のこす・true で もどる）
     if(RACE_ON && isBook(LES) && !LES.mode && P && (P.sents||[]).length){ var rc2=raceBox(LES,LS,P,PS); rc2.id="rcExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", rc2); }
     var oldDd=$("#ddExtra"); if(oldDd) oldDd.remove();
-    if(isBook(LES) && !LES.mode){ var dd2=dashBox(LES,LS,P,PS); dd2.id="ddExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", dd2); }
+    var DASH_ON=false; // 2026-12-16 ひろみさん：マイクが 反応しない子がいる → いったん やめる（コードは のこす・true で もどる）
+    if(DASH_ON && isBook(LES) && !LES.mode){ var dd2=dashBox(LES,LS,P,PS); dd2.id="ddExtra"; ($("#rvExtra")||$("#recExtra")||st).insertAdjacentElement("afterend", dd2); }
     var oldMg=$("#mgExtra"); if(oldMg) oldMg.remove();
     if(isBook(LES) && !LES.mode && P && mgSents(P).length){ var mg2=mgBox(LES,LS,P,PS); mg2.id="mgExtra"; ($("#ddExtra")||$("#rvExtra")||st).insertAdjacentElement("afterend", mg2); }
     // ハートワード・音読・中学651はステージ構成が違うので、NH2のフルーツ帯は隠す
