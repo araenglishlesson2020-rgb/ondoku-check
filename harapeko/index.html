@@ -1665,7 +1665,7 @@
     if(!USER){ b.innerHTML=""; return; }
     if(XM_USER!==USER){ XM_USER=USER; XM=null; var u=USER; try{ google.script.run.withSuccessHandler(function(x){ if(u===USER){ XM=x; renderXmas(); } }).withFailureHandler(function(){ if(u===XM_USER) XM_USER=null; }).xmasOpen(USER); }catch(e){} }
     if(!XM || !XM.show){ b.innerHTML=""; return; }
-    b.innerHTML='<button class="xmtile'+(XM.open?'':' lock')+'" id="xmGo">'+XM_SANTA+'<span>'+(XM.open?'<b>🎄 はらぺこ クリスマス</b>雪だるま大王を たおして、サンタしょうぶ！':'<b>🔒 はらぺこ クリスマス</b>もうすぐ ひらくよ。おたのしみに！')+'</span></button>';
+    b.innerHTML='<button class="xmtile'+(XM.open?'':' lock')+'" id="xmGo">'+XM_SANTA+'<span>'+(XM.open?'<b>🎄 はらぺこ クリスマス</b>みんなでも 1人でも あそべるよ！':'<b>🔒 はらぺこ クリスマス</b>もうすぐ ひらくよ。おたのしみに！')+'</span></button>';
     $("#xmGo").onclick=function(){ if(XM.open) location.href="xmas/"; else toastMsg("🎅 もうすぐ ひらくよ。おたのしみに！"); }; }
   // 2026-12-16：ちょうちょの まま たまごに もどらない（ことみさん）→ 開きっぱなしだと なかまの「えらべる数」が 古いままで、4ひきめを えらぶ 画面が 出なかった
   var SYNC_AT=Date.now();
