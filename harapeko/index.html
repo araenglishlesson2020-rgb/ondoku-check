@@ -1443,6 +1443,16 @@
       showFoodModal(f, function(){ if((state.foodPending||0)>0) showFoodPick(after); else if(after) after(); });
     }; });
   }
+  // ===== 🎄 クリスマスのごちそう（2026-12-17 ひろみさん）state.xf={日づけ:[id…]} =====
+  //   xmas/feast/ の ゲームで もらった ごちそう（あそんだ 回数ぶん ぜんぶ・キーは 日づけ_回の番号）。ゲームは この端末の hrpk_xm_feast_名前 に 書くだけ → はらぺこを ひらいた時に ここで 受けとる（何回 読んでも ふえない）
+  var XF_IMG="xmas/feast/art/food_", XF={ham:["ham","ハム"],turkey:["turkey","ターキー"],chicken:["roast chicken","ローストチキン"],pizza:["pizza","ピザ"],soup:["corn soup","コーンスープ"],cake:["Christmas cake","クリスマスケーキ"],cookie:["gingerbread cookie","ジンジャーブレッドクッキー"],pie:["apple pie","アップルパイ"],cane:["candy cane","キャンディケイン"],pudding:["pudding","プリン"],cocoa:["hot cocoa","ココア"],berries:["strawberries","いちご"],goldcake:["golden cake","金のケーキ"]};
+  function xfTake(){ try{ var o=JSON.parse(localStorage.getItem("hrpk_xm_feast_"+USER)||"null"), n=0; if(!o) return;
+    state.xf=state.xf||{}; Object.keys(o).forEach(function(d){ var f=((o[d]||{}).f||[]).filter(function(x){ return XF[x]; }).slice(0,20); if(/^\d{4}-\d\d-\d\d(_\d+)?$/.test(d) && f.length && !state.xf[d]){ state.xf[d]=f; n+=f.length; } });
+    if(n){ save(); toastMsg("🎄 クリスマスの ごちそうが "+n+"こ とどいたよ！"); } }catch(e){} }
+  function xfCount(){ var c={}; Object.keys(state.xf||{}).forEach(function(d){ (state.xf[d]||[]).forEach(function(x){ if(XF[x]) c[x]=(c[x]||0)+1; }); }); return c; }
+  function xfHtml(){ var c=xfCount(); if(!Object.keys(c).length) return ""; return '<h3 style="margin:14px 0 6px">🎄 クリスマスのごちそう</h3><div class="zukan">'+Object.keys(XF).map(function(x){ return c[x]
+    ? '<button class="zk on" data-en="'+XF[x][0]+'"><span class="ze"><img src="'+XF_IMG+x+'.webp" alt="" style="width:46px;height:46px;object-fit:contain"></span><span class="zn">'+XF[x][1]+(c[x]>1?' <b>×'+c[x]+'</b>':'')+'</span><span class="zc">'+XF[x][0]+'</span></button>'
+    : '<div class="zk"><span class="ze">❓</span><span class="zn">？？？</span><span class="zc">🎄</span></div>'; }).join('')+'</div>'; }
   function renderFoodBar(){ renderTiles(); }
   function showFoodZukan(){
     var have={}; (state.foods||[]).forEach(function(f){ have[f.id]=1; });
@@ -1451,7 +1461,7 @@
       '<div class="rscore" style="margin-bottom:8px">おなじ本を <b>3回 よむ</b>ごとに、3つの中から 1つ えらべるよ（🎙️ろくおんも 1回に かぞえるよ）。おかわりも できる（タップで 英語の いいかた）</div>'+
       '<div class="zukan">'+FOODS.map(function(f){ var c=foodCount(f.id); return c
         ? '<button class="zk on" data-en="'+f.en+'"><span class="ze">'+foodPic(f,34)+'</span><span class="zn">'+f.ja+(c>1?' <b>×'+c+'</b>':'')+'</span><span class="zc">'+f.c+'</span></button>'
-        : '<div class="zk"><span class="ze">❓</span><span class="zn">？？？</span><span class="zc">'+f.c+'</span></div>'; }).join('')+'</div>'+
+        : '<div class="zk"><span class="ze">❓</span><span class="zn">？？？</span><span class="zc">'+f.c+'</span></div>'; }).join('')+'</div>'+xfHtml()+
       '<button class="btn go" id="ok" style="margin-top:12px">とじる</button>';
     $("#overlay").classList.add("on");
     m.querySelectorAll(".zk.on").forEach(function(z){ z.onclick=function(){ say(z.dataset.en); }; });
@@ -1857,6 +1867,7 @@
     out.recAtReads={}; [srv.recAtReads||{}, loc.recAtReads||{}].forEach(function(o){ for(var k in o) out.recAtReads[k]=mx(out.recAtReads[k],o[k]); });
     out.foodClaims={}; [srv.foodClaims||{}, loc.foodClaims||{}].forEach(function(o){ for(var k in o) out.foodClaims[k]=mx(out.foodClaims[k],o[k]); });
     var fd={}, fl=[]; (srv.foods||[]).concat(loc.foods||[]).forEach(function(f){ if(!f||!f.id) return; if(!fd[f.id]){ fd[f.id]=f; fl.push(f); } else { fd[f.id].n=mx(fd[f.id].n||1, f.n||1); } }); out.foods=fl;
+    if(loc.xf||srv.xf){ out.xf={}; [srv.xf||{}, loc.xf||{}].forEach(function(o){ for(var k in o) if(!out.xf[k]||o[k].length>out.xf[k].length) out.xf[k]=o[k]; }); } // 🎄 クリスマスのごちそう（2026-12-17）
     out.foodPending=mx(loc.foodPending, srv.foodPending);
     out.recN={}; [srv.recN||{}, loc.recN||{}].forEach(function(o){ for(var k in o) out.recN[k]=mx(out.recN[k],o[k]); });
     if(loc.foodV||srv.foodV) out.foodV=mx(loc.foodV,srv.foodV);
@@ -4466,7 +4477,7 @@
   }
 
   // ☁️ クラウドの記録を合成したあと、いま見ている画面を描き直す
-  function afterCloud(){ FOODSYNC.cloud=true; foodSync(null); if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on") && LES){ LS=lstate(LES.id); renderHome(); } }
+  function afterCloud(){ xfTake(); FOODSYNC.cloud=true; foodSync(null); if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on") && LES){ LS=lstate(LES.id); renderHome(); } }
   // 記憶ログインの再確認：期限切れ・登録解除ならその場でログアウト（通信失敗時は何もしない＝オフラインでも遊べる）
   function revalidateUser(){
     if(!(CONFIG.backend && window.google && google.script && USER)) return;
