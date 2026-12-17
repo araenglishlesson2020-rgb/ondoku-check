@@ -262,6 +262,21 @@ body[data-p=final] #go,body[data-p=home] #go{position:static}.card ol.how{font-s
 .prs .bd .fi{width:clamp(30px,4.1vw,66px);height:clamp(30px,4.1vw,66px)}.prs .bd .av{height:clamp(28px,3.8vw,60px)}.prs .pr i{font-size:20px}
 @media(max-width:760px){.prs{grid-template-columns:1fr}.prs .bd .fi{width:9vw;height:9vw}.prs .bd .av{height:9vw}}
 body[data-p=coop],body[data-p=run]{overflow:hidden}
+.btn.later{animation:later .35s 3s both}@keyframes later{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
+.steps{display:flex;align-items:center;justify-content:center;gap:0;margin:6px 0}.steps span{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:900;background:rgba(12,14,50,.7);border:2px solid rgba(255,255,255,.45);color:#fff}.steps span.now{width:54px;height:54px;font-size:28px;background:var(--gold);border-color:#fff;color:#3A2300}.steps span.done{background:#2E9E5B;border-color:#fff}.steps i{width:22px;height:4px;background:rgba(255,255,255,.45)}
+h1.st{font-size:clamp(32px,8.6vw,58px)}
+.pic{display:flex;align-items:center;justify-content:center;gap:8px;min-height:96px}.pic .ip{height:104px;width:auto}.pic .fi{height:74px;width:74px}.pic i{font-style:normal;font-size:32px;color:var(--gold)}.pic .wd{background:#fff;color:#14194a;border:3px solid var(--gold);border-radius:14px;padding:8px 10px;font:700 20px Andika,sans-serif;white-space:nowrap}
+.todo{list-style:none;counter-reset:t;margin:6px auto;padding:0;max-width:640px;display:grid;gap:10px;width:100%}.todo li{counter-increment:t;background:rgba(255,255,255,.96);color:#14194a;border-radius:18px;padding:14px 16px 14px 60px;position:relative;font-size:clamp(19px,5vw,26px);font-weight:800;line-height:1.5;text-align:left}.todo li b{color:#D3145A}.todo li::before{content:"★";position:absolute;left:18px;top:50%;transform:translateY(-50%);color:#E79A10;font-size:28px}
+@media(max-height:700px){.pic .ip{height:78px}.pic .fi{height:58px;width:58px}.pic{min-height:80px}.todo li{padding-top:9px;padding-bottom:9px;font-size:18px}}
+@media(max-height:560px) and (orientation:landscape){.todo{grid-template-columns:1fr 1fr;max-width:none}.pic .ip{height:60px}.pic .fi{height:48px;width:48px}.pic{min-height:60px}.todo li{font-size:16px;padding-left:46px}.todo li::before{left:12px}.steps span{width:28px;height:28px;font-size:15px}.steps span.now{width:36px;height:36px;font-size:20px}h1.st{font-size:28px}}
+.bld{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;touch-action:manipulation}
+.sls,.lts{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.sl{min-width:64px;height:74px;padding:0 10px;border-radius:16px;border:4px dashed rgba(255,255,255,.85);background:rgba(12,14,50,.55);color:#fff;font:700 42px Andika,sans-serif}
+.sl.fill{border-style:solid;background:#fff;color:#14194a}.sl.ok{background:#D9F7E3;border-color:#2E9E5B;color:#0E5A2E}.sl.ng{background:#FFD9DF;border-color:#D3145A;color:#A30C43;animation:ngs .3s}@keyframes ngs{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.lt{min-width:68px;height:76px;padding:0 12px;border-radius:20px;border:4px solid #fff;background:linear-gradient(180deg,#C97B3B,#9A5320);color:#fff;font:700 42px Andika,sans-serif;box-shadow:0 5px 0 #6B3510;touch-action:manipulation}.lt.used{visibility:hidden}
+.pic .lt{min-width:48px;height:56px;font-size:32px;padding:0 8px;display:grid;place-items:center}
+.bld .ja{min-height:30px;margin:0;font-size:22px;font-weight:900;color:#fff;text-shadow:0 2px 6px #14194a}
+@media(max-height:560px) and (orientation:landscape){.bld{gap:4px}.sl,.lt{height:56px;font-size:32px}.bld .ja{min-height:24px;font-size:17px}}
 </style>
 </head>
 <body>
@@ -316,7 +331,7 @@ var still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 // ===== 🎄 ごちそうクリスマス（2026-12-17 ひろみさん）=====
 // ブラックサンタを おいかえす（協力）→ ごちそうダッシュ → こうかん → いただきます
 // 🎛 ここで 調整する
-var COOP=15,DASH=20,PER=2,GOLD=9,SWAP=10,PUT=10,GR=SOLO?1.2:4,MINP=6;
+var COOP=15,DASH=30,PER=1,GOLD=5,SWAP=10,PUT=10,GR=SOLO?1.2:4,MINP=6;
 var FOOD=[["ham","ham","ハム"],["turkey","turkey","ターキー"],["chicken","roast chicken","ローストチキン"],["pizza","pizza","ピザ"],["soup","corn soup","コーンスープ"],["cake","Christmas cake","クリスマスケーキ"],["cookie","gingerbread cookie","ジンジャーブレッドクッキー"],["pie","apple pie","アップルパイ"],["cane","candy cane","キャンディケイン"],["pudding","pudding","プリン"],["cocoa","hot cocoa","ココア"],["berries","strawberries","いちご"],["goldcake","golden cake","金のケーキ"]],GC=12;
 function fim(i,c){return im("food_"+FOOD[i][0],c||"fi")}
 function fcard(i,a){return"<button class='fc"+(i===GC?" gold":"")+"' "+(a||"")+">"+fim(i)+"<b>"+FOOD[i][1]+"</b><small>"+FOOD[i][2]+"</small></button>"}
@@ -335,7 +350,7 @@ function take(r,t0){var d=Date.now()-t0;if(d<=RTT+150){RTT=Math.min(RTT,d);OFF=r
 function sd(i,r,k){var x=Math.sin((ST.g%99991)+i*131.7+r*37.3+k*7.1)*43758.5453;return x-Math.floor(x)}
 function hash(s){var h=7;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%9973;return h}
 function seed3(i,gold){var o=[],k=0;while(o.length<3){var f=Math.floor(sd(i,k,5)*12);k++;if(o.indexOf(f)<0)o.push(f)}if(gold)o[2]=GC;return o}
-function bots(){var s=ST.phase,t=ST.startAt?T():0;return(ST.bots||[]).map(function(c,i){var n=4+Math.floor(sd(i,0,1)*6),b={pid:"zzz"+i,bot:1,c:c,g:ST.g,E:[],P:Math.floor(sd(i,1,2)*3),B:Math.floor(sd(i,2,3)*3),F:seed3(i,n>=GOLD)};
+function bots(){var s=ST.phase,t=ST.startAt?T():0;return(ST.bots||[]).map(function(c,i){var n=2+Math.floor(sd(i,0,1)*4),b={pid:"zzz"+i,bot:1,c:c,g:ST.g,E:[],P:Math.floor(sd(i,1,2)*3),B:Math.floor(sd(i,2,3)*3),F:seed3(i,n>=GOLD)};
  b.hit=Math.floor((s==="coop"?Math.max(0,Math.min(COOP,t)):COOP)/[2.4,3.3,2.8,3.9,3.1,3.6][i%6]);b.C=s==="dash"?Math.floor(n*Math.max(0,Math.min(DASH,t))/DASH):n;b.late=PUT+GR+1.5+i*1.1;return b})}
 function mix(){LIST=(SOLO?(REC?[REC]:[]):NET.map(function(p){return REC&&REC.g===ST.g&&p.pid===REC.pid?REC:p})).concat(bots());if(ST.phase==="table"&&ST.startAt)LIST.forEach(function(b){if(b.bot&&T()>b.late)b.E=LIST.filter(function(p){return p!==b}).map(function(p){return p.pid})})}
 // ---- じぶん ----
@@ -362,8 +377,8 @@ function loadWords(){
   var done={},sl=(S&&S.lessons)||{};
   Object.keys(sl).forEach(function(k){var c=sl[k]&&sl[k].cleared||{};if(Object.keys(c).some(function(x){return c[x]>0}))done[k.replace(/^od_/,"")]=1});
   var seen,o;
-  function add(en,ipa,h){var k=norm(en);if(!A[k]||/\s/.test(en)||k.length<2||/^[A-Z]/.test(en))return;if(seen[k]){if(h)seen[k].h=true;return}var w={en:en,k:k,h:!!h,ipa:String(ipa||"").replace(/[\/\[\]ˈˌ. ]/g,""),url:BASE+A[k]};seen[k]=w;o.push(w)}
-  function mk(ok){seen={};o=[];L.filter(function(l){return ok(l.id)}).forEach(function(l){l.words.forEach(function(w){add(w.en,w.ipa,/ハート/.test(w.hint||""))})});Object.keys(HWSET).filter(ok).forEach(function(id){HWSET[id].forEach(function(en){add(en,"",1)})});return o}
+  function add(en,ipa,h,ja,n){var k=norm(en);if(!A[k]||/\s/.test(en)||k.length<2||/^[A-Z]/.test(en))return;if(seen[k]){if(h)seen[k].h=true;if(ja&&!seen[k].ja)seen[k].ja=ja;return}var w={en:en,k:k,h:!!h,ja:String(ja||"").split(/[（(／/、・]/)[0],n:+(String(n||"").match(/^l(\d+)/)||[])[1]||0,ipa:String(ipa||"").replace(/[\/\[\]ˈˌ. ]/g,""),url:BASE+A[k]};seen[k]=w;o.push(w)}
+  function mk(ok){seen={};o=[];L.filter(function(l){return ok(l.id)}).forEach(function(l){l.words.forEach(function(w){add(w.en,w.ipa,/ハート/.test(w.hint||""),w.ja,l.id)})});Object.keys(HWSET).filter(ok).forEach(function(id){HWSET[id].forEach(function(en){add(en,"",1)})});return o}
   var early=function(id){return /^l(7a|7b|8|9|1\d|2\d)$/.test(id)};
   var p=mk(function(id){return done[id]});
   if(p.length<24||p.filter(function(w){return w.h}).length<4)p=mk(function(id){return done[id]||early(id)});
@@ -393,16 +408,16 @@ var VIEW="";
 function paint(key,html){if(VIEW===key)return false;VIEW=key;app.innerHTML=html;return true}
 function T(){return(now()-ST.startAt)/1000}
 function phase(){var s=ST.phase,t=T();
- if(s==="coop")return t<0?"count":t<COOP?"coop":"shout";
- if(s==="dash")return t<0?"count":t<DASH?"run":"got";
- if(s==="trade")return t<0?"meet":t<SWAP?"tpick":t<SWAP+GR?"twait":"tshow";
- if(s==="table")return t<PUT?"bpick":t<PUT+GR?"bwait":"tbl";return s}
+ if(s==="coop")return t<-10?"come":t<-3?"intro":t<0?"count":t<COOP?"coop":"shout";
+ if(s==="dash")return t<-3?"intro":t<0?"count":t<DASH?"run":"got";
+ if(s==="trade")return t<-4?"intro":t<0?"meet":t<SWAP?"tpick":t<SWAP+GR?"twait":"tshow";
+ if(s==="table")return t<0?"intro":t<PUT?"bpick":t<PUT+GR?"bwait":"tbl";return s}
 var beep=null;
 function tickSound(s){if(beep!==s){beep=s;if(s<=5&&s>0)SE.tick()}}
 function btn(id,t){return"<button class='btn' id='"+id+"'>"+t+"</button>"}
 function on(id,f){var b=app.querySelector("#"+id);if(b)b.onclick=function(){ac();b.disabled=true;Promise.resolve(f()).catch(function(){alert("つながりませんでした。もう一度押してください")}).then(function(){VIEW="";tick()})}}
 var WAITT="<p class='lead'>せんせいが すすめるまで まってね</p>";
-function next(t,cmd){return LEAD?btn("go",t):WAITT}
+function next(t,cmd){return LEAD?btn("go",t).replace("'btn'","'btn later'"):WAITT}
 function san(p){return p.bot||!REC?CNAME[p.c]+"さん":CNAME[p.c]+"さん"}
 function key(){return ST.g+ST.phase}
 function sig(f){return LIST.map(f).join()}
@@ -411,10 +426,18 @@ function chips(){return LIST.map(function(p){return"<span class='chip"+(p===REC?
 function vLobby(){var closed=ST.phase==="closed";
  if(paint("lobby"+closed+LEAD+sig(function(p){return p.pid+p.c}),"<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>"+(closed?"じゅんび しているよ…":SOLO?"あいては コンピューターの ともだちだよ":"ツリーに "+LIST.length+"人 あつまったよ！"+(LIST.length<MINP?"<br>6人に たりない ぶんは コンピューターが 入るよ":"")+(LEAD&&!TEACH?"<br>みんな そろったら ボタンを おしてね":!TEACH?"<br>せんせいが はじめるまで まってね":""))+"</p>"+treeSvg(LIST,24)+"<div class='card'><ol class='how'><li>ごちそうを ねらう <b>ブラックサンタ</b>を、みんなで おいかえせ！</li><li><b>ごちそうダッシュ</b>で 3つ あつめよう！</li><li>ともだちと 1つ <b>こうかん</b>！</li><li>みんなで <b>Let's eat!</b></li></ol></div>"+(LEAD&&!closed?btn("go","はじめる！"):"")))
  on("go",function(){return ctl("coop")})}
-function vCount(){var s=Math.ceil(-T()),co=ST.phase==="coop",w=s>3?0:s,W=["","go!","set…","Ready…"];
- if(!TEACH)prep();
- if(paint("count"+key()+(w||"x"),w?"<h1>"+(co?"ごちそうを まもれ！":"ごちそうダッシュ！")+"</h1><p class='lead'>音を きいて、うごく ことばを つかまえろ！</p><div class='mid'><div class='count word'>"+W[w]+"</div></div>":
-  co?"<h1>ブラックサンタが きた！</h1><div class='mid'>"+en("I'm hungry! Give me your food!","おなか すいた！ ごちそうを よこせ！","bub")+im("bs_3","bsbig")+"</div>":"<h1>ごちそうダッシュ！</h1><div class='card'><p>"+PER+"もん あたるごとに ごちそう 1つ。<b>"+PER*3+"もんで 3つ</b> そろう！<br>"+GOLD+"もん あたると <b>金の ごちそう</b>！</p></div><div class='mid'>"+fim(GC,"fbig")+"</div>")){if(!w)co?(SE.snow(),talk(["hungry"])):SE.star();else if(w===3)talk(["ready"]);else SE.tick()}}
+// ブラックサンタ とうじょう → あそびごとの せつめい（いま 何をするか・4つの うち 何ばんめか）→ 3・2・1
+function vCome(){if(!TEACH)prep();if(paint("come"+key(),"<h1>ブラックサンタが きた！</h1><div class='mid'>"+en("I'm hungry! Give me your food!","おなか すいた！ ごちそうを よこせ！","bub")+im("bs_3","bsbig")+"</div>")){SE.snow();talk(["hungry"])}}
+var STEP={
+ coop:["おいかえせ！","Let's protect our food!","protect",["きこえた ことばを <b>タップ</b>！","あたると 雪玉が とんで、<br>ブラックサンタを おいかえせるよ"],function(){return"<span class='wd'>🔊 cat</span><i>➜</i>"+im("bs_0","ip")}],
+ dash:["ごちそうダッシュ！","Let's get three!","getthree",["🔊 きいて ことばを つくろう<br>もじを <b>じゅんに タップ</b>！","1つ できると ごちそう <b>1つ</b><br>"+DASH+"びょうで <b>3つ</b> あつめよう"],function(){return"<span class='lt'>c</span><span class='lt'>a</span><span class='lt'>t</span><i>➜</i>"+fim(0)}],
+ trade:["こうかん しよう！","Let's trade!","trade",["ともだちの ごちそうから<br><b>1つ えらんで</b> もらおう","じぶんの ごちそうも<br>1つ えらばれるよ"],function(){return im("pal_fox","ip")+fim(3)+"<i>⇄</i>"+fim(5)+im("pal_peng","ip")}],
+ table:["みんなで わけよう！","Let's share!","share",["ごちそうを 1つ えらんで<br><b>テーブルに ならべよう</b>","そのあと みんなの ごちそうを<br><b>ぜんぶ もらえる</b>よ"],function(){return fim(1)+fim(5)+fim(10)+fim(7)}]};
+var ORD=["coop","dash","trade","table"];
+function vIntro(){var x=STEP[ST.phase],n=ORD.indexOf(ST.phase);if(!TEACH&&n<2)prep();
+ if(paint("intro"+key(),"<div class='steps' aria-hidden='true'>"+ORD.map(function(_,i){return"<span class='"+(i<n?"done":i===n?"now":"")+"'>"+(i<n?"✓":i+1)+"</span>"}).join("<i></i>")+"</div><h1 class='st'>"+x[0]+"</h1>"+en(x[1],n?["","3つ あつめよう！","こうかん しよう！","わけあおう！"][n]:"ごちそうを まもろう！")+"<div class='pic'>"+x[4]()+"</div><ol class='todo'><li>"+x[3].join("</li><li>")+"</li></ol>")){SE.star();talkOnce("in"+ST.phase,[x[2]])}}
+function vCount(){var w=Math.max(1,Math.min(3,Math.ceil(-T()))),W=["","go!","set…","Ready…"];if(!TEACH)prep();
+ if(paint("count"+key()+w,"<h1>"+STEP[ST.phase][0]+"</h1><p class='lead'>"+(ST.phase==="coop"?"きこえた ことばを タップ！":"きいて、もじを ならべよう！")+"</p><div class='mid'><div class='count word'>"+W[w]+"</div></div>")){if(w===3)talk(["ready"]);else SE.tick()}}
 // もんだい（協力・ダッシュ 共通）
 var G=null;
 function prep(){if(G&&G.key===key())return;OFFH=Math.floor(Math.random()*3);G={key:key(),q:queue(),i:0,n:0,run:0,lock:false,c:0};G.q.slice(0,10).forEach(pre)}
@@ -461,10 +484,30 @@ function right(w,c){G.c++;G.run1=1;if(ST.phase==="coop"){REC.hit++;keep();SE.hit
  else tray()}
 function newFood(){var f;do{f=Math.floor(Math.random()*12)}while(REC.F.indexOf(f)>=0);return f}
 function trayHtml(){var h="";for(var i=0;i<3;i++){var f=REC.F[i],d=Math.max(0,Math.min(PER,REC.C-i*PER));h+="<div class='slot"+(f===GC?" gold":"")+"' data-s='"+i+"'>"+(f>=0?fim(f)+"<b>"+FOOD[f][1]+"</b>":"<span class='q'>？</span><span class='dots'>"+new Array(PER+1).join("x").split("").map(function(_,k){return"<i"+(k<d?" class='on'":"")+"></i>"}).join("")+"</span>")+"</div>"}return h}
-function tray(){var e=$("#tray"),h=trayHtml();if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}var g=$("#gl");if(g)g.textContent=REC.C<PER*3?"":REC.C<GOLD?"金まで あと "+(GOLD-REC.C)+"もん":"金 ゲット！"}
+function tray(){var e=$("#tray"),h=trayHtml();if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}var g=$("#gl");if(g)g.textContent=REC.C<PER*3?"":REC.C<GOLD?"金の ケーキまで あと "+(GOLD-REC.C)+"つ":"金 ゲット！"}
 function flyTo(html,c,el,done){var z=el?mid(el):{x:innerWidth/2,y:60},f=document.createElement("div");f.className="flyf";f.innerHTML=html;document.body.appendChild(f);f.animate([{transform:"translate("+c.x+"px,"+c.y+"px) scale(.4)"},{transform:"translate("+c.x+"px,"+(c.y-50)+"px) scale(1.5)",offset:.4},{transform:"translate("+z.x+"px,"+z.y+"px) scale(.6)"}],{duration:620,easing:"ease-in-out"}).onfinish=function(){f.remove();if(done)done()}}
 function flyFood(f,c,i){flyTo(fim(f),c,app.querySelector("[data-s='"+i+"']"),function(){tray();var s=app.querySelector("[data-s='"+i+"']");if(s)s.animate([{transform:"scale(1.35)"},{transform:"none"}],{duration:260})})}
 function banner(t){var o=document.querySelector(".ban");if(o)o.remove();var d=document.createElement("div");d.className="ban";d.innerHTML=t;document.body.appendChild(d);setTimeout(function(){d.remove()},1500)}
+// 2つめの あそび：きいて、もじを ならべて ことばを つくる（はらぺこ「きいて ならべる」と 同じ もじの まとまり・ひっかけ2つ）
+var CHK=[["tch",69],["igh",87],["ck",41],["ll",42],["ss",42],["ff",42],["zz",42],["sh",45],["th",46],["ch",48],["wh",50],["ph",50],["ng",51],["nk",52],["qu",32],["ar",77],["or",78],["er",80],["ir",81],["ur",81],["ai",84],["ay",84],["ee",85],["ea",85],["oa",86],["ow",86],["oo",89],["ew",91],["au",93],["aw",93],["oi",95],["oy",95],["ou",96]],
+ LOOK={a:"eu",e:"ia",i:"ea",o:"ua",u:"oa",b:"dp",d:"bt",p:"bq",m:"n",n:"m",f:"v",v:"fb",s:"zc",z:"s",c:"ks",k:"cg",g:"j",j:"g",l:"r",r:"l",t:"d",w:"v",y:"i",h:"n",x:"k",q:"p"};
+function units(w){var o=[],i=0,t=w.en;while(i<t.length){var h=w.h?null:CHK.filter(function(c){return c[1]<=(w.n||0)&&t.substr(i,c[0].length)===c[0]&&!(/^[eiu]r$/.test(c[0])&&t.charAt(i+2)==="e")})[0];h=h?h[0]:t.charAt(i);o.push(h);i+=h.length}return o}
+function fits(w){if(!/^[a-z]+$/.test(w.en)||HOMO.some(function(h){return h.indexOf(w.k)>=0}))return false;var n=units(w).length;return n>1&&n<=4&&w.en.length<=5&&!/ough|augh|eigh/.test(w.en)}
+function askBuild(){var w=null,k=G.key,bx=$("#bx"),n=0;if(!bx)return;do{w=G.q[G.i++%G.q.length]}while(!fits(w)&&++n<G.q.length);
+ G.lock=false;G.w=w;var U=G.u=units(w),D=[];U.forEach(function(u){(LOOK[u]||"").split("").forEach(function(x){if(x&&U.indexOf(x)<0&&D.indexOf(x)<0)D.push(x)})});D=shuf(D).slice(0,2);while(D.length<2){var z="abcdefghijklmnoprstuvw".charAt(Math.floor(Math.random()*22));if(U.indexOf(z)<0&&D.indexOf(z)<0)D.push(z)}
+ var T0=shuf(U.concat(D)),put=U.map(function(){return-1}),ok=[];for(var y=1;y<4;y++)pre(G.q[(G.i+y)%G.q.length]);
+ bx.classList.toggle("heart",w.h);
+ bx.innerHTML="<div class='ptop'><button class='hear' aria-label='もう1かい きく'>"+im("bell","bl")+"<span>もう1かい</span></button><div class='chance'>"+(w.h?"💗 ハートワード":"")+"</div></div><div class='bld' id='fld'><div class='sls'>"+U.map(function(_,i){return"<button class='sl' data-s2='"+i+"' aria-label='"+(i+1)+"ばんめ'></button>"}).join("")+"</div><p class='ja' id='ja'></p><div class='lts'>"+T0.map(function(t,i){return"<button class='lt' data-t='"+i+"'>"+t+"</button>"}).join("")+"</div></div>";
+ var S=bx.querySelectorAll(".sl"),L=bx.querySelectorAll(".lt");
+ function draw(){S.forEach(function(e,i){e.textContent=put[i]<0?"":T0[put[i]];e.classList.toggle("fill",put[i]>=0);e.classList.toggle("ok",!!ok[i])});L.forEach(function(e,i){e.classList.toggle("used",put.indexOf(i)>=0)})}
+ function alive(){return G&&G.key===k&&G.w===w&&phase()==="run"}
+ $(".hear").onclick=function(){say(w)};
+ L.forEach(function(e,i){e.onpointerdown=function(ev){ev.preventDefault();if(!alive()||G.lock||put.indexOf(i)>=0)return;var j=put.indexOf(-1);if(j<0)return;put[j]=i;SE.tick();draw();if(put.indexOf(-1)<0)check()}});
+ S.forEach(function(e,j){e.onpointerdown=function(ev){ev.preventDefault();if(!alive()||G.lock||ok[j]||put[j]<0)return;put[j]=-1;draw()}});
+ function check(){G.lock=true;var all=true;U.forEach(function(u,j){ok[j]=T0[put[j]]===u;if(!ok[j])all=false});
+  if(all){draw();$("#ja").textContent=w.ja||"";right(w,mid(S[Math.floor(U.length/2)]));setTimeout(function(){if(alive())askBuild()},800)}
+  else{S.forEach(function(e,j){if(!ok[j])e.classList.add("ng")});SE.grow();setTimeout(function(){if(!alive())return;S.forEach(function(e,j){e.classList.remove("ng");if(!ok[j])put[j]=-1});draw();G.lock=false;say(w)},550)}}
+ say(w)}
 function sparks(q){for(var i=0;i<10;i++){var b=document.createElement("i");b.className="bit gold";document.body.appendChild(b);var g=i/10*6.28,l=50+Math.random()*40;b.animate([{transform:"translate("+q.x+"px,"+q.y+"px)",opacity:1},{transform:"translate("+(q.x+Math.cos(g)*l)+"px,"+(q.y+Math.sin(g)*l)+"px) scale(.2)",opacity:0}],{duration:460,easing:"ease-out"}).onfinish=function(){this.remove()}.bind(b)}}
 
 function mid(e){var r=e.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height*.45}}
@@ -492,20 +535,20 @@ function vCoop(){var s=Math.ceil(COOP-T());
  var d=dist2();$("#bs").style.transform="translateX(-50%) scale("+(.5+.62*d+(Date.now()<ANGRY?.12:0)).toFixed(3)+")";setBS(Date.now()<ANGRY?3:Date.now()<OUCH||d<.25?1:0)}
 function vShout(){if(paint("shout"+ST.g+LEAD,"<h1>さいごは みんなの こえで<br>おいかえそう！</h1><div class='mid'>"+im("bs_1","bsbig")+"</div><div class='card shout'><p>"+(SOLO?"大きな 声で！":"みんなで 声を そろえて！")+"</p><div class='sw'>Go away!</div><p>あっちへ いけ！</p><button class='mini' id='hr'>🔊 きく</button></div>"+next("せーの！ Go away!"))){SE.snow();if(!TEACH)push();setTimeout(function(){talk(["goaway"])},500);$("#hr").onclick=function(){talk(["goaway"])}}
  on("go",function(){return ctl("win")})}
-function vWin(){if(paint("win"+ST.g+LEAD,"<h1 id='wh'>Go away!</h1><div class='mid run'><div id='bs' class='flee'>"+im("bs_2","bsbig")+"</div></div><p class='lead'>みんなの 雪玉 "+hits()+"ぱつで ごちそうを まもった！</p><div class='card'><h2>つぎは ごちそうダッシュ！</h2><p>"+DASH+"びょうで ごちそうを 3つ あつめよう！</p></div>"+next("ごちそうダッシュ！"))){
+function vWin(){if(paint("win"+ST.g+LEAD,"<h1 id='wh'>Go away!</h1><div class='mid run'><div id='bs' class='flee'>"+im("bs_2","bsbig")+"</div></div><p class='lead'>みんなの 雪玉 "+hits()+"ぱつで ごちそうを まもった！</p>"+next("つぎへ"))){
   LIST.forEach(function(p,i){setTimeout(function(){throwAt({x:innerWidth*(.2+.6*Math.random()),y:innerHeight-30},false,true)},120+i*130)});
   setTimeout(function(){var b=$("#bs");if(b)b.animate([{transform:"none"},{transform:"translate(30px,-20px) rotate(8deg)",offset:.2},{transform:"translate(70vw,-60px) scale(.25) rotate(30deg)"}],{duration:1500,easing:"ease-in",fill:"forwards"});var h=$("#wh");if(h)h.innerHTML="やったー！ おいかえした！";SE.win()},500+LIST.length*130)}
  on("go",function(){return ctl("dash")})}
 
 // ---- 2：ごちそうダッシュ ----
 function vRun(){prep();var left=DASH-T(),s=Math.ceil(left);
- if(paint("run"+key(),"<div class='bar'><div id='tmb'>のこり<b id='tm'></b></div><div class='tray' id='tray'></div></div><div id='gl' class='gl'></div><div class='play' id='bx'></div>")){SE.go();REC.C=0;REC.F=[-1,-1,-1];G.c=0;tray();ask()}
+ if(paint("run"+key(),"<div class='bar'><div id='tmb'>のこり<b id='tm'></b></div><div class='tray' id='tray'></div></div><div id='gl' class='gl'></div><div class='play' id='bx'></div>")){SE.go();REC.C=0;REC.F=[-1,-1,-1];G.c=0;tray();askBuild()}
  $("#tm").textContent=s;tickSound(s);if(left<=5)$("#tmb").classList.add("hot")}
 function tRun(){var s=Math.ceil(DASH-T());if(paint("trun"+key()+LIST.length,"<h1>ごちそうダッシュ！ のこり <span id='tm' class='gold'></span></h1><div class='prog'>"+LIST.map(function(p){return"<div class='pg'>"+av(p.c)+"<div class='pf' data-p='"+p.pid+"'></div></div>"}).join("")+"</div>"))SE.go();$("#tm").textContent=s;tickSound(s);LIST.forEach(function(p){var e=app.querySelector(".pf[data-p='"+p.pid+"']"),n=Math.min(3,Math.floor((p.C||0)/PER)),h="";for(var i=0;i<3;i++)h+=i<n?fim(foodsOf(p)[i]):"<span class='q'>？</span>";if(e&&e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}})}
 function fill(){if(!REC)return 0;var n=0;for(var i=0;i<3;i++)if(!(REC.F[i]>=0)){REC.F[i]=newFood();n++}if(n)keep();return n}
 function vGot(){if(VIEW.indexOf("got"+key())!==0){BONUS=fill();push()}
- if(TEACH){if(paint("got"+key()+sig(function(p){return p.pid+p.F}),"<h1>みんなの ごちそう</h1>"+en("Time's up!","じかんだよ！")+boards(foodsOf)+next("こうかん しよう！ Let's trade!")))talkOnce("tu",["timesup"])}
- else if(paint("got"+key()+LEAD,en("I got three!","3つ そろった！")+"<div class='fcs'>"+REC.F.map(function(f,i){return fcard(f,"data-f='"+f+"' style='animation-delay:"+i*.15+"s'")}).join("")+"</div><p class='lead'>"+REC.C+"もん あたったよ！"+(BONUS?"<br>🎁 "+BONUS+"つは サンタさんからの おまけ！":"")+"</p><p class='lead'>ごちそうを おすと 英語が きけるよ</p>"+next("こうかん しよう！"))){SE.win();talkOnce("tu",["timesup","three"]);tapHear()}
+ if(TEACH){if(paint("got"+key()+sig(function(p){return p.pid+p.F}),"<h1>みんなの ごちそう</h1>"+en("Time's up!","じかんだよ！")+boards(foodsOf)+next("つぎへ")))talkOnce("tu",["timesup"])}
+ else if(paint("got"+key()+LEAD,en("I got three!","3つ そろった！")+"<div class='fcs'>"+REC.F.map(function(f,i){return fcard(f,"data-f='"+f+"' style='animation-delay:"+i*.15+"s'")}).join("")+"</div><p class='lead'>"+REC.C+"つ ことばを つくれたよ！"+(BONUS?"<br>🎁 "+BONUS+"つは サンタさんからの おまけ！":"")+"</p><p class='lead'>ごちそうを おすと 英語が きけるよ</p>"+next("つぎへ"))){SE.win();talkOnce("tu",["timesup","three"]);tapHear()}
  on("go",function(){return ctl("trade")})}
 var BONUS=0,ONCE={};
 function talkOnce(k,l){k=ST.g+k;if(ONCE[k])return;ONCE[k]=1;talk(l)}
@@ -514,7 +557,7 @@ function boards(f){return"<div class='bds'>"+LIST.map(function(p){return"<div cl
 
 // ---- 3：こうかん ----
 function pairsHtml(show){var done={},h="";LIST.forEach(function(p){if(done[p.pid])return;var q=mate(p);done[p.pid]=done[q.pid]=1;var row=function(x){var f=show?hold(x):foodsOf(x),k=slot(x);return"<div class='bd'>"+av(x.c)+f.map(function(v,i){return"<span class='"+(show&&i===k?"nw":"")+"'>"+fim(v)+"</span>"}).join("")+"</div>"};h+="<div class='pr'>"+row(p)+"<i>⇄</i>"+row(q)+"</div>"});return"<div class='prs'>"+h+"</div>"}
-function vMeet(){if(paint("meet"+key()+LIST.length,en("Let's trade!","こうかん しよう！")+(TEACH?pairsHtml(0):"<div class='vs'>"+im("pal_"+PALS[REC.c],"pb")+"<b>⇄</b>"+im("pal_"+PALS[mate(REC).c],"pb")+"</div><p class='lead'>あいては <b>"+san(mate(REC))+"</b>！<br>あいての ごちそうから 1つ えらんでね</p>"))){SE.sled();talkOnce("tr",["trade"])}}
+function vMeet(){if(paint("meet"+key()+LIST.length,en("Let's trade!","こうかん しよう！")+(TEACH?pairsHtml(0):"<div class='vs'>"+im("pal_"+PALS[REC.c],"pb")+"<b>⇄</b>"+im("pal_"+PALS[mate(REC).c],"pb")+"</div><p class='lead'>あいては <b>"+san(mate(REC))+"</b>！<br>あいての ごちそうから 1つ えらんでね</p>"))){SE.sled()}}
 function vTpick(){var s=Math.ceil(SWAP-T());
  if(TEACH){if(paint("tp"+key()+sig(function(p){return p.pid+p.F}),"<h1>どれを もらう？ <span id='tm' class='gold'></span></h1>"+en("Can I have the …, please?","… を もらえる？")+pairsHtml(0)));}
  else{var q=mate(REC),f=foodsOf(q);if(paint("tp"+key()+f,"<h1>どれを もらう？ <span id='tm' class='gold'></span></h1><p class='lead'>"+av(q.c)+" "+san(q)+"の ごちそう</p><div class='fcs'>"+f.map(function(x,i){return fcard(x,"data-i='"+i+"'")}).join("")+"</div><div id='ask'></div><div class='mine'><small>じぶんの ごちそう（1つ えらばれるよ）</small>"+REC.F.map(function(x){return fim(x)}).join("")+"</div>")){
@@ -522,8 +565,8 @@ function vTpick(){var s=Math.ceil(SWAP-T());
    app.querySelectorAll("[data-i]").forEach(function(b){b.onclick=function(){if(phase()!=="tpick")return;REC.P=+b.dataset.i;keep();push();mark();talk(["can_"+FOOD[f[REC.P]][0]])}})}}
  $("#tm").textContent=s;tickSound(s)}
 function vTwait(){if(REC&&REC.P<0){REC.P=Math.floor(Math.random()*3);keep();push()}if(paint("tw"+key(),en("Sure! Here you go.","いいよ！ はい、どうぞ")+"<div class='mid'><div class='count'>⇄</div></div>")){SE.sled();if(REC)push();talkOnce("hy",["here"])}}
-function vTshow(){if(TEACH){if(paint("ts"+key()+sig(function(p){return p.pid+p.P+p.F}),en("Thank you!","ありがとう！")+pairsHtml(1)+next("テーブルに ならべよう！")))talkOnce("ty",["thanks"])}
- else{var q=mate(REC),g=got(REC),lost=foodsOf(REC)[slot(REC)];if(paint("ts"+key()+LEAD+g+"-"+lost,en("Thank you!","ありがとう！")+"<div class='fcs one'>"+fcard(g,"data-f='"+g+"'")+"</div><p class='lead'><b>"+san(q)+"</b>から "+FOOD[g][2]+"を もらったよ！</p><div class='card swap'><p>"+san(q)+"が えらんだのは</p>"+fim(lost)+"<b>"+FOOD[lost][1]+"</b><p><small>あげた ごちそうも はらぺこには のこるよ</small></p></div>"+next("テーブルに ならべよう！"))){SE.star();talkOnce("ty",["thanks"]);tapHear()}}
+function vTshow(){if(TEACH){if(paint("ts"+key()+sig(function(p){return p.pid+p.P+p.F}),en("Thank you!","ありがとう！")+pairsHtml(1)+next("つぎへ")))talkOnce("ty",["thanks"])}
+ else{var q=mate(REC),g=got(REC),lost=foodsOf(REC)[slot(REC)];if(paint("ts"+key()+LEAD+g+"-"+lost,en("Thank you!","ありがとう！")+"<div class='fcs one'>"+fcard(g,"data-f='"+g+"'")+"</div><p class='lead'><b>"+san(q)+"</b>から "+FOOD[g][2]+"を もらったよ！</p><div class='card swap'><p>"+san(q)+"が えらんだのは</p>"+fim(lost)+"<b>"+FOOD[lost][1]+"</b><p><small>あげた ごちそうも はらぺこには のこるよ</small></p></div>"+next("つぎへ"))){SE.star();talkOnce("ty",["thanks"]);tapHear()}}
  on("go",function(){return ctl("table")})}
 
 // ---- 4：いただきます ----
@@ -541,15 +584,15 @@ function vTbl(){var n=LIST.filter(function(p){return p!==REC}).length;
  if(REC)LIST.forEach(function(p){if(p!==REC&&(p.E||[]).indexOf(REC.pid)>=0&&!EATEN[p.pid]){EATEN[p.pid]=1;toast(av(p.c)+" "+san(p)+"が たべたよ！ <b>Yum!</b>")}});
  on("go",function(){return ctl("final")})}
 function toast(h){var b=document.getElementById("toasts");if(!b){b=document.createElement("div");b.id="toasts";document.body.appendChild(b)}var d=document.createElement("div");d.innerHTML=h;b.appendChild(d);setTimeout(function(){d.remove()},2200)}
-// はらぺこに のこす：あつめた3つ＋こうかん1つ＋テーブル ぜんぶ。1日 1回ぶん（はらぺこを ひらいた時に「世界のごちそう」へ 入る）
+// はらぺこに のこす：あつめた3つ＋こうかん1つ＋テーブル ぜんぶ。あそんだ 回数ぶん ぜんぶ（12/17 ひろみさん）（はらぺこを ひらいた時に「世界のごちそう」へ 入る）
 function today(){var d=new Date();return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
-function saveFeast(){var l=foodsOf(REC).concat([got(REC)]);LIST.forEach(function(p){if(p!==REC)l.push(placed(p))});var k="hrpk_xm_feast_"+USER,o=ls(k)||{},t=today();if(o[t]&&o[t].g!==ST.g)return{l:l,old:1};if(!o[t]){o[t]={g:ST.g,f:l.map(function(i){return FOOD[i][0]})};ls(k,o)}return{l:l,old:0}}
+function saveFeast(){var l=foodsOf(REC).concat([got(REC)]);LIST.forEach(function(p){if(p!==REC)l.push(placed(p))});var k="hrpk_xm_feast_"+USER,o=ls(k)||{},t=today()+"_"+ST.g;if(!o[t]){o[t]={g:ST.g,f:l.map(function(i){return FOOD[i][0]})};ls(k,o)}return{l:l}}
 var FIN=null;
 // おわった あとの へやに 入ってきた子：ほかの子の けっかは 出さない・ごちそうも ほぞんしない
 function vLate(){if(paint("late"+ST.g+LEAD,"<h1>🎄 はらぺこ クリスマス</h1>"+treeSvg([],40)+"<p class='lead'>まえの あそびが おわった ところだよ。<br>つぎの あそびを はじめよう！</p>"+(LEAD?btn("go","つぎの あそびへ"):WAITT)+BACK))on("go",function(){return ctl("open")})}
 function vFinal(){if(REC&&REC.L)return vLate();if(!FIN||FIN.g!==ST.g)FIN={g:ST.g,s:REC?saveFeast():null};
  var u={};if(REC)FIN.s.l.forEach(function(f){u[f]=(u[f]||0)+1});
- if(paint("final"+ST.g+LEAD,en("Let's eat!","いただきます！","huge")+tableHtml(1)+en("Come and join us!","ブラックサンタも いっしょに どうぞ！")+(REC?"<div class='card res'><h2>きょうの ごちそう "+FIN.s.l.length+"こ</h2><div class='get'>"+Object.keys(u).map(function(f){return"<span>"+fim(+f)+(u[f]>1?"<b>×"+u[f]+"</b>":"")+"</span>"}).join("")+"</div><p>"+(FIN.s.old?"きょうの ぶんは もう はらぺこに のこしてあるよ（1日 1回ぶん）":"はらぺこの「世界のごちそう」に のこるよ！")+"</p></div>":"")+"<h1 class='mc'>Merry Christmas! 🎄</h1>"+(LEAD?btn("go","もう1かい やる！"):"")+BACK)){SE.win();setTimeout(function(){talkOnce("fin",["eat","yum","join","merry"])},SOLO?600:900);app.querySelectorAll(".dish").forEach(function(b){b.disabled=true})}
+ if(paint("final"+ST.g+LEAD,en("Let's eat!","いただきます！","huge")+tableHtml(1)+en("Come and join us!","ブラックサンタも いっしょに どうぞ！")+(REC?"<div class='card res'><h2>きょうの ごちそう "+FIN.s.l.length+"こ</h2><div class='get'>"+Object.keys(u).map(function(f){return"<span>"+fim(+f)+(u[f]>1?"<b>×"+u[f]+"</b>":"")+"</span>"}).join("")+"</div><p>"+"はらぺこの「世界のごちそう」に のこるよ！"+"</p></div>":"")+"<h1 class='mc'>Merry Christmas! 🎄</h1>"+(LEAD?btn("go","もう1かい やる！"):"")+BACK)){SE.win();setTimeout(function(){talkOnce("fin",["eat","yum","join","merry"])},SOLO?600:900);app.querySelectorAll(".dish").forEach(function(b){b.disabled=true})}
  on("go",function(){return ctl("open")})}
 var BACK=TEACH?"":"<a class='btn sub' href='"+(SOLO||ROOM?"./":HOME)+"'>‹ もどる</a>";
 
@@ -558,7 +601,7 @@ var QB=null;
 function quitShow(){if(!SOLO)return;if(!QB){QB=document.createElement("button");QB.id="quit";QB.textContent="‹ やめる";document.body.appendChild(QB);QB.onclick=quitAsk;document.body.classList.add("solo")}QB.hidden=!REC||phase()==="final"}
 function quitAsk(){if(STOP)return;STOP=now();try{WP.pause()}catch(e){}var d=document.createElement("div");d.id="qask";d.innerHTML="<div class='card' role='dialog' aria-label='やめる？'><h2>やめる？</h2><p>いまの ごちそうは のこらないよ</p><button class='btn' id='qno'>つづける</button><a class='btn sub' href='"+HOME+"'>やめて はらぺこに もどる</a></div>";document.body.appendChild(d);
  d.querySelector("#qno").onclick=function(){var w=Date.now()+OFF-STOP;STOP=0;if(ST.startAt)ST.startAt+=w;d.remove();tick()};d.querySelector("#qno").focus()}
-var SCN={closed:vLobby,lobby:vLobby,count:vCount,coop:vCoop,shout:vShout,win:vWin,run:TEACH?tRun:vRun,got:vGot,meet:vMeet,tpick:vTpick,twait:vTwait,tshow:vTshow,bpick:vBpick,bwait:vBwait,tbl:vTbl,final:vFinal};
+var SCN={closed:vLobby,lobby:vLobby,come:vCome,intro:vIntro,count:vCount,coop:vCoop,shout:vShout,win:vWin,run:TEACH?tRun:vRun,got:vGot,meet:vMeet,tpick:vTpick,twait:vTwait,tshow:vTshow,bpick:vBpick,bwait:vBwait,tbl:vTbl,final:vFinal};
 function tick(){if(STOP)return;quitShow();if(!TEACH&&!REC)return;mix();var p=phase();document.body.dataset.p=p;SCN[p]()}
 
 // ---- つなぐ ----
@@ -566,11 +609,11 @@ function take2(r,t0){if(r.error)throw new Error(r.error);return take(r,t0)}
 function ctl(cmd){if(SOLO)return soloCtl(cmd);var t0=Date.now();return rpc("xmasParty",[USER,TEACH?{w:1}:rec(),cmd,{from:ST.g+ST.phase}]).then(function(r){return take2(r,t0)})}
 function soloCtl(cmd){var n=Date.now(),s=Object.assign({},ST);
  if(cmd==="open"){s={phase:"lobby",g:n}}
- else if(cmd==="coop"){s.phase="coop";s.startAt=n+6500;s.bots=shuf(CHARS.filter(function(c){return c!==REC.c})).slice(0,MINP-1)}
+ else if(cmd==="coop"){s.phase="coop";s.startAt=n+13500;s.bots=shuf(CHARS.filter(function(c){return c!==REC.c})).slice(0,MINP-1)}
  else if(cmd==="win")s.phase="win";
- else if(cmd==="dash"){s.phase="dash";s.startAt=n+5500}
- else if(cmd==="trade"){s.phase="trade";s.startAt=n+3500;s.pairs=[[REC.pid,"zzz0"]];for(var i=1;i+1<s.bots.length;i+=2)s.pairs.push(["zzz"+i,"zzz"+(i+1)])}
- else if(cmd==="table"){s.phase="table";s.startAt=n}
+ else if(cmd==="dash"){s.phase="dash";s.startAt=n+10000}
+ else if(cmd==="trade"){s.phase="trade";s.startAt=n+10500;s.pairs=[[REC.pid,"zzz0"]];for(var i=1;i+1<s.bots.length;i+=2)s.pairs.push(["zzz"+i,"zzz"+(i+1)])}
+ else if(cmd==="table"){s.phase="table";s.startAt=n+7000}
  else if(cmd==="final")s.phase="final";
  ST=s;if(cmd==="open"&&REC){REC=newRec(REC.c);G=null}mix();return Promise.resolve()}
 function sync(){if(SOLO){mix();return Promise.resolve()}var t0=Date.now();return rpc("xmasParty",[USER,TEACH?{w:1}:REC?rec():{}]).then(function(r){return take2(r,t0)})}
@@ -592,7 +635,7 @@ else{shut("🎄 はらぺこ クリスマス","じゅんび しているよ…")
   if(TEACH)return sync().then(function(){loop();tick();setInterval(tick,120)});
   if(SOLO||ROOM){vJoin();setInterval(tick,120)}else paint("home","<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>どっちで あそぶ？</p>"+treeSvg([],40)+"<a class='btn' href='?room=1'>みんなで あそぶ</a><p class='lead'>おなじ 時間に ひらいた 子と いっしょに（12人まで）</p><a class='btn sub' href='?solo=1'>1人で あそぶ</a>"+BACK)}).catch(function(){shut("つながらなかったよ","もう1ど ひらいてね")})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(REC||TEACH))push()});
-window.__xm={st:function(){return{ST:ST,G:G,REC:REC,LIST:LIST,POOL:POOL,HEARTS:HEARTS,p:phase(),hold:hold,placed:placed}}};
+window.__xm={units:units,fits:fits,st:function(){return{ST:ST,G:G,REC:REC,LIST:LIST,POOL:POOL,HEARTS:HEARTS,p:phase(),hold:hold,placed:placed}}};
 })();
 </script>
 </body>
