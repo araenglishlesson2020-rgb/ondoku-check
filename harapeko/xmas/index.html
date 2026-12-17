@@ -668,7 +668,9 @@ function tick(){if(STOP)return;quitShow();if(!TEACH&&!REC)return;mix();var p=pha
 
 // ---- つなぐ ----
 function take2(r,t0){if(r.error)throw new Error(r.error);return take(r,t0)}
-function ctl(cmd){if(SOLO)return soloCtl(cmd);var t0=Date.now();return rpc("xmasParty",[USER,TEACH?{w:1}:rec(),cmd,{from:from()}]).then(function(r){return take2(r,t0)})}
+function ctl(cmd){if(SOLO)return soloCtl(cmd);var o={from:from()},d=TEACH?{w:1}:rec();
+ // つまったら 3びょうごとに もう1ど たのむ（from が 同じ＝2回 とどいても 1回だけ すすむ）。さいしょに とどいた 返事で すすむ
+ return new Promise(function(ok,ng){var n=0,bad=0,fin=false,tm=null;function go(){if(fin||n>=4)return;n++;var t0=Date.now();rpc("xmasParty",[USER,d,cmd,o]).then(function(r){take2(r,t0);fin=true;clearTimeout(tm);ok(r)}).catch(function(e){if(++bad>=n&&!fin){if(n>=4){fin=true;ng(e)}else{clearTimeout(tm);tm=setTimeout(go,400)}}});tm=setTimeout(go,3000)}go()})}
 function soloCtl(cmd){var n=Date.now(),s=Object.assign({},ST,{at:n});
  if(cmd==="open"){s={phase:"lobby",g:n,at:n}}
  else if(cmd==="ex"){s.step=s.phase==="tr"?s.step:{lobby:"coop",win:"dash",dash:"trade",trade:"table"}[s.phase];s.phase="ex"}
@@ -681,7 +683,7 @@ function soloCtl(cmd){var n=Date.now(),s=Object.assign({},ST,{at:n});
  ST=s;if(cmd==="open"&&REC){REC=newRec(REC.c);G=null}mix();return Promise.resolve()}
 function sync(){if(SOLO){mix();return Promise.resolve()}var t0=Date.now();return rpc("xmasParty",[USER,TEACH?{w:1}:REC?rec():{}]).then(function(r){return take2(r,t0)})}
 var busy=false,again=false,timer=null;
-function push(){if(busy){again=true;return}busy=true;sync().then(function(){if(REC&&ST.g&&REC.g!==ST.g){G=null;REC=newRec(REC.c);keep();again=true}uniq()},function(){}).then(function(){busy=false;if(again){again=false;setTimeout(push,200)}})}
+function push(){if(busy){again=true;return}busy=true;late(sync(),3).then(function(){if(REC&&ST.g&&REC.g!==ST.g){G=null;REC=newRec(REC.c);keep();again=true}uniq()},function(){}).then(function(){busy=false;if(again){again=false;setTimeout(push,200)}})}
 function uniq(){if(!REC||ST.phase!=="lobby")return;var t=LIST.filter(function(p){return p.pid!==REC.pid});if(t.some(function(p){return p.c===REC.c&&p.pid<REC.pid})){var f=CHARS.filter(function(c){return !t.some(function(p){return p.c===c})});if(f.length){REC.c=shuf(f)[0];keep();again=true}}}
 function loop(){clearTimeout(timer);(function f(){push();timer=setTimeout(f,SOLO?500:/^(coop|table|ex|tr)$/.test(ST.phase)?1000:1800)})()}
 
