@@ -470,12 +470,15 @@ function from(){return key()+(/^(ex|tr)$/.test(ST.phase)?ST.step:"")}
 function sig(f){return LIST.map(f).join()}
 function chips(){return LIST.map(function(p){return"<span class='chip"+(p===REC?" me":"")+"'>"+av(p.c)+"</span>"}).join("")}
 
+var AR=0,ARG=0;
 function vLobby(){var closed=ST.phase==="closed",K=kids(),ok=K.filter(function(p){return p.Y}).length,all=SOLO||(K.length>0&&ok>=K.length),me=REC&&!SOLO&&!TEACH;
+ // 12/18 先生が いない（子どもだけ）ときは、全員 ready が 3びょう つづいたら 自動で はじまる（その間に 入ってきた子が いれば まつ）
+ var auto=me&&LEAD&&!closed&&all&&REC.Y;if(!auto)AR=0;else{if(!AR)AR=Date.now();if(Date.now()-AR>3000&&ARG!==ST.g){ARG=ST.g;ctl("ex").catch(function(){ARG=0})}}
  // 12/18 みんなで あそぶ ときは 全員が「I'm ready!」を おすまで はじまらない（1人用は すぐ はじめてよい）
  if(paint("lobby"+closed+LEAD+all+(REC?REC.Y:"")+sig(function(p){return p.pid+p.c+(p.Y?1:0)}),"<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>"+(closed?"じゅんび しているよ…":SOLO?"あいては コンピューターの ともだちだよ":"ツリーに "+LIST.length+"人 あつまったよ！"+(LIST.length<MINP?"<br>6人に たりない ぶんは コンピューターが 入るよ":""))+"</p>"+treeSvg(LIST,24)
   +(SOLO||closed?"":"<div class='who'><b class='cnt"+(all?" all":"")+"'>"+(all?"みんな じゅんび OK！":"じゅんび OK　"+ok+"／"+K.length+"人")+"</b><div class='chs'>"+K.map(function(p){return"<span class='wh"+(p.Y?" y":"")+(p===REC?" me":"")+"'>"+av(p.c)+"<i>"+(p.Y?"✓":"…")+"</i></span>"}).join("")+"</div></div>")
   +(me&&!closed?(REC.Y?"<p class='lead'>✓ じゅんび OK！ "+(all?(LEAD?"":"せんせいが はじめるまで まってね"):"みんなを まってね")+"</p>":"<p class='lead'>おとが きこえたら おしてね</p>"+btn("rd","I'm ready!")):"")
-  +(LEAD&&!closed&&all&&(SOLO||TEACH||REC.Y)?btn("go","はじめる！"):"")))
+  +(auto?"<p class='lead'>🎄 みんな じゅんび OK！ もうすぐ はじまるよ！</p>":LEAD&&!closed&&all&&(SOLO||TEACH||REC.Y)?btn("go","はじめる！"):"")))
  on("go",function(){return ctl("ex")});
  var r=app.querySelector("#rd");if(r)r.onclick=function(){ac();unlock();REC.Y=1;keep();SE.bell();talk(["ready"]);VIEW="";push();tick()}}
 // ブラックサンタ とうじょう → せつめい（先生が すすめるまで とまって まつ）→ れんしゅう 1もん → 先生が スタート → 3・2・1
@@ -725,12 +728,12 @@ var shut=function(t,m){paint("shut"+t,"<h1>"+t+"</h1><p class='lead'>"+m+"</p>"+
 if(!USER)shut("🎄 はらぺこ クリスマス","はらぺこに 入ってから ひらいてね");
 else{// 12/18 前回の けっかを おぼえておき すぐ 画面を出す（うらで サーバーにも たしかめて、ちがったら 出しなおす）
  var OK="hrpk_xf_open_"+USER,o0=ls(OK),done0="";
- function show(x){var k=JSON.stringify({o:!!(x&&x.open),t:!!(x&&x.t)});if(k===done0)return;done0=k;if(!x||!x.open)return shut("🔒 もうすぐ ひらくよ","サンタさんが じゅんび中。おたのしみに！");
+ function show(x){var k=JSON.stringify({o:!!(x&&x.open),t:!!(x&&x.t),s:!(x&&x.show===false)});if(k===done0)return;done0=k;if(x&&x.show===false)return shut("🎄 クリスマスは おしまい","たくさん あそんでくれて ありがとう！<br>Merry Christmas!");if(!x||!x.open)return shut("🔒 もうすぐ ひらくよ","<b>12月23日（水）よる7時</b>から あそべるよ。<br>おたのしみに！");
   if(TEACH)return sync().then(function(){loop();tick();setInterval(tick,120)});
   if(SOLO||ROOM){vJoin();setInterval(tick,120)}else paint("home","<h1>🎄 はらぺこ クリスマス</h1><p class='snd'>🔊 おとが きこえるように してね<small>音を 大きく・マナーモードを はずしてね</small></p><p class='lead'>どっちで あそぶ？</p>"+treeSvg([],40)+"<a class='btn' href='?room=1'>みんなで あそぶ</a><p class='lead'>おなじ 時間に ひらいた 子と いっしょに（12人まで）</p><a class='btn sub' href='?solo=1'>1人で あそぶ</a>"+(x.t?"<a class='btn sub tb' href='?sensei=1'>🖥 先生の画面（画面共有用）</a><p class='lead'>先生の画面を ひらいている あいだは、<br>先生が おすまで 先に すすみません</p>":"")+BACK)}
  // すぐ出す（先生の画面だけは サーバーの 返事を まつ）
  if(o0&&!TEACH)show(o0);else shut("🎄 はらぺこ クリスマス","じゅんび しているよ…");
- twice(function(){return rpc("xmasOpen",[USER])}).then(function(x){ls(OK,{open:!!(x&&x.open),t:!!(x&&x.t)});VIEW=done0?VIEW:"";show(x)}).catch(function(){if(!done0)shut("つながらなかったよ","もう1ど ひらいてね")})}
+ twice(function(){return rpc("xmasOpen",[USER])}).then(function(x){ls(OK,{open:!!(x&&x.open),t:!!(x&&x.t),show:!(x&&x.show===false)});VIEW=done0?VIEW:"";show(x)}).catch(function(){if(!done0)shut("つながらなかったよ","もう1ど ひらいてね")})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(REC||TEACH))push()});
 window.__xm={units:units,fits:fits,st:function(){return{ST:ST,G:G,REC:REC,LIST:LIST,POOL:POOL,HEARTS:HEARTS,p:phase(),calls:calls,mine:mine,foodsOf:foodsOf}}};
 })();
