@@ -163,16 +163,25 @@ function buildPool(lessons,manifestWords,ruby){
  var seenEn={},seenJa={};POOL={recent:[],all:[]};WK={};
  learned.forEach(function(l){(l.words||[]).forEach(function(w){
   var en=String(w.en||"").trim(),ja=String(w.ja||"").trim(),k=normEn(en);
-  if(!ja||!/^[A-Za-z][A-Za-z' -]*$/.test(en)||en.length>12||seenEn[k])return;
+  if(!ja||!/^[a-z][A-Za-z' -]*$/.test(en)||en.length>12||seenEn[k])return;
   var au=manifestWords[k];if(!au)return;
   var r=ruby&&ruby[ja];if(!r&&/[一-鿿]/.test(ja))return; // 漢字は ふりがなが ある時だけ
-  var jh=cleanJa(r||escH(ja)),jp=plain(jh).trim();if(!jp||jp.length>9||/^[〜～~]/.test(jp)||seenJa[jp])return; // 「〜と」のような 意味は そろえにくいので 出さない
+  var jh=cleanJa(r||escH(ja)),jp=plain(jh).trim();if(!jp||jp.length>9||/^[〜～~]/.test(jp)||seenJa[jp])return;
+  if(loanJa(jp,en))return; // 2026-12-18 ひろみさん：action＝アクション のように 英語の 音を カタカナに しただけの 意味は 出さない（ネズミ・カエルは のこす）
   seenEn[k]=1;seenJa[jp]=1;
   var o={k:k,en:en,ja:jh,jl:jp.length,au:AUDIO_BASE+au,lid:l.id};WK[k]=o;
   (recentIds[l.id]?POOL.recent:POOL.all).push(o);
  })});
  return {started:started,n:Object.keys(WK).length};
 }
+// 英語の 音を カタカナに しただけか（子音の ならびを くらべる）
+var KC={"カ":"k","キ":"k","ク":"k","ケ":"k","コ":"k","ガ":"g","ギ":"g","グ":"g","ゲ":"g","ゴ":"g","サ":"s","シ":"s","ス":"s","セ":"s","ソ":"s","ザ":"z","ジ":"j","ズ":"z","ゼ":"z","ゾ":"z","タ":"t","チ":"c","ツ":"t","テ":"t","ト":"t","ダ":"d","ヂ":"j","ヅ":"z","デ":"d","ド":"d","ナ":"n","ニ":"n","ヌ":"n","ネ":"n","ノ":"n","ハ":"h","ヒ":"h","フ":"f","ヘ":"h","ホ":"h","バ":"b","ビ":"b","ブ":"b","ベ":"b","ボ":"b","パ":"p","ピ":"p","プ":"p","ペ":"p","ポ":"p","マ":"m","ミ":"m","ム":"m","メ":"m","モ":"m","ヤ":"y","ユ":"y","ヨ":"y","ラ":"r","リ":"r","ル":"r","レ":"r","ロ":"r","ワ":"w","ヲ":"w","ン":"n","ヴ":"b"};
+function kSk(t){var o="";for(var i=0;i<t.length;i++){var c=KC[t[i]];if(c)o+=c}return o.replace(/z/g,"s").replace(/j/g,"c")}
+var KEEP_JA={"トラ":1,"パン":1}; // 日本語として ふつうの カタカナ（外さない）
+function eSk(e){e=e.toLowerCase().replace(/tion/g,"sn").replace(/sion/g,"sn").replace(/tch/g,"c").replace(/dge/g,"c").replace(/g(?=e$)/g,"c").replace(/ph/g,"f").replace(/ck/g,"k").replace(/ch/g,"c").replace(/sh/g,"s").replace(/th/g,"s").replace(/qu/g,"kw").replace(/c(?=[eiy])/g,"s").replace(/c/g,"k").replace(/x/g,"ks").replace(/r(?![aeiouy])/g,"").replace(/l/g,"r").replace(/v/g,"b").replace(/w(?![aeiouy])/g,"").replace(/[zj]/g,function(m){return m==="z"?"s":"c"}).replace(/[aeiouy\W_]/g,"").replace(/(.)\1+/g,"$1");return e.replace(/s$/,"")}
+function lcs(a,b){var d=[],i,j;for(i=0;i<=a.length;i++){d[i]=[];for(j=0;j<=b.length;j++)d[i][j]=(i&&j)?(a[i-1]===b[j-1]?d[i-1][j-1]+1:Math.max(d[i-1][j],d[i][j-1])):0}return d[a.length][b.length]}
+function loanJa(jp,en){if(KEEP_JA[jp])return false;var runs=jp.match(/[ァ-ヺー]{2,}/g)||[];var es=eSk(en);if(!es)return false;
+ return runs.some(function(r){var ks=kSk(r).replace(/(.)\1+/g,"$1");if(!ks)return false;return [ks,ks.replace(/c/g,"t")].some(function(k2){var m=lcs(k2,es),q=2*m/(k2.length+es.length);return (k2[0]===es[0]&&q>=0.5)||q>=0.8})})}
 function pickWords(n){
  var r=shuf(POOL.recent).slice(0,Math.min(RECENT_N,n)),rest=shuf(POOL.all.concat(POOL.recent.filter(function(w){return r.indexOf(w)<0})));
  return r.concat(rest).slice(0,n).map(function(w){return w.k});
@@ -220,7 +229,7 @@ var BACK='<a class="back" href="../">‹ もどる</a>'; // はらぺこへ も�
 function h(html){app.innerHTML=html}
 function shuf(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
 function jsz(w){return w.jl<=2?.3:w.jl<=3?.26:w.jl<=4?.21:w.jl<=6?.16:.13}
-function esz(w){var n=w.en.length;return n<=4?.3:n<=6?.24:n<=8?.19:.16}
+function esz(w){var n=w.en.length;return n<=4?.3:n<=6?.24:n<=8?.19:n<=10?.16:.135}
 function pic(k){return WK[k].ja}
 function cardHTML(c,i){var w=WK[c.k];return '<button class="cd" data-i="'+i+'" aria-label="card"><div class="in"><div class="bk '+c.t+'"><span>'+(c.t==="p"?"いみ":"abc")+'</span></div>'+(c.t==="p"?'<div class="fr"><div class="mj" style="font-size:calc(var(--cw)*'+jsz(w)+')">'+w.ja+'</div></div>':'<div class="fr w"><div class="wd" style="font-size:calc(var(--cw)*'+esz(w)+')">'+escH(w.en)+'</div></div>')+'</div></button>'}
 var TIMERS=[];function later(f,ms){var t=setTimeout(f,ms);TIMERS.push(t);return t}
