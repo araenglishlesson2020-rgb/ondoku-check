@@ -13,7 +13,7 @@
 // fetch(POST {action:'rpc', fn, args}) で Apps Script の doPost（handleRpc_）に送る。
 (function(){
   var EXEC="https://script.google.com/macros/s/AKfycbxXxNHogj9Rs5oVNbGio-xJLOPy-jmix20MLfGuqf0gW7tkv5sC9EGQKDyD7icAWCg/exec";
-  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend","getMaster","weekRank","xmasOpen"];
+  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend","getMaster","weekRank","xmasOpen","oshoOpen"];
   function Runner(ok,ng){ this._ok=ok||null; this._ng=ng||null; }
   Runner.prototype.withSuccessHandler=function(f){ return new Runner(f,this._ng); };
   Runner.prototype.withFailureHandler=function(f){ return new Runner(this._ok,f); };
@@ -475,6 +475,9 @@
   .xmtile svg{width:74px;height:74px;flex:none}
   .xmtile b{display:block;font-size:19px;line-height:1.35}.xmtile span{font-size:13px;line-height:1.5;opacity:.9}
   .xmtile.lock svg{opacity:.8}
+  /* 🎍 お正月（2026-12-18） */
+  .ostile{background:linear-gradient(120deg,#8E0A20,#C8102E 55%,#E79A10);box-shadow:inset 0 0 0 3px #F6C445}
+  .ostile.lock{background:linear-gradient(120deg,#5B4A52,#7A5560 55%,#9A7A4A)}
   /* 👀 よみよみダッシュ */
   .dd-box-btn{background:linear-gradient(90deg,#ffb3d1,#ffd27a,#9fe3a8,#9fd3ff);color:#333 !important;border:none !important;font-weight:900;animation:ddGlow 2.4s ease-in-out infinite}
   @keyframes ddGlow{0%,100%{box-shadow:0 0 0 0 #ffd27a99}50%{box-shadow:0 0 0 8px #ffd27a33}}
@@ -675,6 +678,7 @@
       <div id="contBar"></div>
       <div id="pendBar"></div>
       <div id="xmBar"></div>
+      <div id="osBar"></div>
       <div class="sec-label" id="secLbl">📚 どっちを やる？</div>
       <div class="booktiles" id="bookbar"></div>
       <div class="jrwrap" id="jrbar"></div>
@@ -1683,6 +1687,15 @@
     if(!XM || !XM.show){ b.innerHTML=""; return; }
     b.innerHTML='<button class="xmtile'+(XM.open?'':' lock')+'" id="xmGo">'+XM_SANTA+'<span>'+(XM.open?'<b>🎄 はらぺこ クリスマス</b>みんなでも 1人でも あそべるよ！':'<b>🔒 はらぺこ クリスマス</b>もうすぐ ひらくよ。おたのしみに！')+'</span></button>';
     $("#xmGo").onclick=function(){ if(XM.open) location.href="xmas/"; else toastMsg("🎅 もうすぐ ひらくよ。おたのしみに！"); }; }
+  // ===== 🎍 お正月（2026-12-18 ひろみさん）：クリスマスが おわったら 同じ場所に 鍵つきで 出す → 1/1 から 全員。いつ・だれに 開けるかは サーバー（oshoOpen）=====
+  var OS=null, OS_USER=null;
+  var OS_PIC='<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="40" r="26" fill="#FFD25A"/><circle cx="50" cy="40" r="34" fill="none" stroke="#FFE9A0" stroke-width="3" opacity=".6"/><path d="M28 74l6-28h6l-4 28z" fill="#2E9C6A"/><path d="M45 74l5-38h6l-3 38z" fill="#2E9C6A"/><path d="M62 74l4-24h6l-2 24z" fill="#2E9C6A"/><path d="M31 46l3 -6 3 6zM48 36l5-8 3 8zM64 50l4-6 3 6z" fill="#BFE7C9"/><rect x="22" y="70" width="56" height="22" rx="6" fill="#B5772E"/><path d="M22 78h56M22 85h56" stroke="#7A4A1E" stroke-width="2.4"/><rect x="22" y="70" width="56" height="5" rx="2.5" fill="#C8102E"/></svg>';
+  function renderOsho(){ var b=$("#osBar"); if(!b) return;
+    if(!USER){ b.innerHTML=""; return; }
+    if(OS_USER!==USER){ OS_USER=USER; OS=null; var u=USER; try{ google.script.run.withSuccessHandler(function(x){ if(u===USER){ OS=x; renderOsho(); } }).withFailureHandler(function(){ if(u===OS_USER) OS_USER=null; }).oshoOpen(USER); }catch(e){} }
+    if(!OS || !OS.show){ b.innerHTML=""; return; }
+    b.innerHTML='<button class="xmtile ostile'+(OS.open?'':' lock')+'" id="osGo">'+OS_PIC+'<span>'+(OS.open?'<b>🎍 はらぺこ お正月</b>ひつじさんと えいご かるた！':'<b>🔒 はらぺこ お正月</b>1月1日から あそべるよ')+'</span></button>';
+    $("#osGo").onclick=function(){ if(OS.open) location.href="oshogatsu/"; else toastMsg("🔒 1月1日から あそべるよ。おたのしみに！"); }; }
   // 2026-12-16：ちょうちょの まま たまごに もどらない（ことみさん）→ 開きっぱなしだと なかまの「えらべる数」が 古いままで、4ひきめを えらぶ 画面が 出なかった
   var SYNC_AT=Date.now();
   function onList(){ var l=document.querySelector("#lessons"); return !!(USER && l && l.classList.contains("on")); }
@@ -2228,7 +2241,7 @@
     var box=$("#lessonList"); box.innerHTML="";
     $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
     renderGrowth(); if(USER && !GROWTH) fetchGrowth();
-    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions(); renderXmas();
+    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions(); renderXmas(); renderOsho();
     renderFoodBar();
     // 🎯ルーレットは廃止（2026-09-10 ひろみさん：その人に最適なものが出ない）→ かわりに「▶ つづきから」カード
     var qr=$("#rouletteBar"); if(qr) qr.innerHTML="";
