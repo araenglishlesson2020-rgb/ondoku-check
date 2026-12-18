@@ -358,6 +358,7 @@
   .overlay{position:fixed; inset:0; background:rgba(20,29,20,.55); display:none; align-items:center; justify-content:center; padding:24px; z-index:40}
   .overlay.on{display:flex; animation:fade .3s}
   .modal{background:var(--surface); border-radius:26px; padding:28px 24px; max-width:340px; width:100%; text-align:center; box-shadow:var(--shadow); font-family:var(--font-round)}
+  .modal{position:relative} .xclose{position:fixed; top:max(14px,env(safe-area-inset-top)); right:14px; z-index:50; box-shadow:0 3px 10px rgba(0,0,0,.25); border:3px solid #fff; background:#2E7D32; color:#fff; border-radius:999px; padding:8px 16px; font:900 17px var(--font-round); cursor:pointer} /* 12/18 ごちそう図鑑の とじる */
   .modal .big-fruit{font-size:62px}
   .modal h2{font-size:23px; margin:8px 0 2px}
   .modal .rstars{font-size:26px; letter-spacing:3px; margin:6px 0}
@@ -1466,6 +1467,11 @@
     $("#overlay").classList.add("on");
     m.querySelectorAll(".zk.on").forEach(function(z){ z.onclick=function(){ say(z.dataset.en); }; });
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); };
+    // 12/18 子どもが 戻りかたに 迷う→画面の 右上に いつも見える「✕ とじる」（図鑑が 長くても 見える・ほかの画面に かわったら 消える）
+    var ov=$("#overlay"), xb=document.createElement("button"); xb.className="xclose"; xb.id="xc"; xb.setAttribute("aria-label","とじる"); xb.textContent="✕ とじる"; ov.appendChild(xb);
+    var mo=new MutationObserver(function(){ if(!ov.classList.contains("on")||!m.querySelector("#ok")||m.querySelector("#ok").textContent!=="とじる"){ xb.remove(); mo.disconnect(); } });
+    mo.observe(ov,{attributes:true}); mo.observe(m,{childList:true});
+    xb.onclick=function(e){ e.stopPropagation(); ov.classList.remove("on"); };
   }
   function showFoodModal(f, after){
     var m=$("#modal");
