@@ -323,6 +323,8 @@ body[data-p=share] #app{display:flex;flex-direction:column;height:100dvh;gap:8px
 .kns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px;margin:0 auto}.kc{display:flex;align-items:center;gap:6px;background:rgba(10,16,70,.75);border:2px solid var(--gold);border-radius:18px;padding:6px 14px}.kc .av{height:56px}.kc b{color:var(--gold);font-size:30px}
 .demo .again{display:none}
 .snd{margin:4px auto 6px;background:rgba(10,16,70,.8);border:2px solid var(--gold);border-radius:16px;padding:8px 14px;color:#fff;font-weight:900;font-size:18px;text-align:center;max-width:420px}.snd small{display:block;font-size:13px;font-weight:700;opacity:.9;margin-top:2px}
+/* 12/18 せつめいは 見せるだけ：みほんの中は さわれない・もう1かい ボタンは 出さない */
+.demo #bx{pointer-events:none}.demo .hear,.demo .again{display:none!important}.demo .ptop{display:none}
 </style>
 </head>
 <body>
@@ -481,7 +483,7 @@ function vLobby(){var closed=ST.phase==="closed",K=kids(),ok=K.filter(function(p
   +(auto?"<p class='lead'>🎄 みんな じゅんび OK！ もうすぐ はじまるよ！</p>":LEAD&&!closed&&all&&(SOLO||TEACH||REC.Y)?btn("go","はじめる！"):"")))
  on("go",function(){return ctl("ex")});
  var r=app.querySelector("#rd");if(r)r.onclick=function(){ac();unlock();REC.Y=1;keep();SE.bell();talk(["ready"]);VIEW="";push();tick()}}
-// ブラックサンタ とうじょう → せつめい（先生が すすめるまで とまって まつ）→ れんしゅう 1もん → 先生が スタート → 3・2・1
+// ブラックサンタ とうじょう → せつめい（みほんが うごく・先生が すすめるまで まつ）→ 先生が スタート → 3・2・1（12/18 れんしゅうは なし）
 function vCome(){if(!TEACH)prep();if(paint("come"+key(),"<h1>ブラックサンタが きた！</h1><div class='mid'>"+en("I'm hungry! Give me your food!","おなか すいた！ ごちそうを よこせ！","bub")+im("bs_3","bsbig")+"</div>")){SE.snow();talk(["hungry"])}}
 var STEP={
  coop:["ブラックサンタを おいかえせ！","Let's protect our food!","protect",["きこえた ことばを <b>タップ</b>！","あたると 雪玉が とんで、<br>ブラックサンタが にげるよ"],function(){return"<span class='wd'>🔊 ham</span><i>➜</i>"+im("bs_0","ip")}],
@@ -494,8 +496,8 @@ function vEx(){var n=stepNo(),x=STEP[ST.step];if(!x)return;if(REC&&n>1&&fill())p
  // 12/18 みほんは 1つめ・2つめだけ。さいごの わけようは 題と 1行だけ → 先生が スタート（れんしゅう なし）
  if(n>1){if(paint("ex"+from()+LEAD,"<p class='pre'>さいごは</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],"わけあおう！")+"<div class='mid'><p class='lead big1'>みんなの ごちそうが テーブルに ならぶよ<br>🔊 きこえた ごちそうを <b>タップ</b>！<br>おなじ ごちそうが いくつ あっても<br><b>ぜんぶ</b> タップして もらえるよ</p><div class='tbl sm'>"+[1,5,10,7].map(function(f){return"<span class='dish'>"+fim(f)+"</span>"}).join("")+"</div></div>"+(LEAD?btn("go","スタート！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'"):WAITT))){SE.star();talkOnce("in"+ST.step,[x[2]])}
   on("go",function(){return ctl("go")});return}
- if(paint("ex"+from()+LEAD,"<p class='pre'>"+["まずは","つぎは"][n]+"</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],["ごちそうを まもろう！","3つ あつめよう！"][n])+"<div class='demo'><span class='dl'>👀 みほん</span><p class='lead ld' id='todo'></p><div class='play prc' id='bx'></div></div>"+(LEAD?btn("go","やってみよう！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'")+(TEACH||SOLO?"<button class='btn sub' id='skip'>れんしゅう なしで スタート</button>":""):"<p class='lead ld'>👀 みほんを みてね</p>"))){SE.star();talkOnce("in"+ST.step,[x[2]]);demo(n)}
- on("go",function(){return ctl("tr")});on("skip",function(){return ctl("go")})}
+ if(paint("ex"+from()+LEAD,"<p class='pre'>"+["まずは","つぎは"][n]+"</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],["ごちそうを まもろう！","3つ あつめよう！"][n])+"<div class='demo'><span class='dl'>👀 みほん</span><p class='lead ld' id='todo'></p><div class='play prc' id='bx'></div></div>"+(LEAD?btn("go","スタート！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'"):"<p class='lead ld'>👀 みほんを みてね</p>"))){SE.star();talkOnce("in"+ST.step,[x[2]]);demo(n)}
+ on("go",function(){return ctl("go")})} // 12/18 ひろみさん：せつめいは 見せるだけ（みほんの ボタンは さわれない）・れんしゅうは なし
 // みほん：光っている ところへ 指が うごいて 押す → 1回で おわり
 var DEMO=0,QUIET=0;
 (function(){var s0=say;say=function(w){if(!QUIET)s0(w)};Object.keys(SE).forEach(function(k){var f=SE[k];SE[k]=function(){if(!QUIET)f.apply(SE,arguments)}})})();
