@@ -299,6 +299,13 @@ body[data-p=tr] #app{gap:8px}.teach .prc .fcs{max-width:480px}.teach .prc .fc b{
 @media(max-height:740px){body[data-p=tr] .lead.ld{font-size:17px}body[data-p=tr] .steps span.now{width:40px;height:40px;font-size:21px}body[data-p=tr] .steps span{width:30px;height:30px;font-size:15px}.prc{gap:8px}.prc .en b{font-size:20px}.prc .fc b{min-height:1.2em}.pw{padding-bottom:30px}.prc .tbl{padding:10px 8px 18px}.prc .dish .fi{max-width:80px}}
 @media(min-width:900px){.prc .fcs{max-width:480px}.prc .fc b{min-height:1.6em}}
 .teach .prc{gap:6px}.teach .prc .fc .fi{max-width:110px}.who .cnt{text-align:center}
+/* みほん（12/18）*/
+.pre{margin:0;text-align:center;align-self:center;font-size:clamp(18px,4.6vw,24px);font-weight:900;color:var(--gold)}h1.st+.en{margin-top:0}
+.demo{position:relative;background:rgba(12,14,50,.55);border:3px dashed rgba(255,255,255,.55);border-radius:22px;padding:26px 10px 10px;width:100%;max-width:640px;margin:4px auto}
+.demo .dl{position:absolute;top:-15px;left:50%;translate:-50% 0;background:#fff;color:#14194a;border-radius:99px;padding:2px 14px;font-weight:900;font-size:16px;white-space:nowrap}
+.demo #bx{pointer-events:none}.demo .again{display:none}.demo .hint::after{display:none}.demo .lead.ld{margin:0 0 6px}
+.fing{position:fixed;left:0;top:0;font-size:54px;line-height:1;z-index:50;pointer-events:none;filter:drop-shadow(0 3px 4px rgba(0,0,40,.7));transition:opacity .3s}
+@media(max-height:740px){.demo{padding-top:20px}.demo .fc .fi{max-width:64px}.demo .fc small{display:none}.demo .en b{font-size:18px}.demo .pl{margin:0}.demo .fcs{gap:6px}}
 </style>
 </head>
 <body>
@@ -448,26 +455,37 @@ function sig(f){return LIST.map(f).join()}
 function chips(){return LIST.map(function(p){return"<span class='chip"+(p===REC?" me":"")+"'>"+av(p.c)+"</span>"}).join("")}
 
 function vLobby(){var closed=ST.phase==="closed";
- if(paint("lobby"+closed+LEAD+sig(function(p){return p.pid+p.c}),"<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>"+(closed?"じゅんび しているよ…":SOLO?"あいては コンピューターの ともだちだよ":"ツリーに "+LIST.length+"人 あつまったよ！"+(LIST.length<MINP?"<br>6人に たりない ぶんは コンピューターが 入るよ":"")+(LEAD&&!TEACH?"<br>みんな そろったら ボタンを おしてね":!TEACH?"<br>せんせいが はじめるまで まってね":""))+"</p>"+treeSvg(LIST,24)+"<div class='card'><ol class='how'><li>ごちそうを ねらう <b>ブラックサンタ</b>を、みんなで おいかえせ！</li><li><b>ごちそうダッシュ</b>で 3つ あつめよう！</li><li>ともだちと 1つ <b>こうかん</b>！</li><li>みんなで <b>Let's eat!</b></li></ol></div>"+(LEAD&&!closed?btn("go","はじめる！"):"")))
+ if(paint("lobby"+closed+LEAD+sig(function(p){return p.pid+p.c}),"<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>"+(closed?"じゅんび しているよ…":SOLO?"あいては コンピューターの ともだちだよ":"ツリーに "+LIST.length+"人 あつまったよ！"+(LIST.length<MINP?"<br>6人に たりない ぶんは コンピューターが 入るよ":"")+(LEAD&&!TEACH?"<br>みんな そろったら ボタンを おしてね":!TEACH?"<br>せんせいが はじめるまで まってね":""))+"</p>"+treeSvg(LIST,24)+(LEAD&&!closed?btn("go","はじめる！"):"")))
  on("go",function(){return ctl("ex")})}
 // ブラックサンタ とうじょう → せつめい（先生が すすめるまで とまって まつ）→ れんしゅう 1もん → 先生が スタート → 3・2・1
 function vCome(){if(!TEACH)prep();if(paint("come"+key(),"<h1>ブラックサンタが きた！</h1><div class='mid'>"+en("I'm hungry! Give me your food!","おなか すいた！ ごちそうを よこせ！","bub")+im("bs_3","bsbig")+"</div>")){SE.snow();talk(["hungry"])}}
 var STEP={
- coop:["おいかえせ！","Let's protect our food!","protect",["きこえた ことばを <b>タップ</b>！","あたると 雪玉が とんで、<br>ブラックサンタが にげるよ"],function(){return"<span class='wd'>🔊 ham</span><i>➜</i>"+im("bs_0","ip")}],
+ coop:["ブラックサンタを おいかえせ！","Let's protect our food!","protect",["きこえた ことばを <b>タップ</b>！","あたると 雪玉が とんで、<br>ブラックサンタが にげるよ"],function(){return"<span class='wd'>🔊 ham</span><i>➜</i>"+im("bs_0","ip")}],
  dash:["ごちそうダッシュ！","Let's get three!","getthree",["🔊 きいて ことばを つくろう<br>もじを <b>じゅんに タップ</b>！","1つ できると ごちそう <b>1つ</b><br>"+DASH+"びょうで <b>3つ</b> あつめよう"],function(){return"<span class='lt'>h</span><span class='lt'>a</span><span class='lt'>m</span><i>➜</i>"+fim(0)}],
  trade:["こうかん しよう！","Let's trade!","trade",["ともだちの ごちそうから<br><b>1つ えらんで</b> もらおう","じぶんの ごちそうも<br>1つ えらばれるよ"],function(){return im("pal_fox","ip")+fim(3)+"<i>⇄</i>"+fim(5)+im("pal_peng","ip")}],
  table:["みんなで わけよう！","Let's share!","share",["ごちそうを 1つ えらんで<br><b>テーブルに ならべよう</b>","そのあと みんなの ごちそうを<br><b>ぜんぶ もらえる</b>よ"],function(){return fim(1)+fim(5)+fim(10)+fim(7)}]};
 var ORD=["coop","dash","trade","table"];
 function stepNo(){return ORD.indexOf(ST.step||ST.phase)}
-function stepsHtml(){var n=stepNo();return"<div class='steps' aria-hidden='true'>"+ORD.map(function(_,i){return"<span class='"+(i<n?"done":i===n?"now":"")+"'>"+(i<n?"✓":i+1)+"</span>"}).join("<i></i>")+"</div>"}
-// せつめい：時間では すすまない。すすめるのは 先生（1人用は じぶん）
+// せつめい＝「まずは ◯◯！」＋ 指が うごいて やって見せる みほん（くりかえす）。時間では すすまない。すすめるのは 先生（1人用は じぶん）
 function vEx(){var n=stepNo(),x=STEP[ST.step];if(!x)return;if(REC&&n>1&&fill())push();
- if(paint("ex"+from()+LEAD,stepsHtml()+"<h1 class='st'>"+x[0]+"</h1>"+en(x[1],n?["","3つ あつめよう！","こうかん しよう！","わけあおう！"][n]:"ごちそうを まもろう！")+"<div class='pic'>"+x[4]()+"</div><ol class='todo'><li>"+x[3].join("</li><li>")+"</li></ol>"+(LEAD?btn("go","れんしゅう してみよう！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'")+(TEACH||SOLO?"<button class='btn sub' id='skip'>れんしゅう なしで スタート</button>":""):"<p class='lead ld'>👂 せんせいの おはなしを きいてね</p>"))){SE.star();talkOnce("in"+ST.step,[x[2]])}
+ if(paint("ex"+from()+LEAD,"<p class='pre'>"+["まずは","つぎは","つぎは","さいごは"][n]+"</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],["ごちそうを まもろう！","3つ あつめよう！","こうかん しよう！","わけあおう！"][n])+"<div class='demo'><span class='dl'>👀 みほん</span><p class='lead ld' id='todo'></p><div class='play prc' id='bx'></div></div>"+(LEAD?btn("go","やってみよう！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'")+(TEACH||SOLO?"<button class='btn sub' id='skip'>れんしゅう なしで スタート</button>":""):"<p class='lead ld'>👀 みほんを みてね</p>"))){SE.star();talkOnce("in"+ST.step,[x[2]]);demo(n)}
  on("go",function(){return ctl("tr")});on("skip",function(){return ctl("go")})}
+// みほん：光っている ところへ 指が うごいて 押す → できたら 少し まって もう1回。2回目からは 音なし
+var DEMO=0,QUIET=0;
+(function(){var s0=say;say=function(w){if(!QUIET)s0(w)};Object.keys(SE).forEach(function(k){var f=SE[k];SE[k]=function(){if(!QUIET)f.apply(SE,arguments)}})})();
+function demo(n){var id=++DEMO,loop=0,f=document.createElement("div");f.className="fing";f.textContent="👆";
+ function alive(){if(id===DEMO&&$(".demo #bx"))return true;f.remove();if(id===DEMO)QUIET=0;return false}
+ function start(){if(!alive())return;QUIET=loop++>0;prac(n,function(){});if(!f.parentNode)document.body.appendChild(f);var b=$("#bx").getBoundingClientRect();put(b.left+b.width/2,b.bottom+10,0);wait(1300)}
+ function put(x,y,ms){var t=(x-27)+"px "+(y-6)+"px";if(ms)f.animate([{translate:getComputedStyle(f).translate},{translate:t}],{duration:ms,easing:"ease-in-out"});f.style.translate=t}
+ function wait(ms){setTimeout(step,ms)}
+ function step(){if(!alive())return;if($("#bx .again")){f.style.opacity=0;setTimeout(function(){f.style.opacity=1;start()},3000);return}
+  var e=$("#bx .hint");if(!e){wait(400);return}var c=mid(e);put(c.x,c.y,750);
+  setTimeout(function(){if(!alive())return;f.animate([{scale:1},{scale:.8},{scale:1}],{duration:260});e.click();wait(1200)},800)}
+ setTimeout(start,2600)}
 // れんしゅう：時間も 点数も なし・おす ところが 光る。みんな おなじ ことば（ham）＝先生が「ham を タップ」と 言える。先生の 画面でも お手本が できる
 function kids(){return LIST.filter(function(p){return !p.bot})}
 function vTr(){var n=stepNo(),me=!!REC;
- if(paint("tr"+from(),stepsHtml()+"<h1 class='st'>れんしゅう</h1><p class='lead ld' id='todo'></p><div class='play prc' id='bx'></div><div id='pst'></div>"))prac(n,function(){if(me&&(REC.R||0)<=n){REC.R=n+1;keep();push()}});
+ if(paint("tr"+from(),"<h1 class='st'>れんしゅう</h1><p class='lead ld' id='todo'></p><div class='play prc' id='bx'></div><div id='pst'></div>"))prac(n,function(){if(me&&(REC.R||0)<=n){REC.R=n+1;keep();push()}});
  var K=kids(),ok=K.filter(function(p){return(p.R||0)>n}).length,all=ok>=K.length&&ok>0,h="";
  if(!SOLO)h="<div class='who'><b class='cnt"+(all?" all":"")+"'>"+(me&&(REC.R||0)>n&&!(LEAD&&all)?(LEAD?"ともだちを まってね":"せんせいを まってね")+"　"+ok+"／"+K.length+"人":all?"みんな できた！":K.length+"人の うち "+ok+"人 できた")+"</b><div class='chs'>"+K.map(function(p){var y=(p.R||0)>n;return"<span class='wh"+(y?" y":"")+(p===REC?" me":"")+"'>"+av(p.c)+"<i>"+(y?"✓":"…")+"</i></span>"}).join("")+"</div></div>";
  if(LEAD&&(all||TEACH))h+="<button class='btn"+(all?"":" sub")+"' id='go'>"+(all?"ほんばん スタート！":"まだの 子が いるよ（このまま スタート）")+"</button>"+(TEACH?"<button class='mini' id='back'>‹ せつめいに もどる</button>":"");
