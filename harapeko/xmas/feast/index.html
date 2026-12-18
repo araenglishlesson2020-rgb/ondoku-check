@@ -321,6 +321,7 @@ body[data-p=share] #app{display:flex;flex-direction:column;height:100dvh;gap:8px
 @media(min-width:560px){.sfld .fl{flex-basis:calc(16.6% - 6px)}.sfld.lots .fl{flex-basis:calc(12.5% - 6px)}}
 @media(max-height:740px){.sfld{padding:8px 6px 10px}.fl{flex-basis:calc(25% - 6px)}.sfld.lots .fl{flex-basis:calc(20% - 6px)}}
 .kns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;max-width:900px;margin:0 auto}.kc{display:flex;align-items:center;gap:6px;background:rgba(10,16,70,.75);border:2px solid var(--gold);border-radius:18px;padding:6px 14px}.kc .av{height:56px}.kc b{color:var(--gold);font-size:30px}
+.demo .again{display:none}
 </style>
 </head>
 <body>
@@ -486,7 +487,7 @@ function vEx(){var n=stepNo(),x=STEP[ST.step];if(!x)return;if(REC&&n>1&&fill())p
   on("go",function(){return ctl("go")});return}
  if(paint("ex"+from()+LEAD,"<p class='pre'>"+["まずは","つぎは"][n]+"</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],["ごちそうを まもろう！","3つ あつめよう！"][n])+"<div class='demo'><span class='dl'>👀 みほん</span><p class='lead ld' id='todo'></p><div class='play prc' id='bx'></div></div>"+(LEAD?btn("go","やってみよう！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'")+(TEACH||SOLO?"<button class='btn sub' id='skip'>れんしゅう なしで スタート</button>":""):"<p class='lead ld'>👀 みほんを みてね</p>"))){SE.star();talkOnce("in"+ST.step,[x[2]]);demo(n)}
  on("go",function(){return ctl("tr")});on("skip",function(){return ctl("go")})}
-// みほん：光っている ところへ 指が うごいて 押す → できたら 少し まって もう1回。2回目からは 音なし
+// みほん：光っている ところへ 指が うごいて 押す → 1回で おわり
 var DEMO=0,QUIET=0;
 (function(){var s0=say;say=function(w){if(!QUIET)s0(w)};Object.keys(SE).forEach(function(k){var f=SE[k];SE[k]=function(){if(!QUIET)f.apply(SE,arguments)}})})();
 function demo(n){var id=++DEMO,loop=0,f=document.createElement("div");f.className="fing";f.textContent="👆";
@@ -494,7 +495,7 @@ function demo(n){var id=++DEMO,loop=0,f=document.createElement("div");f.classNam
  function start(){if(!alive())return;QUIET=loop++>0;prac(n,function(){});if(!f.parentNode)document.body.appendChild(f);var b=$("#bx").getBoundingClientRect();put(b.left+b.width/2,b.bottom+10,0);wait(1300)}
  function put(x,y,ms){var t=(x-27)+"px "+(y-6)+"px";if(ms)f.animate([{translate:getComputedStyle(f).translate},{translate:t}],{duration:ms,easing:"ease-in-out"});f.style.translate=t}
  function wait(ms){setTimeout(step,ms)}
- function step(){if(!alive())return;if($("#bx .again")){f.style.opacity=0;setTimeout(function(){f.style.opacity=1;start()},3000);return}
+ function step(){if(!alive())return;if($("#bx .again")){f.remove();QUIET=0;return} // 12/18 みほんは 1回だけ（くりかえさない）
   var e=$("#bx .hint");if(!e){wait(400);return}var c=mid(e);put(c.x,c.y,750);
   setTimeout(function(){if(!alive())return;f.animate([{scale:1},{scale:.8},{scale:1}],{duration:260});e.click();wait(1200)},800)}
  setTimeout(start,2600)}
@@ -716,9 +717,14 @@ for(var an in ART){var pi=new Image();pi.src=ART[an]}
 try{USER=localStorage.getItem("nh2vocab_user")||null}catch(e){}
 var shut=function(t,m){paint("shut"+t,"<h1>"+t+"</h1><p class='lead'>"+m+"</p>"+treeSvg([],40)+BACK)};
 if(!USER)shut("🎄 はらぺこ クリスマス","はらぺこに 入ってから ひらいてね");
-else{shut("🎄 はらぺこ クリスマス","じゅんび しているよ…");twice(function(){return rpc("xmasOpen",[USER])}).then(function(x){if(!x||!x.open)return shut("🔒 もうすぐ ひらくよ","サンタさんが じゅんび中。おたのしみに！");
+else{// 12/18 前回の けっかを おぼえておき すぐ 画面を出す（うらで サーバーにも たしかめて、ちがったら 出しなおす）
+ var OK="hrpk_xf_open_"+USER,o0=ls(OK),done0="";
+ function show(x){var k=JSON.stringify({o:!!(x&&x.open),t:!!(x&&x.t)});if(k===done0)return;done0=k;if(!x||!x.open)return shut("🔒 もうすぐ ひらくよ","サンタさんが じゅんび中。おたのしみに！");
   if(TEACH)return sync().then(function(){loop();tick();setInterval(tick,120)});
-  if(SOLO||ROOM){vJoin();setInterval(tick,120)}else paint("home","<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>どっちで あそぶ？</p>"+treeSvg([],40)+"<a class='btn' href='?room=1'>みんなで あそぶ</a><p class='lead'>おなじ 時間に ひらいた 子と いっしょに（12人まで）</p><a class='btn sub' href='?solo=1'>1人で あそぶ</a>"+(x.t?"<a class='btn sub tb' href='?sensei=1'>🖥 先生の画面（画面共有用）</a><p class='lead'>先生の画面を ひらいている あいだは、<br>先生が おすまで 先に すすみません</p>":"")+BACK)}).catch(function(){shut("つながらなかったよ","もう1ど ひらいてね")})}
+  if(SOLO||ROOM){vJoin();setInterval(tick,120)}else paint("home","<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>どっちで あそぶ？</p>"+treeSvg([],40)+"<a class='btn' href='?room=1'>みんなで あそぶ</a><p class='lead'>おなじ 時間に ひらいた 子と いっしょに（12人まで）</p><a class='btn sub' href='?solo=1'>1人で あそぶ</a>"+(x.t?"<a class='btn sub tb' href='?sensei=1'>🖥 先生の画面（画面共有用）</a><p class='lead'>先生の画面を ひらいている あいだは、<br>先生が おすまで 先に すすみません</p>":"")+BACK)}
+ // すぐ出す（先生の画面だけは サーバーの 返事を まつ）
+ if(o0&&!TEACH)show(o0);else shut("🎄 はらぺこ クリスマス","じゅんび しているよ…");
+ twice(function(){return rpc("xmasOpen",[USER])}).then(function(x){ls(OK,{open:!!(x&&x.open),t:!!(x&&x.t)});VIEW=done0?VIEW:"";show(x)}).catch(function(){if(!done0)shut("つながらなかったよ","もう1ど ひらいてね")})}
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&(REC||TEACH))push()});
 window.__xm={units:units,fits:fits,st:function(){return{ST:ST,G:G,REC:REC,LIST:LIST,POOL:POOL,HEARTS:HEARTS,p:phase(),calls:calls,mine:mine,foodsOf:foodsOf}}};
 })();
