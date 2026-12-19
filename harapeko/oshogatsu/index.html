@@ -114,6 +114,32 @@ button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulat
 .back{display:block;width:max-content;margin:0 auto;padding:6px 16px;color:#fff;opacity:.9;font-size:18px;text-decoration:none}
 .lk{font-size:21px;text-align:center;line-height:1.8}
 @media (min-width:900px){#app{max-width:1100px}.box .n{font-size:38px}}
+/* iPad（Safari）で ふせた札の 中身が すけて見える ことが ある → 向きに たよらず 見えなくする（2026-12-19） */
+.cd .fr{visibility:hidden;transition:visibility 0s .14s}.cd.up .fr,.cd.got .fr{visibility:visible}
+.cd .bk{transition:visibility 0s .14s}.cd.up .bk,.cd.got .bk{visibility:hidden}.cd.gone .fr,.cd.gone .bk{visibility:hidden}
+/* なかまを えらぶ・さがす・じゃんけん（2026-12-19） */
+.q{font-size:clamp(24px,7vw,38px);font-weight:900;text-align:center;line-height:1.4;text-shadow:0 2px 6px rgba(10,12,50,.9),0 0 3px rgba(10,12,50,.9)}
+.q small{display:block;font-size:.58em;color:#FFE9B0}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:560px}
+.pk{background:var(--snow);color:var(--ink);border:4px solid var(--gold);border-radius:24px;padding:14px 4px 10px;box-shadow:0 6px 0 #C9A24E;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.pk:active{transform:translateY(4px);box-shadow:0 2px 0 #C9A24E}
+.pk .e{font-size:clamp(56px,18vw,104px);line-height:1.1}
+.pk b{font:700 clamp(15px,4.4vw,24px)/1.2 Andika,sans-serif;white-space:nowrap}
+.pk.hd .e{font-size:clamp(50px,16vw,96px)}
+.pk.sel{background:linear-gradient(180deg,#FFE27A,#FFB41F);border-color:#fff}
+.picks.done .pk:not(.sel){opacity:.35}.picks.done .pk{pointer-events:none}
+.duo{display:flex;align-items:center;justify-content:center;gap:clamp(12px,5vw,40px);width:100%}
+.duo .d{text-align:center;min-width:clamp(110px,32vw,190px);font-size:clamp(15px,4.2vw,22px)}
+.duo .i{font-size:clamp(52px,17vw,96px);line-height:1.15}
+.duo .h{display:grid;place-items:center;width:clamp(96px,29vw,160px);height:clamp(96px,29vw,160px);margin:6px auto 0;border-radius:50%;background:var(--snow);border:5px solid var(--gold);font-size:clamp(54px,17vw,92px);line-height:1}
+.duo .w .h{background:linear-gradient(180deg,#FFE27A,#FFB41F);border-color:#fff;box-shadow:0 0 26px #FFD54A}
+.duo i{font-style:normal;font-size:clamp(20px,6vw,34px);font-weight:900;color:var(--gold)}
+.fist .h span{animation:fist .66s ease-in-out infinite}
+@keyframes fist{50%{transform:translateY(-16%) rotate(-8deg)}}
+.chant{font:700 clamp(20px,6.2vw,36px)/1.5 Andika,sans-serif;text-align:center}
+.chant span{opacity:.4;display:inline-block;margin:0 .12em}.chant span.on{opacity:1;color:var(--gold);animation:pop .3s both}
+.look{animation:look 1.6s ease-in-out infinite}@keyframes look{0%,100%{transform:translateX(-18px)}50%{transform:translateX(18px)}}
+.sub{display:block;margin:0 auto;padding:10px 20px;border-radius:18px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.5);font-size:19px}
 </style>
 </head>
 <body>
@@ -223,7 +249,7 @@ function url(k){return WK[k]?WK[k].au:"snd/"+k+".mp3"}
 function pre(k){if(BLOB[k])return;BLOB[k]=url(k);fetch(url(k)).then(function(r){return r.ok?r.blob():null}).then(function(b){if(b)BLOB[k]=URL.createObjectURL(b)}).catch(function(){})}
 function play(k){try{WP.pause();WP.src=BLOB[k]||url(k);WP.currentTime=0;var p=WP.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}
 function say(w){play(w)}
-["ready","great","nice","happy"].forEach(pre);
+["great","nice","happy","j_chant","j_rock","j_scissors","j_paper","j_tie","j_first","j_second","j_friend"].forEach(pre);
 
 // ===== べんり =====
 var app=document.getElementById("app");
@@ -239,9 +265,122 @@ var TIMERS=[];function later(f,ms){var t=setTimeout(f,ms);TIMERS.push(t);return 
 function clearAll(){TIMERS.forEach(clearTimeout);TIMERS=[]}
 function banner(t,ms){var b=document.createElement("div");b.className="ban";b.innerHTML=t;document.body.appendChild(b);setTimeout(function(){b.remove()},ms||1000)}
 
+// ===== 相手：おともだち（いれば）／ひつじさん（いなければ）（2026-12-19 ひろみさん）=====
+// サーバーの oshoPlay に「じゃんけんの手 J」と「めくった札 M」を わたし合う。盤は 2人とも 同じ。名前は 出さない（なかまの 絵だけ）
+var FIND_SEC=20;        // おともだちを さがす 時間（びょう）→ いなければ ひつじさん
+var JAN_SEC=15;         // じゃんけんを えらばない とき かわりに えらぶまで（びょう）
+var GONE_SEC=20;        // おともだちの 通信が とぎれてから ひつじさんが かわるまで（びょう）
+var IDLE_SEC=60;        // おともだちが めくらない とき ひつじさんが かわるまで（びょう）
+var SHEEP={net:false,icon:CPU_ICON,name:CPU_NAME},OPP=SHEEP,NET=null,FIND=null;
+var MYI="🙂";
+function ic(e){return '<span class="ic" style="text-align:center;line-height:1.1">'+e+'</span>'}
+function rid(){return Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6)}
+var DV=ls("hrpk_os_dv");if(!DV){DV=rid();ls("hrpk_os_dv",DV)}
+function netWait(){return !!NET&&!!NET.want} // いま 相手を まっているか
+function netSend(n){
+ if(!n||n.dead)return;if(n.fl){n.dirty=1;return}
+ clearTimeout(n.tm);n.fl=1;n.dirty=0;
+ late(rpc("oshoPlay",[USER,{pid:n.pid,r:n.r,J:n.J,M:n.M,x:n.x}]),9).then(function(r){
+  if(r&&r.error)throw new Error(r.error);n.ok=Date.now();n.fl=0;
+  var o=r.o;if(o.J.length>n.oJ.length)n.oJ=o.J;if(o.M.length>n.oM.length)n.oM=o.M;n.age=o.age;if(o.x)n.ox=1;
+  if(n.close&&!n.dirty){n.dead=1;return}
+  netCheck(n);
+ }).catch(function(){n.fl=0;netCheck(n)}).then(function(){if(!n.dead)n.tm=setTimeout(function(){netSend(n)},n.dirty?0:n===NET&&netWait()?1200:3500)});
+}
+// とどいた 手・札を つかう／いなくなったら ひつじさんに かわる
+function netCheck(n){
+ if(n!==NET||n.close)return;var w=n.want;
+ if(w&&w.f()){n.want=null;w.ok();return}
+ if(n.oM.length>n.used)return; // とどいた 札を まだ めくっている とちゅう
+ var lost=n.ox||n.age>GONE_SEC*1000||Date.now()-n.ok>GONE_SEC*1000+5000||(w&&Date.now()-w.at>IDLE_SEC*1000);
+ if(lost)netLost();
+}
+function netWant(f,ok,no){var n=NET;n.want={f:f,ok:ok,no:no,at:Date.now()};if(f()){n.want=null;ok();return}netSend(n)}
+function netEnd(x){var n=NET;NET=null;if(!n||n.dead)return;n.close=1;if(x)n.x=1;netSend(n);setTimeout(function(){n.dead=1},20000)}
+function netLost(){
+ var w=NET&&NET.want;netEnd(1);OPP=SHEEP;banner(CPU_ICON+" "+CPU_NAME+"が かわるよ！",1800);
+ var c=$("#cp");if(c){c.querySelector(".av").innerHTML=OPP.icon;c.querySelector("small").textContent=OPP.name;$("#rf .ic").outerHTML=OPP.icon;if(G&&G.turn==="cpu")setTurn("cpu",true,true)}
+ var oi=$("#oi");if(oi){oi.innerHTML=OPP.icon;$("#on").textContent=OPP.name}
+ if(w)w.no();
+}
+addEventListener("pagehide",function(){var n=NET,a=n?{pid:n.pid,r:n.r,J:n.J,M:n.M,x:1}:FIND?{pid:FIND.pid}:null;if(a&&USER)try{fetch(EXEC,{method:"POST",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"rpc",fn:"oshoPlay",args:[USER,a]})}).catch(function(){})}catch(e){}});
+addEventListener("pageshow",function(e){if(e.persisted)location.reload()});
+
+// ===== がめん：じぶんの なかまを えらぶ（3びきから 1ぴき）=====
+// はらぺこ「なかまのもり」で あつめた なかま。3びきに たりない子は はじめの なかまで うめる
+var STARTER=[{e:"🐰",en:"Rabbit"},{e:"🐸",en:"Frog"},{e:"🐢",en:"Turtle"}];
+function three(){
+ var c=ls("nh2vocab_comp_"+USER),l=shuf(((c&&c.list)||[]).filter(function(a){return a&&a.e})).slice(0,3);
+ STARTER.forEach(function(a){if(l.length<3&&!l.some(function(b){return b.e===a.e}))l.push(a)});return shuf(l);
+}
+function choose(){
+ clearAll();netEnd(1);OPP=SHEEP;G=null;var l=three();
+ h('<div class="scr"><div class="mid"><div class="q">どの なかまで あそぶ？<small>1ぴき えらんでね</small></div>'+
+  '<div class="picks">'+l.map(function(a,i){return '<button class="pk" data-n="'+i+'"><span class="e">'+escH(a.e)+'</span><b>'+escH(a.en||"")+'</b></button>'}).join("")+'</div></div></div>');
+ app.querySelectorAll(".pk").forEach(function(b){b.onclick=function(){
+  unlock();MYI=l[+b.dataset.n].e;b.classList.add("sel");b.parentNode.classList.add("done");SE.match();later(find,600)}});
+}
+
+// ===== がめん：おともだちを さがす =====
+function find(){
+ clearAll();var F=FIND={pid:rid(),on:true},t0=Date.now();
+ h('<div class="scr"><div class="mid"><div class="big look">'+MYI+'</div><div class="q">おともだちを<br>さがして いるよ…<small>いなければ '+CPU_NAME+'と あそぼう</small></div></div>'+
+  '<button class="sub" id="sh">'+CPU_ICON+' '+CPU_NAME+'と あそぶ</button></div>');
+ var W=Object.keys(WK),Rk=POOL.recent.map(function(w){return w.k});
+ function ask(q){return late(rpc("oshoPlay",[USER,q?{pid:F.pid,dv:DV,q:1,c:MYI,W:W,R:Rk}:{pid:F.pid}]),9)}
+ function met(r){F.on=false;FIND=null;var i=r.room.p.indexOf(F.pid);
+  NET={pid:F.pid,r:r.room.id,J:[],M:[],x:0,oJ:[],oM:[],used:0,age:0,ok:Date.now(),room:r.room};OPP={net:true,icon:ic(escH(r.room.c[1-i])),name:"おともだち"};netSend(NET);janken()}
+ function sheep(){F.on=false;FIND=null;OPP=SHEEP;janken()}
+ function loop(){if(!F.on)return;
+  ask(1).then(function(r){if(F.on&&r&&r.room)met(r)}).catch(function(){}).then(function(){if(!F.on)return;
+   if(Date.now()-t0>FIND_SEC*1000){ // さいごに もう1ど たしかめる（ちょうど 組めた ときに すれちがわない）
+    ask(0).then(function(r){if(F.on)(r&&r.room)?met(r):sheep()}).catch(function(){if(F.on)sheep()});return}
+   later(loop,1500)})}
+ $("#sh").onclick=function(){unlock();if(!F.on)return;ask(0).then(function(r){if(r&&r.room)rpc("oshoPlay",[USER,{pid:F.pid,r:r.room.id,x:1}]).catch(function(){})}).catch(function(){});sheep()};
+ loop();
+}
+
+// ===== がめん：じゃんけん（英語）：かった方が さき =====
+var HANDS=[{e:"✊",en:"rock"},{e:"✌️",en:"scissors"},{e:"✋",en:"paper"}];
+var CHANT=[["Rock,",220],["scissors,",860],["paper,",1740],["one,",2440],["two,",3100],["three!",3770]],REVEAL_MS=3950; // 声（snd/j_chant.mp3）に 合わせた 時こく
+function duo(a,b,cls){return '<div class="duo"><div class="d" id="dm"><div class="i">'+MYI+'</div>あなた'+(a?'<div class="h"><span>'+a+'</span></div>':'')+'</div><i>vs</i><div class="d" id="dop"><div class="i" id="oi">'+OPP.icon+'</div><span id="on">'+OPP.name+'</span>'+(b?'<div class="h"><span>'+b+'</span></div>':'')+'</div></div>'}
+function janken(){
+ clearAll();var n=0;
+ if(OPP.net)play("j_friend");
+ function ask(){
+  var done=false;
+  h('<div class="scr"><div class="mid">'+duo()+'<div class="q"><span id="jt">じゃんけんを しよう！</span><small>かった ほうが さきに めくるよ</small></div>'+
+   '<div class="picks">'+HANDS.map(function(x,i){return '<button class="pk hd" data-n="'+i+'"><span class="e">'+x.e+'</span><b>'+x.en+'</b></button>'}).join("")+'</div></div></div>');
+  function pick(i){if(done)return;done=true;var b=app.querySelector('.pk[data-n="'+i+'"]');b.classList.add("sel");b.parentNode.classList.add("done");play("j_"+HANDS[i].en);
+   var cpu=function(){later(function(){reveal(i,Math.floor(Math.random()*3))},900)};
+   if(!OPP.net)return cpu();
+   NET.J.push(i);$("#jt").textContent="おともだちを まっているよ…";var k=n;
+   var t=Date.now();netWant(function(){return NET&&NET.oJ.length>k},function(){var v=NET.oJ[k];later(function(){reveal(i,v)},Math.max(0,900-(Date.now()-t)))},cpu)}
+  app.querySelectorAll(".pk").forEach(function(b){b.onclick=function(){unlock();pick(+b.dataset.n)}});
+  later(function(){pick(Math.floor(Math.random()*3))},JAN_SEC*1000);
+ }
+ function reveal(a,b){
+  n++;clearAll();
+  h('<div class="scr"><div class="mid">'+duo("✊","✊")+'<div class="chant">'+CHANT.map(function(c,i){return (i===3?"<br>":"")+"<span>"+c[0]+"</span>"}).join(" ")+'</div><div class="q" id="jr" style="min-height:2.6em"></div></div></div>');
+  var d=$(".duo"),sp=app.querySelectorAll(".chant span");d.classList.add("fist");play("j_chant");
+  CHANT.forEach(function(c,i){later(function(){sp[i].classList.add("on")},c[1])});
+  later(function(){
+   d.classList.remove("fist");var hs=d.querySelectorAll(".h span");hs[0].textContent=HANDS[a].e;hs[1].textContent=HANDS[b].e;
+   var r=(b-a+3)%3; // ✊0 ✌️1 ✋2：自分の つぎの 番号に かつ
+   later(function(){
+    if(r===0){$("#jr").innerHTML="あいこ！<small>もう1かい！</small>";play("j_tie");later(ask,2700);return}
+    var me=r===1;$(me?"#dm":"#dop").classList.add("w");(me?SE.match:SE.tcpu)();
+    $("#jr").innerHTML=me?"🎉 かった！<small>あなたが さき！</small>":OPP.name+"が さき！";
+    later(function(){play(me?"j_first":"j_second")},350);later(function(){start(me?"me":"cpu")},me?3000:2400);
+   },450);
+  },REVEAL_MS);
+ }
+ ask();
+}
+
 // ===== がめん：タイトル =====
 function title(){
- clearAll();
+ clearAll();netEnd(1);
  h('<div class="scr"><div class="mid">'+
   '<div class="big">🎍</div>'+
   '<h1><span class="k">はらぺこ お<ruby>正月<rt>しょうがつ</rt></ruby></span>えいご かるた</h1>'+
@@ -256,12 +395,12 @@ function how(){
  clearAll();
  h('<div class="scr"><div class="how">'+
   '<div class="ln"><b style="color:var(--gold)">いみの ふだ</b>と <b style="color:var(--gold)">えいごの ふだ</b>を<br>1まいずつ めくろう</div>'+
-  '<div class="ln">'+CPU_ICON+' '+CPU_NAME+'と こうたいで。<br>いみと えいごが あえば とれる！<br>とれたら もう1かい！</div></div>'+
+  '<div class="ln">'+'おともだちか '+CPU_ICON+CPU_NAME+'と こうたいで。<br>いみと えいごが あえば とれる！<br>とれたら もう1かい！</div></div>'+
   '<div class="mid"><div class="demo" id="demo">'+
    (function(){var d=pickWords(2);DEMO=d;return [{k:d[0],t:"p"},{k:d[1],t:"p"},{k:d[1],t:"w"},{k:d[0],t:"w"}].map(cardHTML).join("")})()+
    '<div id="fin">👆</div></div></div>'+
   '<button class="btn gold" id="st">スタート！</button></div>');
- $("#st").onclick=function(){unlock();countdown()};
+ $("#st").onclick=function(){unlock();choose()};
  var demo=$("#demo"),fin=$("#fin"),cds=demo.querySelectorAll(".cd"),loop=0;
  function to(i){var r=cds[i].getBoundingClientRect(),d=demo.getBoundingClientRect();fin.style.transform="translate("+(r.left-d.left+r.width*.45)+"px,"+(r.top-d.top+r.height*.5)+"px)"}
  function tapc(i,k){fin.classList.remove("tap");void fin.offsetWidth;fin.classList.add("tap");cds[i].classList.add("up");SE.flip();if(loop===0)say(k)}
@@ -277,29 +416,23 @@ function how(){
  later(run,300);
 }
 
-// ===== 3・2・1 =====
-function countdown(){
- clearAll();
- var o=document.createElement("div");o.id="cnt";document.body.appendChild(o);
- var n=3;play("ready");
- function step(){if(n>0){o.innerHTML="<b>"+n+"</b>";SE.beep();n--;later(step,750)}else{o.remove();SE.go();start()}}
- step();
-}
-
 // ===== あそぶ（1つの盤を こうたいで めくる）=====
 var G=null;
-function newCards(){var ks=pickWords(PAIRS);function mk(t){return shuf(ks).map(function(k){return {k:k,t:t,s:"down"}})}return mk("p").concat(mk("w"))}
-function start(){
- G={cards:newCards(),turn:"me",open:[],busy:false,on:true,mem:{},me:{score:0,taken:[]},cpu:{score:0,taken:[]}};
+function newCards(){
+ if(NET&&OPP.net){var f=function(t){return function(k){return {k:k,t:t,s:"down"}}};return NET.room.P.map(f("p")).concat(NET.room.W.map(f("w")))} // おともだちと 同じ 盤
+ var ks=pickWords(PAIRS);function mk(t){return shuf(ks).map(function(k){return {k:k,t:t,s:"down"}})}return mk("p").concat(mk("w"))}
+function start(first){
+ clearAll();
+ G={cards:newCards(),turn:first,open:[],busy:false,on:true,mem:{},me:{score:0,taken:[]},cpu:{score:0,taken:[]}};
  h('<div class="scr" style="gap:8px">'+
-  '<div class="top"><div class="box" id="me"><span class="av">🙂</span><div><small>あなた</small><span class="n" id="ms">0</span></div></div>'+
-  '<div class="box" id="cp"><span class="av">'+CPU_ICON+'</span><div><small>'+CPU_NAME+'</small><span class="n" id="cs">0</span></div></div></div>'+
+  '<div class="top"><div class="box" id="me"><span class="av">'+ic(MYI)+'</span><div><small>あなた</small><span class="n" id="ms">0</span></div></div>'+
+  '<div class="box" id="cp"><span class="av">'+OPP.icon+'</span><div><small>'+OPP.name+'</small><span class="n" id="cs">0</span></div></div></div>'+
   '<div id="turn"></div>'+
-  '<div id="board"><div id="grid"></div><div id="rf">'+CPU_ICON+'<b id="bub"></b></div></div>'+
+  '<div id="board"><div id="grid"></div><div id="rf">'+OPP.icon+'<b id="bub"></b></div></div>'+
   '<div class="pile" id="pile"><span class="lb">とった<br>カード</span></div></div>');
  var g=$("#grid"),hp=G.cards.map(cardHTML);g.innerHTML='<div class="grp p">'+hp.slice(0,PAIRS).join("")+'</div><div class="grp w">'+hp.slice(PAIRS).join("")+'</div>';
  g.querySelectorAll(".cd").forEach(function(el){el.onclick=function(){tapCard(+el.dataset.i)}});
- fit();setTurn("me");
+ fit();setTurn(first);
 }
 function fit(){
  var b=$("#board"),g=$("#grid");if(!b||!g)return;
@@ -311,13 +444,14 @@ function fit(){
 }
 addEventListener("resize",fit);
 function cel(i){return $('#grid .cd[data-i="'+i+'"]')}
-function setTurn(t,quiet){
- G.turn=t;if(!quiet){var b=document.createElement("div");b.className="tban "+t;b.innerHTML=t==="me"?"🙂 あなたの ばん！":CPU_ICON+" "+CPU_NAME+"の ばん";document.body.appendChild(b);setTimeout(function(){b.remove()},1150);(t==="me"?SE.tme:SE.tcpu)()}var tn=$("#turn"),me=$("#me"),cp=$("#cp");
+function setTurn(t,quiet,keep){
+ G.turn=t;if(!quiet){var b=document.createElement("div");b.className="tban "+t;b.innerHTML=t==="me"?MYI+" あなたの ばん！":OPP.icon+" "+OPP.name+"の ばん";document.body.appendChild(b);setTimeout(function(){b.remove()},1150);(t==="me"?SE.tme:SE.tcpu)()}var tn=$("#turn"),me=$("#me"),cp=$("#cp");
  me.classList.toggle("on",t==="me");cp.classList.toggle("on",t==="cpu");
- tn.className=t;tn.innerHTML=t==="me"?"🙂 あなたの ばん！":CPU_ICON+" "+CPU_NAME+"の ばん <small style=\"font-size:.65em\">まってね</small>";
+ tn.className=t;tn.innerHTML=t==="me"?MYI+" あなたの ばん！":OPP.icon+" "+OPP.name+"の ばん <small style=\"font-size:.65em\">まってね</small>";
  $("#grid").classList.toggle("wait",t!=="me");
  var rf=$("#rf");if(t!=="cpu")rf.classList.remove("show");
- if(t==="cpu"){G.cpuSaid=false;later(cpuTurn,CPU_THINK_MS)}
+ if(t==="me"&&OPP.net){var mv=NET&&NET.M.length;later(function(){if(G&&G.on&&G.turn==="me"&&NET&&NET.M.length===mv)banner(MYI+" あなたの ばんだよ！",1600)},20000)}
+ if(t==="cpu"&&!keep){G.cpuSaid=false;later(cpuTurn,OPP.net?600:CPU_THINK_MS)}
 }
 function seeCard(i){var c=G.cards[i];if(Math.random()<CPU_MEMORY)G.mem[i]=c.k}
 function dimSame(){var o=G.open.length===1?G.cards[G.open[0]].t:null;G.cards.forEach(function(c,i){var e=cel(i);if(e)e.classList.toggle("dim",!!o&&c.s==="down"&&c.t===o)})}
@@ -328,15 +462,15 @@ function judge(who){
  if(a.k===b.k){
   later(function(){
    a.s=b.s="got";G.open=[];dimSame();delete G.mem[ia];delete G.mem[ib];
-   cel(ia).classList.add("got");cel(ib).classList.add("got");SE.match();if(who==="cpu")bubble("やった！",1200);
+   cel(ia).classList.add("got");cel(ib).classList.add("got");SE.match();if(who==="cpu"&&!OPP.net)bubble("やった！",1200);
    var P=G[who];P.score++;P.taken.push(a.k);
    later(function(){say(a.k)},450);
    later(function(){flyTo(ia,a.k,who,true);flyTo(ib,a.k,who,false);var x=cel(ia),y=cel(ib);if(x)x.classList.add("gone");if(y)y.classList.add("gone")},700);
    if(G.cards.every(function(c){return c.s==="got"})){G.on=false;later(finish,1500);return}
-   later(function(){banner("✨ もう1かい！",800);G.busy=false;if(who==="cpu")later(cpuTurn,CPU_THINK_MS)},1200);
+   later(function(){banner("✨ もう1かい！",800);G.busy=false;if(who==="cpu")later(cpuTurn,OPP.net?600:CPU_THINK_MS)},1200);
   },who==="cpu"?900:350);
  }else{
-  if(who==="cpu")later(function(){bubble("あれれ？",1100)},300);
+  if(who==="cpu"&&!OPP.net)later(function(){bubble("あれれ？",1100)},300);
   later(function(){
    SE.no();[ia,ib].forEach(function(i){G.cards[i].s="down";cel(i).classList.remove("up")});G.open=[];dimSame();
    later(function(){G.busy=false;setTurn(who==="me"?"cpu":"me")},400);
@@ -345,7 +479,7 @@ function judge(who){
 }
 function tapCard(i){
  if(!G||!G.on||G.turn!=="me"||G.busy)return;var c=G.cards[i];if(c.s!=="down")return;
- if(G.open.length===1&&G.cards[G.open[0]].t===c.t)return;flip(i);if(G.open.length===2)judge("me");else SE.flip();
+ if(G.open.length===1&&G.cards[G.open[0]].t===c.t)return;if(NET&&OPP.net){NET.M.push(i);netSend(NET)}flip(i);if(G.open.length===2)judge("me");else SE.flip();
 }
 // ひつじさん：🐑が 盤の上を うごいて 1まいずつ めくる
 function cpuPick(){
@@ -362,14 +496,25 @@ function cpuSecond(a){
  if(!unk.length)unk=left;return unk[Math.floor(Math.random()*unk.length)];
 }
 function moveRF(i){var rf=$("#rf"),b=$("#board").getBoundingClientRect(),r=cel(i).getBoundingClientRect();rf.classList.add("show");rf.style.transform="translate("+(r.left-b.left+r.width-rf.offsetWidth*.75)+"px,"+(r.top-b.top+r.height-rf.offsetHeight*.75)+"px)"}
+// 相手の つぎの 1まい：ひつじさん＝考える／おともだち＝とどくまで まつ（いなくなったら ひつじさんが つづける）
+function oppPick(a,cb){
+ var cpu=function(){cb(a==null?cpuPick():cpuSecond(a))};
+ if(!OPP.net||!NET)return cpu();
+ netWant(function(){return NET&&NET.oM.length>NET.used},function(){
+  var i=NET.oM[NET.used++],c=G.cards[i];
+  if(!c||c.s!=="down"||(a!=null&&c.t===G.cards[a].t)){netLost();return cpu()}
+  cb(i)},cpu);
+}
 function cpuTurn(){
- if(!G||!G.on||G.turn!=="cpu"||G.busy)return;G.busy=true;
- var a=cpuPick();moveRF(a);if(!G.cpuSaid){G.cpuSaid=true;bubble("メェ〜",900)}
- later(function(){if(!G.on)return;tapFx();flip(a);SE.flip();
-  later(function(){if(!G.on)return;var b=cpuSecond(a);moveRF(b);
-   later(function(){if(!G.on)return;tapFx();flip(b);G.busy=false;judge("cpu")},CPU_FLIP_MS);
-  },CPU_FLIP_MS*.6);
- },CPU_FLIP_MS);
+ if(!G||!G.on||G.turn!=="cpu"||G.busy)return;G.busy=true;var g=G,live=function(){return G===g&&g.on};
+ oppPick(null,function(a){if(!live())return;
+  moveRF(a);if(!G.cpuSaid&&!OPP.net){G.cpuSaid=true;bubble("メェ〜",900)}
+  later(function(){if(!live())return;tapFx();flip(a);SE.flip();
+   later(function(){if(!live())return;oppPick(a,function(b){if(!live())return;moveRF(b);
+    later(function(){if(!live())return;tapFx();flip(b);G.busy=false;judge("cpu")},OPP.net?600:CPU_FLIP_MS);
+   })},OPP.net?300:CPU_FLIP_MS*.6);
+  },OPP.net?600:CPU_FLIP_MS);
+ });
 }
 function bubble(t,ms){var b=$("#bub");if(!b)return;b.textContent=t;b.classList.add("on");clearTimeout(bubble.t);bubble.t=setTimeout(function(){b.classList.remove("on")},ms||1100)}
 function tapFx(){var rf=$("#rf");rf.classList.remove("tap");void rf.offsetWidth;rf.classList.add("tap")}
@@ -382,7 +527,7 @@ function flyTo(i,k,who,main){
   if(who!=="me")return;var p=$("#pile");if(p){var ch=document.createElement("span");ch.className="chip";ch.innerHTML='<b>'+escH(WK[k].en)+'</b>';p.insertBefore(ch,p.children[1]||null)}},600);
 }
 function finish(){
- clearAll();SE.end();play("happy");banner("🎍 おしまい！",1400);
+ clearAll();netEnd();SE.end();play("happy");banner("🎍 おしまい！",1400);
  later(result,1700);
 }
 
@@ -391,16 +536,16 @@ function result(){
  var me=G.me.score,cp=G.cpu.score,win=me>cp,draw=me===cp;
  var seen={},list=G.me.taken.filter(function(k){if(seen[k])return false;return seen[k]=true});
  h('<div class="scr">'+
-  '<div class="res">'+me+'くみ とれた！<small>'+(win?"🎉 あなたの かち！":draw?"🤝 ひきわけ！":CPU_NAME+"の かち… つぎは かてるかな？")+'</small></div>'+
-  '<div class="vs"><div class="p'+(win?" win":"")+'"><div class="av">🙂</div>あなた<b>'+me+'</b></div><i>vs</i><div class="p'+(cp>me?" win":"")+'"><div class="av">'+CPU_ICON+'</div>'+CPU_NAME+'<b>'+cp+'</b></div></div>'+
+  '<div class="res">'+me+'くみ とれた！<small>'+(win?"🎉 あなたの かち！":draw?"🤝 ひきわけ！":OPP.name+"の かち… つぎは かてるかな？")+'</small></div>'+
+  '<div class="vs"><div class="p'+(win?" win":"")+'"><div class="av">'+ic(MYI)+'</div>あなた<b>'+me+'</b></div><i>vs</i><div class="p'+(cp>me?" win":"")+'"><div class="av">'+OPP.icon+'</div>'+OPP.name+'<b>'+cp+'</b></div></div>'+
   (list.length?'<div class="hint">🔊 タップすると きこえるよ</div>':'')+
   '<div class="gl">'+list.map(function(k){return '<button class="wc" data-k="'+k+'"><b>'+escH(WK[k].en)+'</b><span class="mj2">'+pic(k)+'</span></button>'}).join("")+'</div>'+
   '<button class="btn" id="again">もう1かい</button>'+BACK+'</div>');
  app.querySelectorAll(".wc").forEach(function(b){b.onclick=function(){say(b.dataset.k)}});
- $("#again").onclick=function(){unlock();countdown()};
+ $("#again").onclick=function(){unlock();choose()};
  later(function(){play(win?"great":"nice")},300);
 }
-window.__G=function(){return G};
+window.__G=function(){return G};window.__N=function(){return {net:NET,opp:OPP.name}};
 
 // ===== 🔒 ひらいているか サーバーに たしかめる（2026-12-18・クリスマスと 同じ しくみ：oshoOpen）=====
 // 12/25 21:00〜 鍵つき → 1/1 0:00〜 全員 → 1/8 0:00 で おしまい（日にちは サーバーの OSHO_… で 変える）

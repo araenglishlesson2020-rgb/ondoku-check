@@ -1694,7 +1694,7 @@
     if(!USER){ b.innerHTML=""; return; }
     if(OS_USER!==USER){ OS_USER=USER; OS=null; var u=USER; try{ google.script.run.withSuccessHandler(function(x){ if(u===USER){ OS=x; renderOsho(); } }).withFailureHandler(function(){ if(u===OS_USER) OS_USER=null; }).oshoOpen(USER); }catch(e){} }
     if(!OS || !OS.show){ b.innerHTML=""; return; }
-    b.innerHTML='<button class="xmtile ostile'+(OS.open?'':' lock')+'" id="osGo">'+OS_PIC+'<span>'+(OS.open?'<b>🎍 はらぺこ お正月</b>ひつじさんと えいご かるた！':'<b>🔒 はらぺこ お正月</b>1月1日から あそべるよ')+'</span></button>';
+    b.innerHTML='<button class="xmtile ostile'+(OS.open?'':' lock')+'" id="osGo">'+OS_PIC+'<span>'+(OS.open?'<b>🎍 はらぺこ お正月</b>おともだちや ひつじさんと えいご かるた！':'<b>🔒 はらぺこ お正月</b>1月1日から あそべるよ')+'</span></button>';
     $("#osGo").onclick=function(){ if(OS.open) location.href="oshogatsu/"; else toastMsg("🔒 1月1日から あそべるよ。おたのしみに！"); }; }
   // 2026-12-16：ちょうちょの まま たまごに もどらない（ことみさん）→ 開きっぱなしだと なかまの「えらべる数」が 古いままで、4ひきめを えらぶ 画面が 出なかった
   var SYNC_AT=Date.now();
