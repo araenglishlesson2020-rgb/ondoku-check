@@ -156,8 +156,8 @@ var PAIRS=6;            // 盤の組の数（6組＝12枚）
 var SHOW_MS=1400;        // 2まい目を めくってから 見せておく時間（ミリ秒）→ そろわなければ 裏にして 相手の番
 var CPU_NAME="ひつじさん"; // あいての 名前（画面に出る）
 var CPU_ICON='<span class="ic">'+'<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="#FFFDF4" stroke="#D9C7A6" stroke-width="1.5"><circle cx="20" cy="30" r="11"/><circle cx="32" cy="24" r="12"/><circle cx="44" cy="30" r="11"/><circle cx="16" cy="42" r="10"/><circle cx="48" cy="42" r="10"/><circle cx="26" cy="48" r="10"/><circle cx="38" cy="48" r="10"/><circle cx="32" cy="38" r="13"/></g><ellipse cx="17" cy="31" rx="7" ry="4" fill="#8A5A3B" transform="rotate(-25 17 31)"/><ellipse cx="47" cy="31" rx="7" ry="4" fill="#8A5A3B" transform="rotate(25 47 31)"/><ellipse cx="32" cy="38" rx="11" ry="12" fill="#A9714B"/><circle cx="32" cy="22" r="5" fill="#FFFDF4" stroke="#D9C7A6" stroke-width="1.2"/><circle cx="27.5" cy="36" r="2.1" fill="#2A1A10"/><circle cx="36.5" cy="36" r="2.1" fill="#2A1A10"/><circle cx="28.2" cy="35.3" r=".7" fill="#fff"/><circle cx="37.2" cy="35.3" r=".7" fill="#fff"/><ellipse cx="25" cy="41" rx="2.2" ry="1.3" fill="#E8928A" opacity=".8"/><ellipse cx="39" cy="41" rx="2.2" ry="1.3" fill="#E8928A" opacity=".8"/><path d="M29.5 43.5 Q32 45.5 34.5 43.5" stroke="#2A1A10" stroke-width="1.4" fill="none" stroke-linecap="round"/><path d="M39 17 l5 -3 l1 5 z M39 17 l6 1 l-3 4 z" fill="#C8102E"/><circle cx="40" cy="18" r="1.8" fill="#F6C445"/></svg>'+'</span>'; // あいての 絵（手描きSVG・ここを差しかえれば変わる）
-var CPU_FLIP_MS=1000;   // ひつじさんが 1まい めくるのに かける時間（ミリ秒）大きいほど ゆっくり
-var CPU_THINK_MS=1300;  // 番が かわってから ひつじさんが うごきだすまで（ミリ秒）
+var CPU_FLIP_MS=700;   // ひつじさんが 1まい めくるのに かける時間（ミリ秒）大きいほど ゆっくり
+var CPU_THINK_MS=800;  // 番が かわってから ひつじさんが うごきだすまで（ミリ秒）
 var CPU_MEMORY=0.4;     // ひつじさんの 覚えのよさ（0〜1）小さいほど 弱い（めくられた札を この確率で覚える）
 
 // ===== ことば（2026-12-18 ひろみさん：お正月の ことばでは なく「これまで 学んできた ことば」を その子の レベルで）=====
@@ -267,10 +267,10 @@ function banner(t,ms){var b=document.createElement("div");b.className="ban";b.in
 
 // ===== 相手：おともだち（いれば）／ひつじさん（いなければ）（2026-12-19 ひろみさん）=====
 // サーバーの oshoPlay に「じゃんけんの手 J」と「めくった札 M」を わたし合う。盤は 2人とも 同じ。名前は 出さない（なかまの 絵だけ）
-var FIND_SEC=20;        // おともだちを さがす 時間（びょう）→ いなければ ひつじさん
-var JAN_SEC=15;         // じゃんけんを えらばない とき かわりに えらぶまで（びょう）
-var GONE_SEC=20;        // おともだちの 通信が とぎれてから ひつじさんが かわるまで（びょう）
-var IDLE_SEC=60;        // おともだちが めくらない とき ひつじさんが かわるまで（びょう）
+var FIND_SEC=5;         // おともだちを さがす 時間（びょう）→ いなければ ひつじさん
+var JAN_SEC=8;          // じゃんけんを えらばない とき かわりに えらぶまで（びょう）
+var GONE_SEC=15;        // おともだちの 通信が とぎれてから ひつじさんが かわるまで（びょう）
+var IDLE_SEC=30;        // おともだちが めくらない とき ひつじさんが かわるまで（びょう）
 var SHEEP={net:false,icon:CPU_ICON,name:CPU_NAME},OPP=SHEEP,NET=null,FIND=null;
 var MYI="🙂";
 function ic(e){return '<span class="ic" style="text-align:center;line-height:1.1">'+e+'</span>'}
@@ -327,15 +327,14 @@ function find(){
  h('<div class="scr"><div class="mid"><div class="big look">'+MYI+'</div><div class="q">おともだちを<br>さがして いるよ…<small>いなければ '+CPU_NAME+'と あそぼう</small></div></div>'+
   '<button class="sub" id="sh">'+CPU_ICON+' '+CPU_NAME+'と あそぶ</button></div>');
  var W=Object.keys(WK),Rk=POOL.recent.map(function(w){return w.k});
- function ask(q){return late(rpc("oshoPlay",[USER,q?{pid:F.pid,dv:DV,q:1,c:MYI,W:W,R:Rk}:{pid:F.pid}]),9)}
+ function ask(q){return late(rpc("oshoPlay",[USER,q?{pid:F.pid,dv:DV,q:1,c:MYI,W:W,R:Rk}:{pid:F.pid}]),q?9:4)}
  function met(r){F.on=false;FIND=null;var i=r.room.p.indexOf(F.pid);
   NET={pid:F.pid,r:r.room.id,J:[],M:[],x:0,oJ:[],oM:[],used:0,age:0,ok:Date.now(),room:r.room};OPP={net:true,icon:ic(escH(r.room.c[1-i])),name:"おともだち"};netSend(NET);janken()}
  function sheep(){F.on=false;FIND=null;OPP=SHEEP;janken()}
  function loop(){if(!F.on)return;
-  ask(1).then(function(r){if(F.on&&r&&r.room)met(r)}).catch(function(){}).then(function(){if(!F.on)return;
-   if(Date.now()-t0>FIND_SEC*1000){ // さいごに もう1ど たしかめる（ちょうど 組めた ときに すれちがわない）
-    ask(0).then(function(r){if(F.on)(r&&r.room)?met(r):sheep()}).catch(function(){if(F.on)sheep()});return}
-   later(loop,1500)})}
+  if(Date.now()-t0>(FIND_SEC-1.6)*1000){ // さいごに もう1ど たしかめる（ちょうど 組めた ときに すれちがわない）
+   ask(0).then(function(r){if(F.on)(r&&r.room)?met(r):sheep()}).catch(function(){if(F.on)sheep()});return}
+  ask(1).then(function(r){if(F.on&&r&&r.room)met(r)}).catch(function(){}).then(function(){if(F.on)later(loop,400)})}
  $("#sh").onclick=function(){unlock();if(!F.on)return;ask(0).then(function(r){if(r&&r.room)rpc("oshoPlay",[USER,{pid:F.pid,r:r.room.id,x:1}]).catch(function(){})}).catch(function(){});sheep()};
  loop();
 }
@@ -352,10 +351,10 @@ function janken(){
   h('<div class="scr"><div class="mid">'+duo()+'<div class="q"><span id="jt">じゃんけんを しよう！</span><small>かった ほうが さきに めくるよ</small></div>'+
    '<div class="picks">'+HANDS.map(function(x,i){return '<button class="pk hd" data-n="'+i+'"><span class="e">'+x.e+'</span><b>'+x.en+'</b></button>'}).join("")+'</div></div></div>');
   function pick(i){if(done)return;done=true;var b=app.querySelector('.pk[data-n="'+i+'"]');b.classList.add("sel");b.parentNode.classList.add("done");play("j_"+HANDS[i].en);
-   var cpu=function(){later(function(){reveal(i,Math.floor(Math.random()*3))},900)};
+   var cpu=function(){later(function(){reveal(i,n?(i+1+Math.floor(Math.random()*2))%3:Math.floor(Math.random()*3))},600)}; // ひつじさんは 2回目は あいこに ならない
    if(!OPP.net)return cpu();
    NET.J.push(i);$("#jt").textContent="おともだちを まっているよ…";var k=n;
-   var t=Date.now();netWant(function(){return NET&&NET.oJ.length>k},function(){var v=NET.oJ[k];later(function(){reveal(i,v)},Math.max(0,900-(Date.now()-t)))},cpu)}
+   var t=Date.now();netWant(function(){return NET&&NET.oJ.length>k},function(){var v=NET.oJ[k];later(function(){reveal(i,v)},Math.max(0,600-(Date.now()-t)))},cpu)}
   app.querySelectorAll(".pk").forEach(function(b){b.onclick=function(){unlock();pick(+b.dataset.n)}});
   later(function(){pick(Math.floor(Math.random()*3))},JAN_SEC*1000);
  }
@@ -368,10 +367,11 @@ function janken(){
    d.classList.remove("fist");var hs=d.querySelectorAll(".h span");hs[0].textContent=HANDS[a].e;hs[1].textContent=HANDS[b].e;
    var r=(b-a+3)%3; // ✊0 ✌️1 ✋2：自分の つぎの 番号に かつ
    later(function(){
-    if(r===0){$("#jr").innerHTML="あいこ！<small>もう1かい！</small>";play("j_tie");later(ask,2700);return}
-    var me=r===1;$(me?"#dm":"#dop").classList.add("w");(me?SE.match:SE.tcpu)();
-    $("#jr").innerHTML=me?"🎉 かった！<small>あなたが さき！</small>":OPP.name+"が さき！";
-    later(function(){play(me?"j_first":"j_second")},350);later(function(){start(me?"me":"cpu")},me?3000:2400);
+    if(r===0&&n<2){$("#jr").innerHTML="あいこ！<small>もう1かい！</small>";play("j_tie");later(ask,2000);return}
+    // あいこは 1回だけ（2026-12-19 ひろみさん）：おともだちと また あいこ なら 部屋の 番号で 先を きめる（2人とも 同じ 答え）
+    var tie=r===0,me=tie?(OPP.net&&NET?(NET.room.id.charCodeAt(NET.room.id.length-1)%2===NET.room.p.indexOf(NET.pid)):true):r===1;$(me?"#dm":"#dop").classList.add("w");(me?SE.match:SE.tcpu)();
+    $("#jr").innerHTML=tie?"また あいこ！<small>"+(me?"あなたが さき！":OPP.name+"が さき！")+"</small>":me?"🎉 かった！<small>あなたが さき！</small>":OPP.name+"が さき！";
+    later(function(){play(me&&!tie?"j_first":"j_second")},350);later(function(){start(me?"me":"cpu")},me&&!tie?2200:1500);
    },450);
   },REVEAL_MS);
  }
@@ -450,7 +450,7 @@ function setTurn(t,quiet,keep){
  tn.className=t;tn.innerHTML=t==="me"?MYI+" あなたの ばん！":OPP.icon+" "+OPP.name+"の ばん <small style=\"font-size:.65em\">まってね</small>";
  $("#grid").classList.toggle("wait",t!=="me");
  var rf=$("#rf");if(t!=="cpu")rf.classList.remove("show");
- if(t==="me"&&OPP.net){var mv=NET&&NET.M.length;later(function(){if(G&&G.on&&G.turn==="me"&&NET&&NET.M.length===mv)banner(MYI+" あなたの ばんだよ！",1600)},20000)}
+ if(t==="me"&&OPP.net){var mv=NET&&NET.M.length;later(function(){if(G&&G.on&&G.turn==="me"&&NET&&NET.M.length===mv)banner(MYI+" あなたの ばんだよ！",1600)},12000)}
  if(t==="cpu"&&!keep){G.cpuSaid=false;later(cpuTurn,OPP.net?600:CPU_THINK_MS)}
 }
 function seeCard(i){var c=G.cards[i];if(Math.random()<CPU_MEMORY)G.mem[i]=c.k}
