@@ -432,6 +432,21 @@
   .note-box{margin:10px 0 6px}
   .note-box .note-btn{width:100%; margin-top:6px}
   .rv-box .rv-lock{opacity:.7}
+  /* 💗 ハートワード チャレンジ（2026-12-21） */
+  .hwbox{margin:10px 0 6px;padding:10px 12px 8px;border-radius:18px;background:linear-gradient(135deg,#ffe3ef,#f1e6ff);box-shadow:0 2px 0 #f0c4d8}
+  .hw-head{font-family:var(--font-round);font-weight:800;font-size:18px;color:#c2185b;text-align:center;line-height:1.5}
+  .hw-head span{display:block;font-size:13px;color:#7a4a6a;font-weight:700}
+  .hwbox .note-btn{margin-top:8px;width:100%}
+  .hw-go small{display:block;font-size:13px;font-weight:700;opacity:.92;margin-top:3px;font-family:var(--font-en);letter-spacing:.5px;white-space:normal}
+  .hw-go small.hw-prev{font-family:var(--font-round);font-size:12px;letter-spacing:0}
+  .hwbox .note-sub{color:#7a4a6a}
+  .hw-banner{display:flex;align-items:center;justify-content:center;min-height:46vh;font-family:var(--font-round);font-weight:800;font-size:28px;color:#c2185b;text-align:center;animation:okpop .9s ease-in-out infinite}
+  .hw-step{font-family:var(--font-round);font-weight:800;color:#c2185b;font-size:15px}
+  .hw-field{height:46vh;min-height:280px}
+  .hw-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;font-weight:800;font-family:var(--font-en);color:#333;background:rgba(255,255,255,.88);border-radius:20px;padding:6px 26px 0;z-index:3;white-space:nowrap}
+  .hw-hint{text-align:center;font-size:13px;color:#E85D75;font-family:var(--font-round);margin-top:4px}
+  .hw-done{text-align:center;margin:24px 0 6px;font-family:var(--font-en)}
+  .rv-bar ruby rt, .hwbox ruby rt, .hw-banner ruby rt, #modal ruby rt{font-size:.5em}
   .mg-teaser{font-size:22px;text-align:center;letter-spacing:2px;margin-bottom:4px}
   .mg-case{text-align:center;font-family:var(--font-round);font-weight:900;font-size:20px;margin:4px 0}
   .mg-card{position:relative;background:#fffdf4;border:3px dashed #e6c36a;border-radius:18px;padding:18px 12px 14px;margin:6px 0;min-height:150px}
@@ -679,6 +694,7 @@
       <div id="pendBar"></div>
       <div id="xmBar"></div>
       <div id="osBar"></div>
+      <div id="hwBar"></div>
       <div class="sec-label" id="secLbl">📚 どっちを やる？</div>
       <div class="booktiles" id="bookbar"></div>
       <div class="jrwrap" id="jrbar"></div>
@@ -1897,7 +1913,8 @@
     var nbk=NEW.otakaraBook||loc.otakaraBook||srv.otakaraBook; if(nbk) out.otakaraBook=nbk; // ⚔️ BOOK・マスターの お宝＝新しい方（2026-12-12）
     out.revenge={}; [srv.revenge||{}, loc.revenge||{}, NEW.revenge||{}].forEach(function(o){ for(var k in o) out.revenge[k]=o[k]; }); // ⚔️ 前回の自分（新しい方が あと）
     out.race={}; [srv.race||{}, loc.race||{}, NEW.race||{}].forEach(function(o){ for(var k in o) out.race[k]=o[k]; });
-    out.dash={}; [srv.dash||{}, loc.dash||{}, NEW.dash||{}].forEach(function(o){ for(var k in o) out.dash[k]=o[k]; }); // 👀 よみよみダッシュ（2026-12-12） // 🏁 音読レースの 前回の自分（2026-12-12）
+    out.dash={}; [srv.dash||{}, loc.dash||{}, NEW.dash||{}].forEach(function(o){ for(var k in o) out.dash[k]=o[k]; });
+    out.hw1={}; [srv.hw1||{}, loc.hw1||{}, NEW.hw1||{}].forEach(function(o){ for(var k in o){ var a=out.hw1[k], b=o[k]; if(!b) continue; if(!a){ out.hw1[k]=b; continue; } var c={}; for(var x in b) c[x]=b[x]; c.done=(a.done||b.done)?1:0; c.best=Math.min(a.best||9999,b.best||9999); c.cnt=Math.max(a.cnt||0,b.cnt||0); out.hw1[k]=c; } }); // 💗 ハートワード チャレンジ（2026-12-21） // 👀 よみよみダッシュ（2026-12-12） // 🏁 音読レースの 前回の自分（2026-12-12）
     if(loc.otakaraGrad||srv.otakaraGrad) out.otakaraGrad=mx(loc.otakaraGrad,srv.otakaraGrad);
     out.lessons={};
     var ids={}; for(var a in (loc.lessons||{})) ids[a]=1; for(var b in (srv.lessons||{})) ids[b]=1;
@@ -2241,7 +2258,7 @@
     var box=$("#lessonList"); box.innerHTML="";
     $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
     renderGrowth(); if(USER && !GROWTH) fetchGrowth();
-    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions(); renderXmas(); renderOsho();
+    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions(); renderXmas(); renderOsho(); try{ renderHw1(); }catch(e){}
     renderFoodBar();
     // 🎯ルーレットは廃止（2026-09-10 ひろみさん：その人に最適なものが出ない）→ かわりに「▶ つづきから」カード
     var qr=$("#rouletteBar"); if(qr) qr.innerHTML="";
@@ -3853,7 +3870,7 @@
   function backFromNote(B){ if(B && B.L){ LES=B.L; LS=B.S; renderHome(); show("home"); } else { LES=null; LS=null; renderLessons(); show("lessons"); } }
   function noteExit(){ // 📒/🎯 のとちゅうで「もどる」：途中までの記録はノートに残したまま 元の画面へ
     if(!cur || !cur.note || !NOTE_BACK) return false;
-    rvStop(); rcStop(); ddStop(); mgStop();
+    rvStop(); rcStop(); ddStop(); mgStop(); hwStop();
     var B=NOTE_BACK; NOTE_BACK=null; cur=null; save(); backFromNote(B); return true;
   }
   function noteBox(){ // 📒ボタン（レッスン一覧の New Horizon と、NH レッスンのホーム）
@@ -4018,6 +4035,209 @@
       if(r && r.rank===1 && !r.teacher && Math.abs(Number(r.mine)-avg)<0.01){ try{ sfx.win(); confetti(); }catch(_){ } } });
     $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var B=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(B); };
+  }
+
+  // ===== 💗 ハートワード チャレンジ（2026-12-21 ひろみさん決定）=====
+  //   BOOK1（L1〜32）を おえた子が、BOOK1 の ハートワード 20こを あそびながら くりかえす。1回 10こずつ（前半／後半）
+  //   1回の なかで ①🔊きいて みつける（ふわふわ 動く カード・にている ことばを まぜる）→ ②🧩きいて つくる（文字タイル・♥の ところに ハート）
+  //   まちがえた ことばは さいごに もう一度。タイムと ミスを 記録 → ライバルは 昨日の自分（前回の 自分）＋ 今週の1位の タイムだけ（名前は 出さない）
+  //   意味を えらぶ 問題は 入れない・英語の 読みを カタカナで 書かない
+  //   ★BOOK2〜4 も 同じ形で 入れられるように、ことばは データ（HW_BOOKS）に 分けて ある：
+  //     u＝タイルの 分け方（| で 区切る・* が ♥＝心で おぼえる ところ）　x＝①で まぜる にている ことば（実在して 音声が ある 語だけ）
+  //     ♥の 位置＝ハートワード一覧（BOOK1・12/17 版：UFLI 公式カード／いまだけ♥の 語は 公式レッスンスライド）と 同じ
+  //     need＝この BOOK の さいごの レッスン番号（これを おえたら 開く）　game＝今週の1位の キー（小文字の 英字だけ）
+  var HW_BOOKS=[
+    {id:"b1", name:"BOOK1", need:32, sets:[
+      {id:"b1a", part:"前半", game:"hwbookonea", words:[
+        {en:"the",  u:"th|e*",   x:["then","them","they","she"]},
+        {en:"I",    u:"I*",      x:["it","in","if","is"]},
+        {en:"and",  u:"a*|n*|d*",x:["an","end","hand","sand"]},
+        {en:"a",    u:"a*",      x:["an","at","as","am"]},
+        {en:"is",   u:"i|s*",    x:["it","his","if","in"]},
+        {en:"as",   u:"a|s*",    x:["at","has","an","ask"]},
+        {en:"said", u:"s|ai*|d", x:["sad","sand","side"]},
+        {en:"to",   u:"t|o*",    x:["too","two","so","go"]},
+        {en:"do",   u:"d|o*",    x:["so","go","to","dog"]},
+        {en:"of",   u:"o*|f*",   x:["off","if","on","for"]} ]},
+      {id:"b1b", part:"後半", game:"hwbookoneb", words:[
+        {en:"see",  u:"s|ee*",   x:["sea","she","bee"]},
+        {en:"he",   u:"h|e*",    x:["hi","she","her","hen"]},
+        {en:"be",   u:"b|e*",    x:["bee","by","bed","bet"]},
+        {en:"me",   u:"m|e*",    x:["my","men","we"]},
+        {en:"from", u:"f|r|o*|m",x:["form","for","frog","fun"]},
+        {en:"look", u:"l|oo*|k", x:["lock","book","cook","took"]},
+        {en:"book", u:"b|oo*|k", x:["look","back","cook","box"]},
+        {en:"are",  u:"ar|e*",   x:["ear","arm","art","car"]},
+        {en:"was",  u:"w|a*|s",  x:["saw","has","wax"]},
+        {en:"you",  u:"y|ou*",   x:["your","yes","yum","yet"]} ]} ]}
+  ];
+  var HW_RB={zen:'<ruby>前半<rt>ぜんはん</rt></ruby>', kou:'<ruby>後半<rt>こうはん</rt></ruby>', kino:'<ruby>昨日<rt>きのう</rt></ruby>の<ruby>自分<rt>じぶん</rt></ruby>',
+    kyo:'きょうの<ruby>自分<rt>じぶん</rt></ruby>', top:'<ruby>今週<rt>こんしゅう</rt></ruby>の1<ruby>位<rt>い</rt></ruby>', kiroku:'<ruby>記録<rt>きろく</rt></ruby>'};
+  var HW_WKAT={};
+  // 今週の1位の 文（ほかの ゲームと 共通）の 漢字に ふりがなを つける
+  function hwRb(h){ return String(h||'').replace(/今週/g,'<ruby>今週<rt>こんしゅう</rt></ruby>').replace(/(\d)位/g,'$1<ruby>位<rt>い</rt></ruby>').replace(/人中/g,'<ruby>人中<rt>にんちゅう</rt></ruby>').replace(/先生/g,'<ruby>先生<rt>せんせい</rt></ruby>').replace(/入らない/g,'<ruby>入<rt>はい</rt></ruby>らない'); }
+  function hwPart(S){ return S.part==="前半"?HW_RB.zen:HW_RB.kou; }
+  function hwUnits(w){ return String(w.u).split("|").map(function(p){ var h=/\*$/.test(p); return {t:p.replace(/\*$/,""), l:true, hh:h}; }); }
+  function hwSpans(w){ var sp=[], i=0; hwUnits(w).forEach(function(u){ if(u.hh) sp.push([i,i+u.t.length]); i+=u.t.length; }); return sp; }
+  function hwHeart(w){ return heartHTML({en:w.en, hw:hwSpans(w)}); }
+  function hwRec(){ if(!state.hw1) state.hw1={}; return state.hw1; }
+  function hwPlayed(st){ if(!st) return false; var c=st.cleared||{}; for(var k in c) if(c[k]>0) return true; return (st.reads||0)>0||(st.part||0)>0||(st.grow||0)>0; }
+  // 開く 条件：その BOOK の さいごの レッスン（BOOK1＝L32）を おえた／それより 先の BOOK レッスンを やった。先生・マスターは いつでも
+  function hwOpen(B){
+    var c=String(state.course||"").trim(); if(c==="先生"||c==="マスター") return true;
+    var L=state.lessons||{}, rec=state.recN||{}, ok=false;
+    Object.keys(L).forEach(function(id){ var m=/^(?:od_)?l(\d+)[a-z]?$/.exec(id); if(m && +m[1]>B.need && hwPlayed(L[id])) ok=true; });
+    Object.keys(rec).forEach(function(id){ var m=/^(?:od_)?l(\d+)[a-z]?$/.exec(id); if(m && +m[1]>B.need && rec[id]>0) ok=true; });
+    if(ok) return true;
+    var last=LESSONS.filter(function(l){ var n=lessonNum(l); return n && n.n===B.need && isBook(l); });
+    return last.length>0 && last.every(function(l){ return mergedAllDone(l, lstate(l.id)); });
+  }
+  function renderHw1(){ var b=$("#hwBar"); if(!b) return; b.innerHTML="";
+    if(!USER) return;
+    HW_BOOKS.forEach(function(B){
+      var d=document.createElement("div"); d.className="hwbox"; var R=hwRec(), open=hwOpen(B);
+      var master=B.sets.every(function(S){ return R[S.id]&&R[S.id].done; });
+      var head='<div class="hw-head">💗 '+B.name+' ハートワード チャレンジ<span>ライバルは '+HW_RB.kino+'！</span></div>';
+      if(!open){
+        d.innerHTML=head+'<button class="btn ghost note-btn rv-lock" id="hwLock_'+B.id+'">🔒 '+B.name+'を おえたら できるよ</button>';
+        b.appendChild(d); d.querySelector("button").onclick=function(){ toastMsg("🔒 "+B.name+"（L"+B.need+"まで）を おえたら できるよ！"); }; return;
+      }
+      d.innerHTML=head+B.sets.map(function(S){ var p=R[S.id];
+        return '<button class="btn go note-btn hw-go" data-s="'+S.id+'">'+(p&&p.done?'🏅 ':'')+hwPart(S)+' 10こ<small>'+S.words.map(function(w){return escH(w.en);}).join(' ')+'</small>'+
+          '<small class="hw-prev">'+(p?'🐛 '+HW_RB.kino+'＝<b>'+p.sec.toFixed(1)+'びょう</b>・ミス '+p.miss:'はじめての '+HW_RB.kiroku+'を つくろう')+'</small></button>'+
+          '<div class="wk-line" data-wk="'+S.game+'">'+(WK[S.game]?hwRb(wkPre(WK[S.game],'')):'')+'</div>'; }).join("")+
+        '<div class="note-sub">'+(master?'👑 '+B.name+' マスター！ もっと はやく なれるかな':'🏅'+HW_RB.zen+'と 🏅'+HW_RB.kou+'を ぜんぶ やると 👑 '+B.name+' マスター')+'</div>';
+      b.appendChild(d);
+      d.querySelectorAll(".hw-go").forEach(function(x){ x.onclick=function(){ var S=B.sets.filter(function(s){return s.id===x.dataset.s;})[0]; startHw(B,S); }; });
+      B.sets.forEach(function(S){ if(Date.now()-(HW_WKAT[S.game]||0)<60000) return; HW_WKAT[S.game]=Date.now(); wkFetch(S.game, null, function(r){ var e=document.querySelector('#hwBar [data-wk="'+S.game+'"]'); if(e&&r) e.innerHTML=hwRb(wkPre(r,'')); }); });
+    });
+  }
+  var HW={};
+  function hwStop(){ if(HW.t){ clearInterval(HW.t); } HW.t=null; if(HW.raf){ cancelAnimationFrame(HW.raf); } HW.raf=null; HW.on=false; }
+  function startHw(B,S){
+    hwStop(); NOTE_BACK={L:null, S:null};
+    var prev=hwRec()[S.id]||null, N=S.words.length*2;
+    var q=shuffle(S.words).map(function(w){ return {w:w, ph:1}; }).concat(shuffle(S.words).map(function(w){ return {w:w, ph:2}; }));
+    cur={note:"hw1", id:"hw1"};
+    HW={on:true, B:B, S:S, prev:prev, N:N, q:q, i:0, done:0, miss:0, missW:{}, again:false, t0:Date.now(), t:null, raf:null, lock:false};
+    $("#stageName").textContent="💗 "+B.name+" ハートワード"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="";
+    show("stage");
+    $("#stageBody").innerHTML='<div id="rvBar" class="rv-bar"></div><div id="hwMain"></div>';
+    var tick=function(){ if(!HW.on || !$("#rvBar") || !cur || cur.note!=="hw1"){ hwStop(); return; } hwPaint(); };
+    hwPaint(); HW.t=setInterval(tick,200); sfx.start();
+    hwNext();
+  }
+  function hwSec(){ return (Date.now()-HW.t0)/1000; }
+  function hwPaint(){ var bar=$("#rvBar"); if(!bar) return; var sec=hwSec(), n=HW.N, prev=HW.prev, wt=WK[HW.S.game]&&WK[HW.S.game].top;
+    var lane=function(ic,k,lab){ return '<div class="rv-lane"><span class="rv-lab">'+lab+'</span><span class="rv-track"><span class="rv-run" style="left:'+(Math.min(k,n)/n*92)+'%">'+ic+'</span></span><span class="rv-n">'+Math.min(k,n)+'/'+n+'</span></div>'; };
+    bar.innerHTML='<div class="rv-clock">⏱️ '+sec.toFixed(1)+'びょう　<span style="font-size:13px">ミス '+HW.miss+'</span></div>'+
+      (wt?lane("👑",Math.floor(sec/(wt/n)),HW_RB.top):'')+
+      (prev?lane("🐛",Math.floor(sec/(prev.sec/n)),HW_RB.kino):'<div class="rv-first">はじめての '+HW_RB.kiroku+'！ つぎから この <ruby>自分<rt>じぶん</rt></ruby>が ライバルだよ</div>')+
+      lane("🦋",HW.done,HW_RB.kyo); }
+  function hwNext(){
+    if(HW.raf){ cancelAnimationFrame(HW.raf); HW.raf=null; }
+    if(!HW.on || !cur || cur.note!=="hw1") return;
+    if(HW.i>=HW.q.length){
+      // まちがえた ことばは さいごに もう一度（その ステージの やりかたで）
+      if(!HW.again){ var ag=[]; [1,2].forEach(function(ph){ HW.S.words.forEach(function(w){ if(HW.missW[ph+":"+w.en]) ag.push({w:w, ph:ph, again:true}); }); });
+        HW.again=true; if(ag.length){ HW.q=HW.q.concat(ag); hwBanner("🔁 まちがえた ことばを もう一度！", hwNext); return; } }
+      finishHw(); return; }
+    var it=HW.q[HW.i];
+    if(it.ph===2 && HW.i>0 && HW.q[HW.i-1].ph===1 && !it.again){ if(!HW.ban2){ HW.ban2=true; hwBanner("🧩 つぎは きいて つくる！", hwNext); return; } }
+    if(HW.i===0 && !HW.ban1){ HW.ban1=true; hwBanner("🔊 きいて みつける！", hwNext); return; }
+    var main=HW.q.filter(function(x){return !x.again;}).length;
+    $("#stageCount").textContent=it.again?("🔁 "+(HW.i-main+1)+" / "+(HW.q.length-main)):((HW.i+1)+" / "+main);
+    $("#fill").style.width=(Math.min(HW.done,HW.N)/HW.N*100)+"%";
+    if(it.ph===1) hwFind(it); else hwBuild(it);
+  }
+  function hwBanner(t, then){ var m=$("#hwMain"); if(!m) return;
+    m.innerHTML='<div class="hw-banner">'+t+'</div>'; sfx.pop();
+    setTimeout(function(){ if(HW.on && cur && cur.note==="hw1") then(); }, 1100); }
+  // ① 🔊 きいて みつける（⚔️お宝リベンジの 動く タイルと 同じ 作り）
+  function hwFind(it){
+    var w=it.w, en=w.en, m=$("#hwMain");
+    m.innerHTML='<div class="rv-top"><button class="btn ghost rv-say" id="hwSay" style="white-space:nowrap;flex:none">🔊 もう一回</button><span class="hw-step">① きいて みつける</span></div>'+
+      '<div class="rv-field hw-field" id="hwField"></div><div class="od-note" style="text-align:center">🔊 きいて、<ruby>正<rt>ただ</rt></ruby>しい ことばを <ruby>見<rt>み</rt></ruby>つけて タップ！</div>';
+    $("#hwSay").onclick=function(){ say(en); };
+    var F=$("#hwField"), W=F.clientWidth, H=F.clientHeight;
+    var opts=shuffle([en].concat(shuffle(w.x||[]).slice(0,4))), sp=(0.6+Math.min(HW.i,10)*0.07)*Math.max(1,W/400), T=[];
+    HW.first=true;
+    opts.forEach(function(o,k){ var el=document.createElement("button"); el.className="rv-tile"; el.textContent=o; el.style.background=RV_COL[k%RV_COL.length]; F.appendChild(el);
+      var tw=el.offsetWidth, th=el.offsetHeight, ang=Math.random()*Math.PI*2;
+      var t={el:el, x:Math.random()*Math.max(1,W-tw), y:(H-th)*(k+0.5)/opts.length-th/2+(Math.random()-.5)*20, vx:Math.cos(ang)*sp, vy:Math.sin(ang)*sp*0.7, w:tw, h:th, ok:o===en, gone:false};
+      t.y=Math.max(0,Math.min(H-th,t.y)); T.push(t); el.onclick=function(){ hwTap(t,T,it); }; });
+    var step=function(){ if(!HW.on||!cur||cur.note!=="hw1"||!$("#hwField")){ HW.raf=null; return; }
+      T.forEach(function(t){ if(t.gone) return; t.x+=t.vx; t.y+=t.vy;
+        if(t.x<0){ t.x=0; t.vx=Math.abs(t.vx); } if(t.x>W-t.w){ t.x=W-t.w; t.vx=-Math.abs(t.vx); }
+        if(t.y<0){ t.y=0; t.vy=Math.abs(t.vy); } if(t.y>H-t.h){ t.y=H-t.h; t.vy=-Math.abs(t.vy); }
+        t.el.style.transform="translate("+t.x+"px,"+t.y+"px)"; });
+      HW.raf=requestAnimationFrame(step); };
+    step(); sfx.pop(); setTimeout(function(){ say(en); },250);
+  }
+  function hwTap(t,T,it){
+    if(t.gone || !HW.on || HW.lock) return;
+    var en=it.w.en;
+    if(!t.ok){ t.gone=true; t.el.classList.add("rv-bad"); sfx.treasure(); HW.miss++; HW.missW["1:"+en]=1; HW.first=false;
+      setTimeout(function(){ t.el.style.display="none"; },450); setTimeout(function(){ say(en); },300); hwPaint(); return; }
+    HW.lock=true; t.gone=true; t.el.classList.add("rv-good"); sfx.correct();
+    T.forEach(function(o){ if(o!==t){ o.gone=true; o.el.classList.add("rv-fade"); } });
+    var f=$("#hwField"); if(f){ var pop=document.createElement("div"); pop.className="hw-pop heartword"; pop.innerHTML=hwHeart(it.w); f.appendChild(pop); }
+    if(!it.again) HW.done++;
+    setTimeout(function(){ HW.lock=false; if(!HW.on) return; HW.i++; hwNext(); },900);
+  }
+  // ② 🧩 きいて つくる（文字タイル。♥の ところは ピンクの わくと ハート）
+  function hwBuild(it){
+    var w=it.w, units=hwUnits(w), m=$("#hwMain");
+    var letters=units.map(function(u,i){ return {c:u.t, i:i}; }), nReal=letters.length;
+    tileDecoys(units,2).forEach(function(x){ letters.push({c:x, i:-1}); });
+    var order=shuffle(letters.map(function(_,k){return k;}));
+    if(nReal>1 && order.slice(0,nReal).every(function(v,k){ return v===k; })) order.push(order.shift());
+    var wcls=function(t){ return t.length>=3?" w3":(t.length===2?" w2":""); };
+    m.innerHTML='<div class="card hw-card"><div class="rv-top"><button class="btn ghost rv-say" id="hwSay" style="white-space:nowrap;flex:none">🔊 もう一回</button><span class="hw-step">② きいて つくる</span></div>'+
+      '<div class="tslots" id="hwSlots">'+units.map(function(u,i){ return '<div class="tslot'+(u.hh?' hh':'')+'" data-i="'+i+'"></div>'; }).join("")+'</div>'+
+      '<div class="hw-hint">♥は <ruby>心<rt>こころ</rt></ruby>で おぼえる ところ</div>'+
+      '<div class="ttray" id="hwTray">'+order.map(function(k){ return '<button class="ttile'+wcls(letters[k].c)+'" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div>'+
+      '<div class="actions"><button class="btn ghost" id="hwClr">↩ やりなおす</button></div></div>';
+    var slots=[].slice.call(m.querySelectorAll(".tslot")), filled=slots.map(function(){return null;}), first=true, busy=false;
+    $("#hwSay").onclick=function(){ say(w.en); }; setTimeout(function(){ say(w.en); },250); sfx.pop();
+    var reset=function(si){ var t=filled[si]; if(!t) return; filled[si]=null; t.classList.remove("used"); slots[si].textContent=""; slots[si].className="tslot"+(units[si].hh?" hh":""); };
+    m.querySelectorAll(".ttile").forEach(function(t){ t.onclick=function(){ if(busy || t.classList.contains("used")) return; var si=filled.indexOf(null); if(si<0) return;
+      filled[si]=t; t.classList.add("used"); slots[si].textContent=t.textContent; slots[si].classList.add("fill"); sfx.tap();
+      if(filled.indexOf(null)<0){ busy=true; setTimeout(check,250); } }; });
+    slots.forEach(function(s,si){ s.onclick=function(){ if(busy || s.classList.contains("ok")) return; reset(si); }; });
+    $("#hwClr").onclick=function(){ if(busy) return; slots.forEach(function(s,si){ if(!s.classList.contains("ok")) reset(si); }); };
+    function check(){ if(!HW.on) return;
+      var bad=[]; slots.forEach(function(s,si){ if(filled[si].textContent===units[si].t){ s.classList.add("ok"); } else bad.push(si); });
+      if(!bad.length){ sfx.correct(); if(!it.again) HW.done++;
+        var c=m.querySelector(".hw-card"); if(c){ var pop=document.createElement("div"); pop.className="word big heartword hw-done"; pop.innerHTML=hwHeart(w); $("#hwSlots").replaceWith(pop); }
+        setTimeout(function(){ if(!HW.on) return; HW.i++; hwNext(); },1000); return; }
+      sfx.treasure(); if(first){ HW.miss++; HW.missW["2:"+w.en]=1; first=false; } hwPaint();
+      bad.forEach(function(si){ slots[si].classList.add("ng"); });
+      setTimeout(function(){ if(!HW.on) return; bad.forEach(function(si){ reset(si); }); busy=false; say(w.en); },650);
+    }
+  }
+  function finishHw(){
+    var S=HW.S, B=HW.B, sec=hwSec(), miss=HW.miss, prev=HW.prev, R=hwRec();
+    hwStop(); $("#fill").style.width="100%";
+    var win=!!(prev && sec<prev.sec), first=!prev, wasMaster=B.sets.every(function(s){ return R[s.id]&&R[s.id].done; });
+    R[S.id]={v:1, sec:sec, miss:miss, d:todayStr(), best:Math.min(sec,(prev&&prev.best)||sec), cnt:((prev&&prev.cnt)||0)+1, done:1};
+    var nowMaster=B.sets.every(function(s){ return R[s.id]&&R[s.id].done; }), newMaster=nowMaster&&!wasMaster;
+    if(win) gemsAdd(3); if(newMaster) gemsAdd(5);
+    save();
+    reportResult({name:USER, lesson:"hw_"+S.id, lessonTitle:"💗 "+B.name+" ハートワード "+S.part+"（"+sec.toFixed(1)+"びょう・ミス"+miss+(prev?"・前回"+prev.sec.toFixed(1):"")+"）", stage:"ハートワードチャレンジ", stars:(win||first)?3:2, score:state.score, complete:false,
+      missed:S.words.filter(function(w){ return HW.missW["1:"+w.en]||HW.missW["2:"+w.en]; }).map(function(w){return w.en;}).join(", ")});
+    var m=$("#modal");
+    m.innerHTML='<div class="big-fruit">'+(newMaster?"👑":win?"🏆":first?"🏅":"💗")+'</div><h2>'+(newMaster?B.name+' マスター！':win?HW_RB.kino+'に かった！':first?hwPart(S)+'の バッジ ゲット！':'おしい！ あと すこし')+'</h2>'+
+      '<div class="rscore">'+hwPart(S)+' 10こを <b>'+sec.toFixed(1)+'びょう</b>・ミス <b>'+miss+'</b>'+
+      (prev?'<br>🐛 '+HW_RB.kino+'＝'+prev.sec.toFixed(1)+'びょう・ミス '+prev.miss+(win?'<br>🎉 '+(prev.sec-sec).toFixed(1)+'びょう はやく なった！ 💎+3':'<br>あと '+(sec-prev.sec).toFixed(1)+'びょう！ つぎは かてるかな')+(miss<prev.miss?'<br>✨ ミスが へった！':''):'<br>つぎは この <ruby>自分<rt>じぶん</rt></ruby>が ライバルだよ')+
+      (newMaster?'<br>🏅'+HW_RB.zen+'と 🏅'+HW_RB.kou+' ぜんぶ できた！ 💎+5':'')+
+      '</div><div id="wkRes">'+(wkOn()?'<div class="wk-res">🏆 '+HW_RB.top+'を しらべているよ…</div>':'')+'</div>'+
+      '<button class="btn go" id="ok">もどる ▶</button>';
+    ((win||first||newMaster)?sfx.win:sfx.correct)(); if(win||newMaster) confetti();
+    wkFetch(S.game, sec, function(r){ var e=$("#wkRes"); if(!e) return; e.innerHTML=hwRb(wkResult(r, sec, ''));
+      if(r && r.rank===1 && !r.teacher && Math.abs(Number(r.mine)-sec)<0.01){ try{ sfx.win(); confetti(); }catch(_){ } } });
+    $("#overlay").classList.add("on");
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var BK=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(BK); };
   }
 
   // ===== 👀 よみよみダッシュ（2026-12-12 ひろみさん：レッスンを がんばったら「あれ やりたい！」と おもえる 楽しいものに）=====
@@ -4540,7 +4760,7 @@
   $("#toLessons").onclick=function(){ odGen++; stopVoice(); renderLessons(); show("lessons"); };
   $("#backBtn").onclick=function(){ odGen++; stopVoice(); if(noteExit()) return; renderHome(); show("home"); };
   // 🏠 どこからでもレッスン一覧へ（音声停止・モーダルも閉じる＝フリーズ脱出用の非常口）
-  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); ddStop(); mgStop(); }catch(e){} renderLessons(); show("lessons"); };
+  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); ddStop(); mgStop(); hwStop(); }catch(e){} renderLessons(); show("lessons"); };
   // モーダルの外側をタップ→OK系ボタンがあればそれを押した扱い、なければ閉じるだけ（ボタンが見つけられず固まる事故の防止）
   $("#overlay").addEventListener("click", function(e){
     if(e.target!==this) return;
