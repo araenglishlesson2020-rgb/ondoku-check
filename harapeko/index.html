@@ -594,6 +594,7 @@
   /* ♥＝心で おぼえる ところ（ハートワード） */
   .tslot.hh{position:relative} .tslot.hh:not(.ok):not(.ng){border-color:#E85D75} .tslot.hh::before{content:"♥"; position:absolute; top:-19px; left:50%; transform:translateX(-50%); font-size:16px; color:#E85D75; line-height:1}
   .tslot.hh.fill:not(.ok):not(.ng){color:#E85D75}
+  .tslot.hh.tmp::before{content:"♡"} .hwtmp .heartword .hh:after{content:"♡"}
   .okwrap .okgo{font-size:19px; padding:17px 10px; animation:okpop .9s ease-in-out infinite}
   @keyframes okpop{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
   /* 2026-12-05 音のかたまり（sh・ee…）は はばを ひろく */
@@ -4052,25 +4053,25 @@
       {id:"b1a", part:"前半", game:"hwbookonea", words:[
         {en:"the",  u:"th|e*",   x:["then","them","they","she"]},
         {en:"I",    u:"I*",      x:["it","in","if","is"]},
-        {en:"and",  u:"a*|n*|d*",x:["an","end","hand","sand"]},
+        {en:"and", tmp:1, u:"a*|n*|d*",x:["an","end","hand","sand"]},
         {en:"a",    u:"a*",      x:["an","at","as","am"]},
-        {en:"is",   u:"i|s*",    x:["it","his","if","in"]},
-        {en:"as",   u:"a|s*",    x:["at","has","an","ask"]},
+        {en:"is", tmp:1, u:"i|s*",    x:["it","his","if","in"]},
+        {en:"as", tmp:1, u:"a|s*",    x:["at","has","an","ask"]},
         {en:"said", u:"s|ai*|d", x:["sad","sand","side"]},
         {en:"to",   u:"t|o*",    x:["so","go","no","top"]},
         {en:"do",   u:"d|o*",    x:["so","go","to","dog"]},
         {en:"of",   u:"o*|f*",   x:["off","if","on","for"]} ]},
       {id:"b1b", part:"後半", game:"hwbookoneb", words:[
-        {en:"see",  u:"s|ee*",   x:["she","seed","set"]},
-        {en:"he",   u:"h|e*",    x:["hi","she","her","hen"]},
-        {en:"be",   u:"b|e*",    x:["by","bed","bet","bag"]},
-        {en:"me",   u:"m|e*",    x:["my","men","we"]},
+        {en:"see", tmp:1, u:"s|ee*",   x:["she","seed","set"]},
+        {en:"he", tmp:1, u:"h|e*",    x:["hi","she","her","hen"]},
+        {en:"be", tmp:1, u:"b|e*",    x:["by","bed","bet","bag"]},
+        {en:"me", tmp:1, u:"m|e*",    x:["my","men","we"]},
         {en:"from", u:"f|r|o*|m",x:["form","for","frog","fun"]},
-        {en:"look", u:"l|oo*|k", x:["lock","book","cook","took"]},
-        {en:"book", u:"b|oo*|k", x:["look","back","cook","box"]},
+        {en:"look", tmp:1, u:"l|oo*|k", x:["lock","book","cook","took"]},
+        {en:"book", tmp:1, u:"b|oo*|k", x:["look","back","cook","box"]},
         {en:"are",  u:"ar|e*",   x:["ear","arm","art","car"]},
         {en:"was",  u:"w|a*|s",  x:["saw","has","wax"]},
-        {en:"you",  u:"y|ou*",   x:["your","yes","yum","yet"]} ]} ]}
+        {en:"you", tmp:1, u:"y|ou*",   x:["your","yes","yum","yet"]} ]} ]}
   ];
   var HW_RB={zen:'<ruby>前半<rt>ぜんはん</rt></ruby>', kou:'<ruby>後半<rt>こうはん</rt></ruby>', kino:'<ruby>昨日<rt>きのう</rt></ruby>の<ruby>自分<rt>じぶん</rt></ruby>',
     kyo:'きょうの<ruby>自分<rt>じぶん</rt></ruby>', top:'<ruby>今週<rt>こんしゅう</rt></ruby>の1<ruby>位<rt>い</rt></ruby>', kiroku:'<ruby>記録<rt>きろく</rt></ruby>'};
@@ -4080,7 +4081,7 @@
   function hwPart(S){ return S.part==="前半"?HW_RB.zen:HW_RB.kou; }
   function hwUnits(w){ return String(w.u).split("|").map(function(p){ var h=/\*$/.test(p); return {t:p.replace(/\*$/,""), l:true, hh:h}; }); }
   function hwSpans(w){ var sp=[], i=0; hwUnits(w).forEach(function(u){ if(u.hh) sp.push([i,i+u.t.length]); i+=u.t.length; }); return sp; }
-  function hwHeart(w){ return heartHTML({en:w.en, hw:hwSpans(w)}); }
+  function hwHeart(w){ var h=heartHTML({en:w.en, hw:hwSpans(w)}); return w.tmp?'<span class="hwtmp">'+h+'</span>':h; }
   function hwRec(){ if(!state.hw1) state.hw1={}; return state.hw1; }
   function hwPlayed(st){ if(!st) return false; var c=st.cleared||{}; for(var k in c) if(c[k]>0) return true; return (st.reads||0)>0||(st.part||0)>0||(st.grow||0)>0; }
   // 開く 条件：その BOOK の さいごの レッスン（BOOK1＝L32）を おえた／それより 先の BOOK レッスンを やった。先生・マスターは いつでも
@@ -4195,13 +4196,13 @@
     if(nReal>1 && order.slice(0,nReal).every(function(v,k){ return v===k; })) order.push(order.shift());
     var wcls=function(t){ return t.length>=3?" w3":(t.length===2?" w2":""); };
     m.innerHTML='<div class="card hw-card"><div class="rv-top"><button class="btn ghost rv-say" id="hwSay" style="white-space:nowrap;flex:none">🔊 もう一回</button><span class="hw-step">② きいて つくる</span></div>'+
-      '<div class="tslots" id="hwSlots">'+units.map(function(u,i){ return '<div class="tslot'+(u.hh?' hh':'')+'" data-i="'+i+'"></div>'; }).join("")+'</div>'+
-      '<div class="hw-hint">♥は <ruby>心<rt>こころ</rt></ruby>で おぼえる ところ</div>'+
+      '<div class="tslots" id="hwSlots">'+units.map(function(u,i){ return '<div class="tslot'+(u.hh?' hh'+(w.tmp?' tmp':''):'')+'" data-i="'+i+'"></div>'; }).join("")+'</div>'+
+      (w.tmp?'<div class="hw-hint">♡は いまだけ <ruby>心<rt>こころ</rt></ruby>で おぼえる ところ</div>':'<div class="hw-hint">♥は <ruby>心<rt>こころ</rt></ruby>で おぼえる ところ</div>')+
       '<div class="ttray" id="hwTray">'+order.map(function(k){ return '<button class="ttile'+wcls(letters[k].c)+'" data-k="'+k+'">'+escH(letters[k].c)+'</button>'; }).join("")+'</div>'+
       '<div class="actions"><button class="btn ghost" id="hwClr">↩ やりなおす</button></div></div>';
     var slots=[].slice.call(m.querySelectorAll(".tslot")), filled=slots.map(function(){return null;}), first=true, busy=false;
     $("#hwSay").onclick=function(){ say(w.en); }; setTimeout(function(){ say(w.en); },250); sfx.pop();
-    var reset=function(si){ var t=filled[si]; if(!t) return; filled[si]=null; t.classList.remove("used"); slots[si].textContent=""; slots[si].className="tslot"+(units[si].hh?" hh":""); };
+    var reset=function(si){ var t=filled[si]; if(!t) return; filled[si]=null; t.classList.remove("used"); slots[si].textContent=""; slots[si].className="tslot"+(units[si].hh?" hh"+(w.tmp?" tmp":""):""); };
     m.querySelectorAll(".ttile").forEach(function(t){ t.onclick=function(){ if(busy || t.classList.contains("used")) return; var si=filled.indexOf(null); if(si<0) return;
       filled[si]=t; t.classList.add("used"); slots[si].textContent=t.textContent; slots[si].classList.add("fill"); sfx.tap();
       if(filled.indexOf(null)<0){ busy=true; setTimeout(check,250); } }; });
