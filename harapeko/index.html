@@ -1391,8 +1391,8 @@
    {id:"dondurma",e:"🍦",en:"Turkish ice cream",ja:"トルコアイス",c:"🇹🇷 トルコ"}
   ];
   // イラスト（GitHub Pages）：foods/<id>.png。無い時は絵文字にフォールバック
-  var FOOD_IMG_BASE="https://araenglishlesson2020-rgb.github.io/ondoku-check/foods/";
-  function foodPic(f, size){ return '<span class="fpic" style="width:'+size+'px;height:'+size+'px"><img src="'+FOOD_IMG_BASE+f.id+'.png" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.e" data-e="'+f.e+'"></span>'.replace('class="fpic"','class="fpic" data-e="'+f.e+'"'); }
+  var FOOD_IMG_BASE="https://araenglishlesson2020-rgb.github.io/ondoku-check/foods_s/"; // 12/22 すぐ反応：400px PNG(100〜260KB)→240px webp(約4KB)
+  function foodPic(f, size){ return '<span class="fpic" style="width:'+size+'px;height:'+size+'px"><img src="'+FOOD_IMG_BASE+f.id+'.webp" alt="" onerror="this.parentNode.textContent=this.parentNode.dataset.e" data-e="'+f.e+'"></span>'.replace('class="fpic"','class="fpic" data-e="'+f.e+'"'); }
   function foodById(id){ return FOODS.filter(function(f){return f.id===id})[0]; }
   function ownedFoods(){ return (state.foods||[]).map(function(f){return foodById(f.id)}).filter(Boolean); }
   function foodUnits(id){ var L=(state.lessons||{})[id]||{}; return (L.reads||0)+(L.part||0)+((state.recN||{})[id]||0); } // 🌍ごちそう＝同じ本文を3回よんだ時だけ（📷写真は数えない・2026-12-05 ひろみさん）
@@ -1858,7 +1858,11 @@
   var UKEY="nh2vocab_user"; // 一度ログインした名前を端末に記憶（次回からパスワード省略）
   function saveUser(n){try{localStorage.setItem(UKEY,n||"")}catch(e){}}
   function loadUser(){try{return localStorage.getItem(UKEY)||""}catch(e){return""}}
-  function clearUser(){try{localStorage.removeItem(UKEY); localStorage.removeItem(SKEY)}catch(e){}}
+  function clearUser(){try{localStorage.removeItem(UKEY); localStorage.removeItem(SKEY); localStorage.removeItem("nh2vocab_kh")}catch(e){}}
+  // 12/22 すぐ反応：前に この合言葉で ログインできた端末なら、URLに ?k= が あっても サーバーを またずに すぐ ひらく（有効期限は 裏で checkActive）
+  function kHash(k){ var h=5381; k=String(k||""); for(var i=0;i<k.length;i++){ h=((h<<5)+h+k.charCodeAt(i))|0; } return "h"+(h>>>0).toString(36); }
+  function saveK(k){ try{ if(k) localStorage.setItem("nh2vocab_kh", kHash(k)); }catch(e){} }
+  function knownK(k){ try{ return !!k && localStorage.getItem("nh2vocab_kh")===kHash(k); }catch(e){ return false; } }
   var SEED=null, SKEY="nh2vocab_seed"; // 2026-10-16 ちょうちょ順の種（サーバーが返す旧名・名前統一で図鑑が変わらないように）
   function saveSeed(x){try{ if(x) localStorage.setItem(SKEY,x); else localStorage.removeItem(SKEY) }catch(e){}}
   function loadSeed(){try{return localStorage.getItem(SKEY)||null}catch(e){return null}}
@@ -4719,7 +4723,7 @@
       $("#lgBtn").disabled=true; $("#lgBtn").textContent="確認中…";
       google.script.run.withSuccessHandler(function(res){
         $("#lgBtn").disabled=false; $("#lgBtn").textContent="はじめる ▶";
-        if(res && res.ok){ USER=res.name||name; saveUser(USER); SEED=res.seed||null; saveSeed(SEED); state.course=res.course||""; save(); renderLessons(); show("lessons"); checkOndokuUpdates(); cloudLoad(afterCloud); }
+        if(res && res.ok){ USER=res.name||name; saveUser(USER); saveK(pw); SEED=res.seed||null; saveSeed(SEED); state.course=res.course||""; save(); renderLessons(); show("lessons"); checkOndokuUpdates(); cloudLoad(afterCloud); }
         else if(res && res.expired){ err.textContent="利用期間が終了しています。続けたい時はおうちの人から先生に連絡してね。"; }
         else{ err.textContent="名前かパスワードがちがうみたい。"; }
       }).withFailureHandler(function(){ $("#lgBtn").disabled=false; $("#lgBtn").textContent="はじめる ▶"; err.textContent="つながらないみたい。もう一度。"; }).login(name,pw);
@@ -4745,13 +4749,26 @@
     }).checkActive(USER);
   }
 
+  // 12/22 すぐ反応：一覧を 先に出したあと 裏で 合言葉を たしかめる。ちがう子の 合言葉なら その子に きりかえ・使えない合言葉なら ログイン画面へ（通信しっぱいは そのまま あそべる）
+  function verifyK(pw){
+    if(!(CONFIG.backend && window.google && google.script && google.script.run)) return;
+    try{ google.script.run.withSuccessHandler(function(res){
+      if(res && res.ok){
+        saveK(pw);
+        if(res.name && res.name!==USER){ USER=res.name; saveUser(USER); SEED=res.seed||null; saveSeed(SEED); state.course=res.course||""; save(); renderLessons(); show("lessons"); checkOndokuUpdates(); cloudLoad(afterCloud); }
+      } else if(res && res.ok===false){
+        USER=null; clearUser(); show("login");
+        $("#lgErr").textContent = res.expired ? "利用期間が終了しています。続けたい時はおうちの人から先生に連絡してね。" : "合言葉がちがうみたい。";
+      }
+    }).withFailureHandler(function(){}).loginByPw(pw); }catch(e){}
+  }
   // パスワードだけのURL（?k=合言葉）→ 氏名はサーバー（生徒シート）から引いて自動ログイン
   function loginByPwFlow(pw, done){
     done=done||function(){};
     if(CONFIG.backend && window.google && google.script){
       google.script.run.withSuccessHandler(function(res){
         done();
-        if(res && res.ok){ USER=res.name; saveUser(USER); SEED=res.seed||null; saveSeed(SEED); state.course=res.course||""; save(); renderLessons(); show("lessons"); checkOndokuUpdates(); cloudLoad(afterCloud); }
+        if(res && res.ok){ USER=res.name; saveUser(USER); saveK(pw); SEED=res.seed||null; saveSeed(SEED); state.course=res.course||""; save(); renderLessons(); show("lessons"); checkOndokuUpdates(); cloudLoad(afterCloud); }
         else if(res && res.expired){ $("#lgErr").textContent="利用期間が終了しています。続けたい時はおうちの人から先生に連絡してね。"; show("login"); }
         else{ $("#lgErr").textContent="合言葉がちがうみたい。"; show("login"); }
       }).withFailureHandler(function(){ done(); $("#lgErr").textContent="つながらないみたい。もう一度。"; show("login"); }).loginByPw(pw);
@@ -4877,7 +4894,10 @@
     var autoName=(document.getElementById("autoName")||{}).value||"";
     var autoPw=(document.getElementById("autoPw")||{}).value||"";
     var remembered=loadUser();
-    if(autoPw && !autoName){ // パスワードだけのURL（?k=合言葉）→ 名前は後でシートに記入OK
+    if(remembered && autoPw && (!autoName || autoName===remembered)){ // 12/22 すぐ反応：この端末で前に ログインした子＝すぐ一覧（裏で有効期限を確認）
+      USER=remembered; SEED=loadSeed(); renderLessons(); show("lessons"); checkOndokuUpdates(); revalidateUser(); cloudLoad(afterCloud);
+      if(!knownK(autoPw)) verifyK(autoPw); // まだ 合言葉の控えが ない（12/22 より前の 端末）→ 裏で 合言葉を たしかめて 控える
+    } else if(autoPw && !autoName){ // パスワードだけのURL（?k=合言葉）→ 名前は後でシートに記入OK
       show("login"); loginByPwFlow(autoPw);
     } else if(autoName && autoPw){ // 名前＋合言葉URL（従来）→毎回自動ログイン
       $("#lgName").value=autoName; $("#lgPw").value=autoPw; show("login"); doLogin();
