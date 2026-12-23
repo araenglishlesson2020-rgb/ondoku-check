@@ -972,6 +972,7 @@
   function hwLoad(){ if(HW_LOADED||HW_LOADING||!USER) return; if(!(window.google&&google.script&&google.script.run)) return; HW_LOADING=true;
     google.script.run.withSuccessHandler(function(r){ HW_LOADING=false; if(!r||!r.ok||!r.data||!r.data.length) return; HW_LOADED=true;
       try{ localStorage.setItem("hrpk_lc_heart", JSON.stringify(r.data)); }catch(e){}
+      if(r.books&&r.books.length){ try{ localStorage.setItem("hrpk_lc_hwbooks", JSON.stringify(r.books)); }catch(e){} HW_BOOKS.length=0; r.books.forEach(function(x){ HW_BOOKS.push(x); }); }
       var nw=hwLv(JSON.parse(JSON.stringify(r.data))); HEART_LESSONS.length=0; nw.forEach(function(l){ HEART_LESSONS.push(l); });
       LESSONS=LESSONS.filter(function(l){ return l.mode!=="heart"; }).concat(HEART_LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;});
       if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on")) renderHome();
@@ -1663,10 +1664,13 @@
     if(od && od.length){ normOndoku(od); ONDOKU_CUR=od; LESSONS=LESSONS.filter(function(l){return l.mode!=="ondoku"}).concat(od); }
     LESSONS=withMaster(LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;});
   }catch(e){} })();
-  if(CONFIG.backend && window.google && google.script && google.script.run){
+  // 2026-12-23 ひろみさん：本文・単語は 登録した 生徒・先生の 名前つきで とる（名前が まだ なければ ログイン後に dataLoad()）
+  var DATA_LOADED=false;
+  function dataLoad(){ if(DATA_LOADED||!USER) return;
+  if(CONFIG.backend && window.google && google.script && google.script.run){ DATA_LOADED=true;
     try{ google.script.run.withSuccessHandler(function(ls){
       if(ls && ls.length){ lcSet("hrpk_lc_lessons", ls); normOndoku(ls); LESSONS=ls.concat(HEART_LESSONS).concat(ONDOKU_CUR); LESSONS=withMaster(LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;}); if(USER) renderLessons(); }
-    }).withFailureHandler(function(){}).getLessons(); }catch(e){}
+    }).withFailureHandler(function(){ DATA_LOADED=false; }).getLessons(USER); }catch(e){}
     // 音読の本文（シート「音読」）。古いCode.gsのままでも失敗して埋め込みデータで動く
     try{ google.script.run.withSuccessHandler(function(od){
       if(od && od.length){ lcSet("hrpk_lc_ondoku", od); normOndoku(od); ONDOKU_CUR=od;
@@ -1674,8 +1678,9 @@
         LESSONS=withMaster(LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;}); if(USER) renderLessons();
         if(REC_LIST) foodSync(REC_LIST); // 本文一覧が 🎙️一覧より おそく とどいた時：レッスン名の照合を やりなおす（教科書本文の 🎙️が 数えもれしない）
         try{ if(LAST_CHECKS) applyPendingChecks(LAST_CHECKS); }catch(e){} } // 🎤 シート経由の チェック結果も 本文一覧が そろってから やりなおす（2026-10-14）
-    }).withFailureHandler(function(){}).getOndoku(); }catch(e){}
-  }
+    }).withFailureHandler(function(){ DATA_LOADED=false; }).getOndoku(USER); }catch(e){}
+  } }
+  try{ dataLoad(); }catch(e){}
   // ===== 🎄 クリスマス（2026-12-16 ひろみさん）：先に ためす子だけ 開く・ほかの子は サンタの絵で 🔒。だれに 開けるかは サーバー（xmasOpen）=====
   var XM=null, XM_USER=null;
   var XM_SANTA='<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M20 46Q26 12 60 12q22 2 26 26l-8 2q-4-10-10-10l10 18z" fill="#CF2E3F"/><circle cx="84" cy="42" r="8" fill="#fff"/><circle cx="50" cy="56" r="27" fill="#FFE0C7"/><path d="M22 54q4 40 28 40t28-40q-8 12-16 8-6-5-12 0-6-5-12 0-8 4-16-8z" fill="#fff"/><rect x="18" y="38" width="64" height="13" rx="6.5" fill="#fff"/><circle cx="41" cy="57" r="3.4" fill="#232654"/><circle cx="59" cy="57" r="3.4" fill="#232654"/><circle cx="50" cy="64" r="4.6" fill="#F08A7A"/><path d="M43 75q7 7 14 0" fill="none" stroke="#CF2E3F" stroke-width="3" stroke-linecap="round"/></svg>';
@@ -2239,7 +2244,7 @@
   }
 
   function renderLessons(){
-    dailyCheck(); howtoHint(); try{ msLoad(); }catch(e){} try{ hwLoad(); }catch(e){}
+    dailyCheck(); howtoHint(); try{ dataLoad(); }catch(e){} try{ msLoad(); }catch(e){} try{ hwLoad(); }catch(e){}
     renderMyRecsCard(); renderFootBar();
     var box=$("#lessonList"); box.innerHTML="";
     $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
@@ -4032,31 +4037,9 @@
   //     u＝タイルの 分け方（| で 区切る・* が ♥＝心で おぼえる ところ）　x＝①で まぜる にている ことば（実在して 音声が ある 語だけ）
   //     ♥の 位置＝ハートワード一覧（BOOK1・12/17 版：UFLI 公式カード／いまだけ♥の 語は 公式レッスンスライド）と 同じ
   //     need＝この BOOK の さいごの レッスン番号（これを おえたら 開く）　game＝今週の1位の キー（小文字の 英字だけ）
-  var HW_BOOKS=[
-    {id:"b1", name:"BOOK1", need:32, sets:[
-      {id:"b1a", part:"前半", game:"hwbookonea", words:[
-        {en:"the",  u:"th|e*",   x:["then","them","they","she"]},
-        {en:"I",    u:"I*",      x:["it","in","if","is"]},
-        {en:"and", tmp:1, u:"a*|n*|d*",x:["an","end","hand","sand"]},
-        {en:"a",    u:"a*",      x:["an","at","as","am"]},
-        {en:"is", tmp:1, u:"i|s*",    x:["it","his","if","in"]},
-        {en:"as", tmp:1, u:"a|s*",    x:["at","has","an","ask"]},
-        {en:"said", u:"s|ai*|d", x:["sad","sand","side"]},
-        {en:"to",   u:"t|o*",    x:["so","go","no","top"]},
-        {en:"do",   u:"d|o*",    x:["so","go","to","dog"]},
-        {en:"of",   u:"o*|f*",   x:["off","if","on","for"]} ]},
-      {id:"b1b", part:"後半", game:"hwbookoneb", words:[
-        {en:"see", tmp:1, u:"s|ee*",   x:["she","seed","set"]},
-        {en:"he", tmp:1, u:"h|e*",    x:["hi","she","her","hen"]},
-        {en:"be", tmp:1, u:"b|e*",    x:["by","bed","bet","bag"]},
-        {en:"me", tmp:1, u:"m|e*",    x:["my","men","we"]},
-        {en:"from", u:"f|r|o*|m",x:["form","for","frog","fun"]},
-        {en:"look", tmp:1, u:"l|oo*|k", x:["lock","book","cook","took"]},
-        {en:"book", tmp:1, u:"b|oo*|k", x:["look","back","cook","box"]},
-        {en:"are",  u:"ar|e*",   x:["ear","arm","art","car"]},
-        {en:"was",  u:"w|a*|s",  x:["saw","has","wax"]},
-        {en:"you", tmp:1, u:"y|ou*",   x:["your","yes","yum","yet"]} ]} ]}
-  ];
+  // 2026-12-23 ひろみさん：ことばは 公開ページに 置かない → hwLoad（サーバー getHeart の books）で 入れる・前に とどいた ものは 端末の ひかえ hrpk_lc_hwbooks
+  var HW_BOOKS=[];
+  (function(){ try{ var v=localStorage.getItem("hrpk_lc_hwbooks"); var a=v?JSON.parse(v):null; if(a&&a.length) a.forEach(function(x){ HW_BOOKS.push(x); }); }catch(e){} })();;
   var HW_RB={zen:'<ruby>前半<rt>ぜんはん</rt></ruby>', kou:'<ruby>後半<rt>こうはん</rt></ruby>', kino:'<ruby>昨日<rt>きのう</rt></ruby>の<ruby>自分<rt>じぶん</rt></ruby>',
     kyo:'きょうの<ruby>自分<rt>じぶん</rt></ruby>', top:'<ruby>今週<rt>こんしゅう</rt></ruby>の1<ruby>位<rt>い</rt></ruby>', kiroku:'<ruby>記録<rt>きろく</rt></ruby>'};
   var HW_WKAT={};
