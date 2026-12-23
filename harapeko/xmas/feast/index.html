@@ -418,7 +418,7 @@ function mine(p){return foodsOf(p).concat(p.K||[])}
 // ---- たんご（その子が やった レッスンから・ハートワードは ならった ものだけ）----
 function loadWords(){
  var S=ls("nh2vocab_v3");
- return Promise.all([twice(function(){return rpc("getLessons",[])}),twice(function(){return fetch(BASE+"audio/manifest.json?t="+Date.now()).then(function(r){return r.json()})}),
+ return Promise.all([twice(function(){return rpc("getLessons",[USER||((ls("hrpk_live_teacher")||{}).n)||""])}),twice(function(){return fetch(BASE+"audio/manifest.json?t="+Date.now()).then(function(r){return r.json()})}),
   (USER&&true)?late(rpc("loadState",[USER]),15).catch(function(){return null}):Promise.resolve(null)]).then(function(a){
   var L=a[0],A=(a[1]&&a[1]._words)||{};
   try{if(a[2]&&a[2].json)S=JSON.parse(a[2].json)}catch(e){}
