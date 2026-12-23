@@ -223,7 +223,7 @@ function pickWords(n){
 }
 function loadWords(){
  var lessons=ls("hrpk_lc_lessons");
- var pl=(lessons&&lessons.length)?Promise.resolve(lessons):twice(function(){return rpc("getLessons",[])});
+ var pl=(lessons&&lessons.length)?Promise.resolve(lessons):twice(function(){return rpc("getLessons",[USER||((function(){try{return JSON.parse(localStorage.getItem("hrpk_live_teacher")||"null")}catch(e){return null}})()||{}).n||""])});
  var j=function(u){return fetch(AUDIO_BASE+u+"?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()})};
  return Promise.all([pl,j("audio/manifest.json"),j("audio/ruby.json").catch(function(){return null})]).then(function(x){
   var res=buildPool(x[0]||[],(x[1]&&x[1]._words)||{},x[2]);
