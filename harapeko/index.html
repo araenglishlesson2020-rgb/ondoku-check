@@ -666,7 +666,7 @@
 
     <!-- LOGIN (Apps Script版のみ表示) -->
     <section class="screen" id="login">
-      <div class="hero"><div class="kicker">UFLI BOOK・New Horizon</div><h1>🐛はらぺこ<br>音読タイム🦋</h1>
+      <div class="hero"><div class="kicker">BOOK・New Horizon</div><h1>🐛はらぺこ<br>音読タイム🦋</h1>
         <p>合言葉（パスワード）を入れて「はじめる」。名前は なくてもOK。<br>はじめの1回だけ。次からは 自動で ひらくよ。</p></div>
       <div class="card login-card">
         <label for="lgName">名前（なくてもOK）</label>
@@ -2093,7 +2093,7 @@
     }catch(e){ LIVE_BUSY=false; }
   }
   setInterval(function(){ liveTick(false); }, 1500);
-  function fullTitle(L){ return [L.book==="UFLI BOOK"?"BOOK":L.book,L.unit,L.title===L.unit?"":L.title].filter(Boolean).join(" "); } // 2026-12-05 ひろみさん：見せる名前は「BOOK」だけ（データの book 名は UFLI BOOK のまま）
+  function fullTitle(L){ return [L.book==="UFLI BOOK"?"BOOK":String(L.book||"").replace("UFLI ",""),L.unit,L.title===L.unit?"":L.title].filter(Boolean).join(" "); } // 2026-12-05 ひろみさん：見せる名前は「BOOK」だけ（データの book 名は UFLI BOOK のまま）
 
   // ===== 🔥 毎日つづけたくなる：ログインボーナス（こんしゅう＝月〜日にやった日数ベース） =====
   // 「れんぞく」は1日あくと1に戻って事実とずれるので廃止。週のくぎりは月曜＝あおむし・なかま配布と同じ。
@@ -2275,7 +2275,7 @@
     var books=[]; ordered.forEach(function(L){ var b=L.book||"その他"; if(books.indexOf(b)<0)books.push(b); });
     var bookPri=function(b){ if(b==="UFLI BOOK")return 0; if(b.indexOf("ハートワード")>=0||b.indexOf("Heart")>=0)return 1; if(b.indexOf("マスター")>=0)return 1.5; if(b.indexOf("New Horizon")>=0)return 2; return 3; };
     books.sort(function(a,b){ return bookPri(a)-bookPri(b); });
-    var bookLabel=function(b){ if(b==="UFLI BOOK")return "📖 BOOK"; if(b.indexOf("マスター")>=0)return "🎓 マスターコース"; if(b.indexOf("ハートワード")>=0)return "🩷 "+b; return "📚 "+b; };
+    var bookLabel=function(b){ if(b==="UFLI BOOK")return "📖 BOOK"; if(b.indexOf("マスター")>=0)return "🎓 マスターコース"; if(b.indexOf("ハートワード")>=0)return "🩷 "+b.replace("UFLI ",""); return "📚 "+b; };
     var CT=continueTarget(); // ▶ つづきのレッスン（初期表示の教科書・級はこれに合わせる）
     if(!state.selectedBook || books.indexOf(state.selectedBook)<0) state.selectedBook=(CT&&books.indexOf(CT.book||"その他")>=0)?(CT.book||"その他"):books[0];
     // 教材＝絵つきタイル3つ（📖UFLI BOOK／🩷ハートワード／🏫New Horizon）。コース外は🔒（タップで案内）
@@ -2470,7 +2470,7 @@
       ? "英語よみかきの コースを おえた人の ばしょだよ。<br>いまの BOOK を ひとつずつ クリアして いこう。おたのしみに！"
       : k==="jhs"
       ? "いまの レッスンを すすんでいくと、ここに たどりつくよ。<br>ちゅうがくせいに なったら あそべるよ。おたのしみに！"
-      : "UFLIの じょうきゅうまで おわったら、ここが ひらくよ。<br>いまの レッスンを ひとつずつ クリアして いこう。おたのしみに！";
+      : "BOOKの じょうきゅうまで おわったら、ここが ひらくよ。<br>いまの レッスンを ひとつずつ クリアして いこう。おたのしみに！";
     var m=$("#modal");
     m.innerHTML='<div class="big-fruit">🔒</div><h2>'+title+'</h2>'+
       '<div class="rules-list"><div class="r"><div class="ri">📖</div><div>'+msg+'</div></div></div>'+
