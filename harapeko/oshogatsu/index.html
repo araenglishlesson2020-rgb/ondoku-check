@@ -594,7 +594,7 @@ var WREADY=null;
 function ready(){if(WREADY==="ok")return title();shut("はらぺこ お<ruby>正月<rt>しょうがつ</rt></ruby>","ことばを じゅんび しているよ…");
  if(WREADY)return;WREADY="ing";
  loadWords().then(function(){WREADY="ok";if(done0==="o")title()}).catch(function(e){WREADY=null;shut("ことばが まだ たりないよ",e&&e.message==="few"?"はらぺこで ことばの れんしゅうを してから ひらいてね":"つながらなかったよ。もう1ど ひらいてね")})}
-var USER=null;try{USER=localStorage.getItem("nh2vocab_user")||null}catch(e){}
+var USER=null;try{USER=localStorage.getItem("nh2vocab_user")||localStorage.getItem("hrpk_guest")||(function(){var g="ゲスト"+Math.random().toString(36).slice(2,7);localStorage.setItem("hrpk_guest",g);return g})()}catch(e){}/* 12/23 ひろみさん：はらぺこに 入っていない 子も ゲストで あそべる */
 if(!USER)shut("はらぺこ お<ruby>正月<rt>しょうがつ</rt></ruby>","はらぺこに 入ってから ひらいてね");
 else{
  var OK="hrpk_os_open_"+USER,o0=ls(OK),done0="";
