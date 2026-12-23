@@ -14,7 +14,7 @@
 // fetch(POST {action:'rpc', fn, args}) で Apps Script の doPost（handleRpc_）に送る。
 (function(){
   var EXEC="https://script.google.com/macros/s/AKfycbxXxNHogj9Rs5oVNbGio-xJLOPy-jmix20MLfGuqf0gW7tkv5sC9EGQKDyD7icAWCg/exec";
-  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend","getMaster","weekRank","xmasOpen","oshoOpen"];
+  var FNS=["login","loginByPw","checkActive","growth","companions","pickCompanion","getLessons","getOndoku","getOndokuUpdates","recAudio","saveRecord","saveState","loadState","visit","videoCheck","savePhoto","getPhotos","liveSend","getMaster","getHeart","weekRank","xmasOpen","oshoOpen"];
   function Runner(ok,ng){ this._ok=ok||null; this._ng=ng||null; }
   Runner.prototype.withSuccessHandler=function(f){ return new Runner(f,this._ng); };
   Runner.prototype.withFailureHandler=function(f){ return new Runner(this._ok,f); };
@@ -839,48 +839,20 @@
       ]}
   ];
 
-  // ===== UFLI ハートワード（コード埋め込み・常設。シート駆動はNH2だけ） =====
-  var HEART_LESSONS=[
-    {id:"hw_入門_1",book:"UFLI ハートワード",unit:"入門",title:"入門①",sub:"♥＝心で覚える文字",badge:"🍓",mode:"heart",words:[{en:"the",hw:[[2, 3]],ja:"",ex:"",spell:true},{en:"you",hw:[[1, 3]],ja:"",ex:"You are nice.",spell:true},{en:"to",hw:[[1, 2]],ja:"",ex:"",spell:true},{en:"do",hw:[[1, 2]],ja:"",ex:"",spell:true},{en:"of",hw:[[0, 2]],ja:"",ex:"a cup of tea",spell:true},{en:"said",hw:[[1, 3]],ja:"言った",ex:"",spell:true},{en:"is",hw:[[1, 2]],ja:"",ex:"",spell:true},{en:"his",hw:[[2, 3]],ja:"",ex:"",spell:true},{en:"as",hw:[[1, 2]],ja:"",ex:"",spell:true},{en:"has",hw:[[2, 3]],ja:"",ex:"",spell:true}]},
-    {id:"hw_入門_2",book:"UFLI ハートワード",unit:"入門",title:"入門②",sub:"♥＝心で覚える文字",badge:"🍊",mode:"heart",words:[{en:"was",hw:[[1, 2]],ja:"",ex:"I was happy.",spell:true},{en:"are",hw:[[2, 3]],ja:"",ex:"You are happy.",spell:true},{en:"know",hw:[[0, 1]],ja:"知っている",ex:"",spell:true},{en:"knew",hw:[[0, 1]],ja:"知っていた",ex:"",spell:true},{en:"all",hw:[[0, 1]],ja:"",ex:"",spell:true},{en:"from",hw:[[2, 3]],ja:"",ex:"I am from Japan.",spell:true},{en:"front",hw:[[2, 3]],ja:"前",ex:"",spell:true},{en:"off",hw:[[1, 3]],ja:"",ex:"",spell:true},{en:"too",hw:[[1, 3]],ja:"",ex:"",spell:true},{en:"some",hw:[[1, 2], [3, 4]],ja:"",ex:"",spell:true}]},
-    {id:"hw_入門_3",book:"UFLI ハートワード",unit:"入門",title:"入門③",sub:"♥＝心で覚える文字",badge:"🍋",mode:"heart",words:[{en:"come",hw:[[1, 2], [3, 4]],ja:"来る",ex:"",spell:true},{en:"none",hw:[[1, 2], [3, 4]],ja:"",ex:"",spell:true},{en:"done",hw:[[1, 2], [3, 4]],ja:"終えた",ex:"",spell:true},{en:"love",hw:[[1, 2], [3, 4]],ja:"大好き／愛",ex:"",spell:true},{en:"use",hw:[[1, 2]],ja:"使う",ex:"",spell:true},{en:"here",hw:[[0, 4]],ja:"",ex:"",spell:true},{en:"give",hw:[[3, 4]],ja:"あげる",ex:"",spell:true},{en:"live",hw:[[3, 4]],ja:"住む／生きる",ex:"",spell:true},{en:"work",hw:[[1, 3]],ja:"働く／仕事",ex:"",spell:true},{en:"word",hw:[[1, 3]],ja:"単語",ex:"",spell:true}]},
-    {id:"hw_初級_1",book:"UFLI ハートワード",unit:"初級",title:"初級①",sub:"♥＝心で覚える文字",badge:"🍏",mode:"heart",words:[{en:"want",hw:[[1, 2]],ja:"ほしい",ex:"I want...",spell:true},{en:"what",hw:[[2, 3]],ja:"",ex:"What is it?",spell:true},{en:"they",hw:[[2, 4]],ja:"",ex:"They are friends.",spell:true},{en:"could",hw:[[1, 4]],ja:"",ex:"I could jump.",spell:true},{en:"would",hw:[[1, 4]],ja:"",ex:"I would like juice.",spell:true},{en:"should",hw:[[2, 5]],ja:"",ex:"I should sleep.",spell:true},{en:"your",hw:[[1, 3]],ja:"",ex:"your bag",spell:true},{en:"were",hw:[[3, 4]],ja:"",ex:"They were happy.",spell:true},{en:"walk",hw:[[1, 3]],ja:"歩く",ex:"I walk to school.",spell:true},{en:"talk",hw:[[1, 3]],ja:"話す",ex:"They talk a lot.",spell:true}]},
-    {id:"hw_初級_2",book:"UFLI ハートワード",unit:"初級",title:"初級②",sub:"♥＝心で覚える文字",badge:"🍇",mode:"heart",words:[{en:"who",hw:[[0, 3]],ja:"",ex:"Who is he?",spell:true},{en:"there",hw:[[2, 5]],ja:"",ex:"There is a ...!",spell:true},{en:"where",hw:[[2, 5]],ja:"",ex:"Where is she?",spell:true},{en:"have",hw:[[3, 4]],ja:"持っている",ex:"I have a dog.",spell:true},{en:"world",hw:[[1, 3]],ja:"世界",ex:"",spell:true},{en:"father",hw:[[1, 2]],ja:"お父さん",ex:"",spell:true},{en:"water",hw:[[1, 2]],ja:"水",ex:"",spell:true},{en:"watch",hw:[[1, 2]],ja:"見る／腕時計",ex:"",spell:true},{en:"their",hw:[[2, 5]],ja:"",ex:"",spell:true},{en:"says",hw:[[1, 3]],ja:"言う",ex:"Mom says yes.",spell:true}]},
-    {id:"hw_初級_3",book:"UFLI ハートワード",unit:"初級",title:"初級③",sub:"♥＝心で覚える文字",badge:"🫐",mode:"heart",words:[{en:"great",hw:[[2, 4]],ja:"すごい",ex:"",spell:true},{en:"break",hw:[[2, 4]],ja:"こわす／休けい",ex:"",spell:true},{en:"often",hw:[[1, 2], [3, 4]],ja:"",ex:"",spell:true},{en:"listen",hw:[[3, 4]],ja:"聞く",ex:"",spell:true},{en:"gone",hw:[[3, 4]],ja:"行ってしまった",ex:"",spell:true},{en:"write",hw:[[0, 2]],ja:"書く",ex:"",spell:true},{en:"half",hw:[[1, 3]],ja:"半分",ex:"",spell:true},{en:"every",hw:[[2, 3]],ja:"",ex:"",spell:true},{en:"whole",hw:[[0, 2]],ja:"全体の",ex:"",spell:true}]},
-    {id:"hw_中級_1",book:"UFLI ハートワード",unit:"中級",title:"中級①",sub:"♥＝心で覚える文字",badge:"🍑",mode:"heart",words:[{en:"two",hw:[[1, 3]],ja:"2",ex:"two",spell:true},{en:"any",hw:[[0, 1]],ja:"",ex:"Do you see any bugs?",spell:true},{en:"many",hw:[[1, 2]],ja:"",ex:"many hands",spell:true},{en:"people",hw:[[1, 3]],ja:"人々",ex:"two people",spell:true},{en:"been",hw:[[1, 3]],ja:"",ex:"I have been sad.",spell:true},{en:"one",hw:[[0, 1], [2, 3]],ja:"1",ex:"one",spell:true},{en:"once",hw:[[0, 1]],ja:"一度",ex:"Once she had a pig.",spell:true},{en:"above",hw:[[0, 1], [2, 3], [4, 5]],ja:"",ex:"",spell:true},{en:"does",hw:[[1, 2], [2, 4]],ja:"",ex:"Does she hop?",spell:true},{en:"very",hw:[[1, 3]],ja:"",ex:"",spell:true}]},
-    {id:"hw_中級_2",book:"UFLI ハートワード",unit:"中級",title:"中級②",sub:"♥＝心で覚える文字",badge:"🍎",mode:"heart",words:[{en:"four",hw:[[1, 4]],ja:"4",ex:"I have four cats.",spell:true},{en:"fourth",hw:[[1, 4]],ja:"4番目",ex:"This is the fourth page.",spell:true},{en:"forty",hw:[[0, 4]],ja:"40",ex:"I am forty years old.",spell:true},{en:"today",hw:[[1, 2]],ja:"今日",ex:"",spell:true},{en:"other",hw:[[0, 1]],ja:"ほかの",ex:"my other pen",spell:true},{en:"mother",hw:[[1, 2]],ja:"お母さん",ex:"his mother",spell:true},{en:"brother",hw:[[2, 3]],ja:"兄弟",ex:"her brother",spell:true},{en:"another",hw:[[0, 1], [2, 3]],ja:"もう一つの",ex:"another game",spell:true},{en:"because",hw:[[3, 5], [6, 7]],ja:"",ex:"I sit because I am sad.",spell:true},{en:"won",hw:[[1, 2]],ja:"勝った",ex:"won the game",spell:true}]},
-    {id:"hw_中級_3",book:"UFLI ハートワード",unit:"中級",title:"中級③",sub:"♥＝心で覚える文字",badge:"🍒",mode:"heart",words:[{en:"son",hw:[[1, 2]],ja:"息子",ex:"her son",spell:true},{en:"minute",hw:[[3, 4], [5, 6]],ja:"分",ex:"ten minutes",spell:true},{en:"hour",hw:[[0, 1]],ja:"時間",ex:"one hour",spell:true},{en:"thought",hw:[[2, 6]],ja:"考えた／考え",ex:"",spell:true},{en:"fought",hw:[[1, 5]],ja:"戦った",ex:"",spell:true},{en:"bought",hw:[[1, 5]],ja:"買った",ex:"",spell:true},{en:"brought",hw:[[2, 6]],ja:"持ってきた",ex:"",spell:true},{en:"put",hw:[[1, 2]],ja:"置く",ex:"",spell:true},{en:"push",hw:[[1, 2]],ja:"押す",ex:"",spell:true},{en:"pull",hw:[[1, 2]],ja:"引く",ex:"",spell:true}]},
-    {id:"hw_中級_4",book:"UFLI ハートワード",unit:"中級",title:"中級④",sub:"♥＝心で覚える文字",badge:"🥝",mode:"heart",words:[{en:"full",hw:[[1, 2]],ja:"いっぱいの",ex:"",spell:true},{en:"move",hw:[[1, 2], [3, 4]],ja:"動く",ex:"I can move.",spell:true},{en:"pretty",hw:[[2, 3]],ja:"かわいい",ex:"a pretty girl",spell:true},{en:"pear",hw:[[1, 4]],ja:"なし",ex:"",spell:true},{en:"bear",hw:[[1, 4]],ja:"クマ",ex:"",spell:true},{en:"tear",hw:[[1, 4]],ja:"なみだ",ex:"",spell:true},{en:"wear",hw:[[1, 4]],ja:"着る",ex:"",spell:true},{en:"again",hw:[[0, 1], [2, 4]],ja:"また",ex:"",spell:true},{en:"against",hw:[[0, 1], [2, 4]],ja:"",ex:"",spell:true},{en:"friend",hw:[[2, 4]],ja:"友だち",ex:"This is my best friend.",spell:true}]},
-    {id:"hw_中級_5",book:"UFLI ハートワード",unit:"中級",title:"中級⑤",sub:"♥＝心で覚える文字",badge:"🍈",mode:"heart",words:[{en:"almost",hw:[[0, 1]],ja:"",ex:"almost home",spell:true},{en:"though",hw:[[2, 6]],ja:"",ex:"",spell:true},{en:"although",hw:[[0, 1], [4, 8]],ja:"",ex:"",spell:true},{en:"always",hw:[[0, 1]],ja:"いつも",ex:"always happy",spell:true},{en:"among",hw:[[0, 1], [2, 3]],ja:"",ex:"",spell:true},{en:"anyone",hw:[[0, 1], [3, 6]],ja:"",ex:"",spell:true},{en:"nothing",hw:[[1, 2]],ja:"",ex:"nothing in the box",spell:true},{en:"ocean",hw:[[1, 3]],ja:"海",ex:"",spell:true},{en:"eight",hw:[[0, 4]],ja:"8",ex:"",spell:true},{en:"weight",hw:[[1, 5]],ja:"重さ",ex:"",spell:true}]},
-    {id:"hw_中級_6",book:"UFLI ハートワード",unit:"中級",title:"中級⑥",sub:"♥＝心で覚える文字",badge:"🍐",mode:"heart",words:[{en:"straight",hw:[[3, 7]],ja:"まっすぐな",ex:"",spell:true},{en:"door",hw:[[1, 4]],ja:"ドア",ex:"open the door",spell:true},{en:"poor",hw:[[1, 4]],ja:"かわいそう／貧しい",ex:"a poor dog",spell:true},{en:"floor",hw:[[2, 5]],ja:"ゆか",ex:"on the floor",spell:true},{en:"shoe",hw:[[2, 4]],ja:"くつ",ex:"",spell:true},{en:"prove",hw:[[2, 3], [4, 5]],ja:"証明する",ex:"",spell:true},{en:"woman",hw:[[1, 2], [3, 4]],ja:"女の人",ex:"a woman",spell:true},{en:"women",hw:[[1, 2], [3, 4]],ja:"女の人たち",ex:"three women",spell:true},{en:"backward",hw:[[5, 7]],ja:"後ろへ",ex:"",spell:true},{en:"forward",hw:[[4, 6]],ja:"前へ",ex:"",spell:true}]},
-    {id:"hw_中級_7",book:"UFLI ハートワード",unit:"中級",title:"中級⑦",sub:"♥＝心で覚える文字",badge:"🍓",mode:"heart",words:[{en:"month",hw:[[1, 2]],ja:"月（暦）",ex:"this month",spell:true},{en:"sign",hw:[[1, 3]],ja:"かんばん／合図",ex:"",spell:true},{en:"Wednesday",hw:[[2, 4], [4, 6]],ja:"水曜日",ex:"on Wednesday",spell:true}]},
-    {id:"hw_上級_1",book:"UFLI ハートワード",unit:"上級",title:"上級①",sub:"♥＝心で覚える文字",badge:"🍊",mode:"heart",words:[{en:"about",hw:[[0, 1]],ja:"",ex:"think about it",spell:true},{en:"eye",hw:[[0, 3]],ja:"目",ex:"your eyes",spell:true},{en:"heart",hw:[[1, 4]],ja:"心",ex:"a kind heart",spell:true},{en:"truth",hw:[[2, 3]],ja:"真実",ex:"tell the truth",spell:true},{en:"truly",hw:[[2, 3]],ja:"本当に",ex:"truly happy",spell:true},{en:"whom",hw:[[0, 3]],ja:"",ex:"to whom",spell:true},{en:"whose",hw:[[0, 2], [2, 3], [4, 5]],ja:"",ex:"Whose pen?",spell:true},{en:"honest",hw:[[0, 1]],ja:"正直な",ex:"be honest",spell:true},{en:"honor",hw:[[0, 1]],ja:"名誉",ex:"with honor",spell:true},{en:"thorough",hw:[[4, 8]],ja:"てっていした",ex:"",spell:true}]},
-    {id:"hw_上級_2",book:"UFLI ハートワード",unit:"上級",title:"上級②",sub:"♥＝心で覚える文字",badge:"🍋",mode:"heart",words:[{en:"buy",hw:[[1, 3]],ja:"買う",ex:"buy a book",spell:true},{en:"build",hw:[[1, 3]],ja:"建てる",ex:"build a house",spell:true},{en:"built",hw:[[1, 3]],ja:"建てた",ex:"I built it.",spell:true},{en:"aunt",hw:[[0, 2]],ja:"おば",ex:"",spell:true},{en:"cousin",hw:[[1, 4]],ja:"いとこ",ex:"",spell:true},{en:"young",hw:[[1, 3]],ja:"若い",ex:"a young girl",spell:true},{en:"touch",hw:[[1, 3]],ja:"さわる",ex:"touch it",spell:true},{en:"toward",hw:[[1, 2], [3, 5]],ja:"",ex:"toward home",spell:true},{en:"enough",hw:[[2, 6]],ja:"十分な",ex:"enough food",spell:true},{en:"rough",hw:[[1, 5]],ja:"あらい",ex:"a rough road",spell:true}]},
-    {id:"hw_上級_3",book:"UFLI ハートワード",unit:"上級",title:"上級③",sub:"♥＝心で覚える文字",badge:"🍏",mode:"heart",words:[{en:"tough",hw:[[1, 5]],ja:"かたい／タフな",ex:"a tough day",spell:true},{en:"laugh",hw:[[1, 5]],ja:"笑う",ex:"laugh out loud",spell:true},{en:"learn",hw:[[1, 4]],ja:"学ぶ",ex:"learn to read",spell:true},{en:"earth",hw:[[0, 3]],ja:"地球",ex:"on earth",spell:true},{en:"early",hw:[[0, 3]],ja:"早い",ex:"wake up early",spell:true},{en:"sugar",hw:[[0, 2], [3, 5]],ja:"さとう",ex:"",spell:true},{en:"sure",hw:[[0, 2], [3, 4]],ja:"たしかな",ex:"Are you sure?",spell:true},{en:"busy",hw:[[1, 2]],ja:"いそがしい",ex:"a busy day",spell:true},{en:"through",hw:[[3, 7]],ja:"",ex:"go through",spell:true},{en:"false",hw:[[1, 2], [4, 5]],ja:"まちがった／にせの",ex:"",spell:true}]},
-    {id:"hw_上級_4",book:"UFLI ハートワード",unit:"上級",title:"上級④",sub:"♥＝心で覚える文字",badge:"🍇",mode:"heart",words:[{en:"cough",hw:[[1, 5]],ja:"せき",ex:"",spell:true},{en:"beauty",hw:[[1, 4]],ja:"美しさ",ex:"",spell:true},{en:"beautiful",hw:[[1, 4], [5, 6], [7, 8]],ja:"美しい",ex:"",spell:true},{en:"imagine",hw:[[0, 1], [5, 6]],ja:"想像する",ex:"",spell:true},{en:"doubt",hw:[[3, 5]],ja:"うたがい",ex:"",spell:true},{en:"height",hw:[[1, 5]],ja:"高さ",ex:"",spell:true},{en:"business",hw:[[1, 4]],ja:"仕事／商売",ex:"",spell:true},{en:"guess",hw:[[1, 3]],ja:"当てる",ex:"a good guess",spell:true},{en:"guest",hw:[[1, 3]],ja:"お客さん",ex:"a guest",spell:true},{en:"guide",hw:[[1, 3]],ja:"案内する",ex:"tour guide",spell:true}]},
-    {id:"hw_上級_5",book:"UFLI ハートワード",unit:"上級",title:"上級⑤",sub:"♥＝心で覚える文字",badge:"🫐",mode:"heart",words:[{en:"guy",hw:[[1, 3]],ja:"男の人",ex:"that guy",spell:true},{en:"guard",hw:[[1, 4]],ja:"守る",ex:"",spell:true},{en:"journey",hw:[[1, 4]],ja:"旅",ex:"",spell:true},{en:"journal",hw:[[1, 4], [5, 6]],ja:"日記",ex:"",spell:true},{en:"muscle",hw:[[2, 4]],ja:"筋肉",ex:"",spell:true},{en:"answer",hw:[[3, 4]],ja:"答え",ex:"the right answer",spell:true},{en:"island",hw:[[1, 2], [3, 4]],ja:"島",ex:"",spell:true},{en:"science",hw:[[0, 2], [3, 4], [5, 6]],ja:"科学",ex:"",spell:true},{en:"machine",hw:[[1, 5], [6, 7]],ja:"機械",ex:"",spell:true},{en:"character",hw:[[0, 5]],ja:"せいかく／文字",ex:"",spell:true}]},
-    {id:"hw_上級_6",book:"UFLI ハートワード",unit:"上級",title:"上級⑥",sub:"♥＝心で覚える文字",badge:"🍓",mode:"heart",words:[{en:"favorite",hw:[[3, 5], [7, 8]],ja:"お気に入りの",ex:"",spell:true},{en:"breakfast",hw:[[2, 4]],ja:"朝ごはん",ex:"",spell:true},{en:"February",hw:[[5, 7]],ja:"2月",ex:"in February",spell:true}]}
-  ];
+  // ===== ハートワード（サーバー getHeart から・ログイン後） =====
+  // 2026-12-23 ひろみさん：ハートワードの表は 公開ページに 置かない → ログイン後に サーバー getHeart（登録した生徒・先生だけ）から 入れる（hwLoad）
+  //   前に とどいた 表は 端末に ひかえて、ひらいた しゅんかんに つかう（hrpk_lc_heart）
+  var HEART_LESSONS=[];
+  (function(){ try{ var v=localStorage.getItem("hrpk_lc_heart"); var a=v?JSON.parse(v):null; if(a&&a.length) a.forEach(function(l){ HEART_LESSONS.push(l); }); }catch(e){} })();;
   // 2026-12-05 ハートワードも 入門/初級/中級/上級 → Level 1〜4（表示名だけ。レッスンID hw_入門_1 等＝記録のキーは そのまま）
-  (function(){ var LV={"入門":"Level 1","初級":"Level 2","中級":"Level 3","上級":"Level 4"};
-    HEART_LESSONS.forEach(function(l){ var u=LV[l.unit]; if(!u) return; l.title=String(l.title).replace(l.unit,u+" "); l.unit=u; }); })();
+  function hwLv(list){ var LV={"入門":"Level 1","初級":"Level 2","中級":"Level 3","上級":"Level 4"};
+    (list||[]).forEach(function(l){ var u=LV[l.unit]; if(!u) return; l.title=String(l.title).replace(l.unit,u+" "); l.unit=u; }); return list; }
+  hwLv(HEART_LESSONS);
   LESSONS=LESSONS.concat(HEART_LESSONS);
 
   // ===== 音読クエスト（本文はシート「音読」が正。これは通信失敗時のフォールバック） =====
-  var ONDOKU_EMBED=[
-    { id:"od_l81", book:"UFLI BOOK", unit:"L81", title:"A Turtle can Surf!", sub:"ur のお話（イルマとサーフィン）", badge:"🐢", mode:"ondoku", sents:[
-      {en:"Irma the turtle loved to surf.", ja:"カメのイルマはサーフィンが大好きでした。"},
-      {en:"Her mother, Shirly, was the first girl surfer in their turtle village, and Irma wanted to be just like her.", ja:"お母さんのシャーリーはカメ村ではじめての女の子サーファーで、イルマはお母さんみたいになりたいと思っていました。"},
-      {en:"Every morning Irma would rush to the shoreline.", ja:"毎朝、イルマは波打ちぎわへ大いそぎで行きました。"},
-      {en:"When she was surfing, Irma would do flips and turns.", ja:"サーフィンをするとき、イルマは宙がえりやターンをしました。"},
-      {en:"She would twirl like a twister.", ja:"たつまきみたいに、くるくる回りました。"},
-      {en:"All the other animals were shocked that a girl turtle could surf so well!", ja:"女の子のカメがこんなに上手にサーフィンできるなんて、とほかの動物たちはびっくり！"},
-      {en:"Irma would just yell, \"A girl can do anything!\" just like her mother told her.", ja:"イルマは「女の子は何だってできる！」とさけびました。お母さんに言われたとおりに。"},
-      {en:"Irma would surf until sunset.", ja:"イルマは夕日がしずむまでサーフィンをしました。"},
-      {en:"When the sun was no longer in the sky, she would skip back home.", ja:"太陽が空から見えなくなると、スキップしておうちに帰りました。"},
-      {en:"Once she was home, she would curl up in her turtle bed and relax.", ja:"おうちに着くと、カメのベッドで丸くなってゆっくりしました。"}
-    ]}
-  ];
+  // 2026-12-23 ひろみさん：本文は 公開ページに 置かない（L81の予備も外した）。本文はシート「音読」から（前に とどいた 本文は 端末の ひかえ hrpk_lc_ondoku）
+  var ONDOKU_EMBED=[];;
   // UFLI BOOK：L番号で 入門(〜L32)/初級(L33-55)/中級(L56-94)/上級(L95〜) に自動分類し、タイトルにL番号を明記。
   // （音読シートのユニット欄が「L81」等でも、この分類に自動でまとまる。今後140話に増えてもタブ4つ）
   // 2026-09-10：単語シート由来の UFLI BOOK 単語レッスン（id l8〜・ユニット欄「L8」）にも同じ分類を適用（未適用だと級チップの前に L8〜L32 が並ぶ不具合）
@@ -996,6 +968,14 @@
       LESSONS.forEach(function(L){ var d=r.data[L.id]; if(d){ L.sents=d.sents||[]; L.qa=d.qa||[]; } });
       if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on")) renderHome();
     }).withFailureHandler(function(){ MS_LOADING=false; }).getMaster(USER); }
+  var HW_LOADED=false, HW_LOADING=false;
+  function hwLoad(){ if(HW_LOADED||HW_LOADING||!USER) return; if(!(window.google&&google.script&&google.script.run)) return; HW_LOADING=true;
+    google.script.run.withSuccessHandler(function(r){ HW_LOADING=false; if(!r||!r.ok||!r.data||!r.data.length) return; HW_LOADED=true;
+      try{ localStorage.setItem("hrpk_lc_heart", JSON.stringify(r.data)); }catch(e){}
+      var nw=hwLv(JSON.parse(JSON.stringify(r.data))); HEART_LESSONS.length=0; nw.forEach(function(l){ HEART_LESSONS.push(l); });
+      LESSONS=LESSONS.filter(function(l){ return l.mode!=="heart"; }).concat(HEART_LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;});
+      if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on")) renderHome();
+    }).withFailureHandler(function(){ HW_LOADING=false; }).getHeart(USER); }
   function withMaster(arr){ var have={}; arr.forEach(function(l){ have[l.id]=1; }); return arr.concat(MASTER_LESSONS.filter(function(l){ return !have[l.id]; })); }
   LESSONS=withMaster(LESSONS);
   var STAGES=STAGES_NH;
@@ -2259,7 +2239,7 @@
   }
 
   function renderLessons(){
-    dailyCheck(); howtoHint(); try{ msLoad(); }catch(e){}
+    dailyCheck(); howtoHint(); try{ msLoad(); }catch(e){} try{ hwLoad(); }catch(e){}
     renderMyRecsCard(); renderFootBar();
     var box=$("#lessonList"); box.innerHTML="";
     $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
