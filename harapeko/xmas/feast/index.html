@@ -439,7 +439,7 @@ function choices(w){var N=ST.phase==="dash"?4:3,c=POOL.filter(function(x){return
 
 
 // 出す じゅん：ハートワードは 4もんに 1もん くらい
-function queue(){var h=shuf(HEARTS),n=shuf(POOL.filter(function(w){return!w.h})),o=[],a=0,b=0;for(var i=0;i<60;i++){if(i%4===OFFH&&h.length)o.push(h[a++%h.length]);else o.push(n[b++%n.length])}return o}
+function queue(){var h=shuf(HEARTS),n=shuf(POOL.filter(function(w){return!w.h})),o=[],a=0,b=0;if(!n.length)n=h.length?h:shuf(POOL);if(!h.length)h=n;/* 12/23 ことばが少ない子でも 止まらない */for(var i=0;i<60;i++){if(i%4===OFFH&&h.length)o.push(h[a++%h.length]);else o.push(n[b++%n.length])}return o}
 var OFFH=1;
 
 
