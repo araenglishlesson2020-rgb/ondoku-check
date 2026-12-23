@@ -442,6 +442,43 @@
   .hw-go small.hw-prev{font-family:var(--font-round);font-size:12px;letter-spacing:0}
   .hwbox .note-sub{color:#7a4a6a}
   .hw-banner{display:flex;align-items:center;justify-content:center;min-height:46vh;font-family:var(--font-round);font-weight:800;font-size:28px;color:#c2185b;text-align:center;animation:okpop .9s ease-in-out infinite}
+  /* 🎄 ハートワード すごろく（2026-12-23） */
+  .sgbox{margin:10px 0 6px;padding:10px 12px 8px;border-radius:18px;background:linear-gradient(135deg,#e3f4e6,#fff1f1);box-shadow:0 2px 0 #c9e2cc}
+  .sg-head{font-family:var(--font-round);font-weight:800;font-size:18px;color:#1f7a3a;text-align:center;line-height:1.5}
+  .sg-head span{display:block;font-size:13px;color:#5a6b5d;font-weight:700}
+  .sg-books{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .sg-bk{border:0;border-radius:14px;padding:8px 6px;background:linear-gradient(180deg,#d83a3a,#b71c1c);color:#fff;font-family:var(--font-round);cursor:pointer;box-shadow:0 3px 0 #8e1414;line-height:1.35}
+  .sg-bk b{display:block;font-size:19px;font-family:var(--font-en),var(--font-round)}
+  .sg-bk small{display:block;font-size:12px;font-weight:700;opacity:.95}
+  .sg-bk small.sg-n{font-size:11px;opacity:.9}
+  .sg-bk:nth-child(2n){background:linear-gradient(180deg,#2e9c55,#1f7a3a);box-shadow:0 3px 0 #155a2a}
+  .sg-bk.lock{background:#d9d9d9;color:#777;box-shadow:0 3px 0 #b5b5b5}
+  .sgbox .note-sub{color:#5a6b5d}
+  .sg-hud{display:flex;justify-content:space-between;font-family:var(--font-round);font-weight:800;font-size:15px;margin:2px 4px 6px;color:#1f7a3a}
+  .sg-board{position:relative;display:grid;grid-template-columns:repeat(6,1fr);gap:4px;width:min(100%,calc(44vh*6/7),560px);margin:0 auto;padding:6px;border-radius:16px;background:linear-gradient(160deg,#1d3b6e,#2a4f8f);box-sizing:border-box}
+  .sg-cell{aspect-ratio:1;border-radius:10px;background:#fff8ee;display:flex;align-items:center;justify-content:center;font-family:var(--font-round);color:#b9a98f;font-size:11px;position:relative}
+  .sg-cell:nth-child(odd){background:#fdeeee}
+  .sg-cell em{font-style:normal}
+  .sg-cell i{font-style:normal;font-size:clamp(16px,4.6vw,30px);line-height:1}
+  .sg-cell.sp{background:#ffe9a8}
+  .sg-cell.st{background:#d9f2df}
+  .sg-cell.gl{background:#c8f0c8;box-shadow:0 0 0 3px #ffd54a inset}
+  .sg-cell.on{box-shadow:0 0 0 3px #ff7043 inset}
+  .sg-me{position:absolute;left:0;top:0;transform:translate(-50%,-62%);font-size:clamp(22px,6vw,40px);transition:left .2s ease,top .2s ease;pointer-events:none;filter:drop-shadow(0 2px 1px rgba(0,0,0,.35));z-index:2}
+  .sg-panel{margin-top:8px}
+  .sg-card{text-align:center;padding:10px 12px}
+  .sg-card.ok{background:#e8f7ea}
+  .sg-card.again{background:#fff4e0}
+  .sg-lab{font-family:var(--font-round);font-weight:800;font-size:16px;color:#1f7a3a;margin-bottom:4px}
+  .sg-word .word.big{font-size:46px;margin:2px 0}
+  .sg-acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+  .sg-acts .btn{flex:1 1 140px;font-size:16px;padding:10px 8px}
+  .sg-banner{display:flex;align-items:center;justify-content:center;min-height:150px;font-family:var(--font-round);font-weight:800;font-size:26px;color:#c62828;text-align:center;line-height:1.4;animation:okpop .9s ease-in-out infinite}
+  .sg-die{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;width:96px;height:96px;margin:6px auto;padding:12px;border:0;border-radius:18px;background:#fff;box-shadow:0 4px 0 #c9c9c9,0 0 0 3px #d83a3a inset;cursor:pointer;box-sizing:border-box}
+  .sg-die span{border-radius:50%}
+  .sg-die span.p{background:#c62828}
+  .sg-die.roll{animation:sgroll .18s linear infinite}
+  @keyframes sgroll{0%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}100%{transform:rotate(-12deg)}}
   .hw-step{font-family:var(--font-round);font-weight:800;color:#c2185b;font-size:15px}
   .hw-field{height:46vh;min-height:280px}
   .hw-pop{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:64px;font-weight:800;font-family:var(--font-en);color:#333;background:rgba(255,255,255,.88);border-radius:20px;padding:6px 26px 0;z-index:3;white-space:nowrap}
@@ -697,6 +734,7 @@
       <div id="xmBar"></div>
       <div id="osBar"></div>
       <div id="hwBar"></div>
+      <div id="sgBar"></div>
       <div class="sec-label" id="secLbl">📚 どっちを やる？</div>
       <div class="booktiles" id="bookbar"></div>
       <div class="jrwrap" id="jrbar"></div>
@@ -973,6 +1011,7 @@
     google.script.run.withSuccessHandler(function(r){ HW_LOADING=false; if(!r||!r.ok||!r.data||!r.data.length) return; HW_LOADED=true;
       try{ localStorage.setItem("hrpk_lc_heart", JSON.stringify(r.data)); }catch(e){}
       if(r.books&&r.books.length){ try{ localStorage.setItem("hrpk_lc_hwbooks", JSON.stringify(r.books)); }catch(e){} HW_BOOKS.length=0; r.books.forEach(function(x){ HW_BOOKS.push(x); }); }
+      if(r.sugo&&r.sugo.length){ try{ localStorage.setItem("hrpk_lc_sgbooks", JSON.stringify(r.sugo)); }catch(e){} SG_BOOKS.length=0; r.sugo.forEach(function(x){ SG_BOOKS.push(x); }); } // 🎄 ハートワード すごろく（2026-12-23）
       var nw=hwLv(JSON.parse(JSON.stringify(r.data))); HEART_LESSONS.length=0; nw.forEach(function(l){ HEART_LESSONS.push(l); });
       LESSONS=LESSONS.filter(function(l){ return l.mode!=="heart"; }).concat(HEART_LESSONS); LESSON_ORDER=LESSONS.map(function(l){return l.id;});
       if($("#lessons").classList.contains("on")) renderLessons(); else if($("#home").classList.contains("on")) renderHome();
@@ -1906,6 +1945,7 @@
     out.race={}; [srv.race||{}, loc.race||{}, NEW.race||{}].forEach(function(o){ for(var k in o) out.race[k]=o[k]; });
     out.dash={}; [srv.dash||{}, loc.dash||{}, NEW.dash||{}].forEach(function(o){ for(var k in o) out.dash[k]=o[k]; });
     out.hw1={}; [srv.hw1||{}, loc.hw1||{}, NEW.hw1||{}].forEach(function(o){ for(var k in o){ var a=out.hw1[k], b=o[k]; if(!b) continue; if(!a){ out.hw1[k]=b; continue; } var c={}; for(var x in b) c[x]=b[x]; c.done=(a.done||b.done)?1:0; c.best=Math.min(a.best||9999,b.best||9999); c.cnt=Math.max(a.cnt||0,b.cnt||0); out.hw1[k]=c; } }); // 💗 ハートワード チャレンジ（2026-12-21） // 👀 よみよみダッシュ（2026-12-12） // 🏁 音読レースの 前回の自分（2026-12-12）
+    out.sugo={}; [srv.sugo||{}, loc.sugo||{}, NEW.sugo||{}].forEach(function(o){ for(var k in o){ var a=out.sugo[k], b=o[k]; if(!b) continue; if(!a){ out.sugo[k]=b; continue; } var c={}; for(var x in b) c[x]=b[x]; c.got=(a.got||b.got)?1:0; c.cnt=Math.max(a.cnt||0,b.cnt||0); c.seen={}; [a.seen||{}, b.seen||{}].forEach(function(q){ for(var y in q) c.seen[y]=1; }); out.sugo[k]=c; } }); // 🎄 ハートワード すごろく（2026-12-23）
     if(loc.otakaraGrad||srv.otakaraGrad) out.otakaraGrad=mx(loc.otakaraGrad,srv.otakaraGrad);
     out.lessons={};
     var ids={}; for(var a in (loc.lessons||{})) ids[a]=1; for(var b in (srv.lessons||{})) ids[b]=1;
@@ -2249,7 +2289,7 @@
     var box=$("#lessonList"); box.innerHTML="";
     $("#lsKicker").textContent = USER ? (USER+" さん") : "New Horizon 2 · 単語トレーニング"; // 2026-12-05 Hello! は あおむしの上・名前だけ1行
     renderGrowth(); if(USER && !GROWTH) fetchGrowth();
-    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions(); renderXmas(); renderOsho(); try{ renderHw1(); }catch(e){}
+    renderCompBar(); if(USER && (!COMP || COMP_OLD)) fetchCompanions(); renderXmas(); renderOsho(); try{ renderHw1(); }catch(e){} try{ renderSugo(); }catch(e){}
     renderFoodBar();
     // 🎯ルーレットは廃止（2026-09-10 ひろみさん：その人に最適なものが出ない）→ かわりに「▶ つづきから」カード
     var qr=$("#rouletteBar"); if(qr) qr.innerHTML="";
@@ -3861,7 +3901,7 @@
   function backFromNote(B){ if(B && B.L){ LES=B.L; LS=B.S; renderHome(); show("home"); } else { LES=null; LS=null; renderLessons(); show("lessons"); } }
   function noteExit(){ // 📒/🎯 のとちゅうで「もどる」：途中までの記録はノートに残したまま 元の画面へ
     if(!cur || !cur.note || !NOTE_BACK) return false;
-    rvStop(); rcStop(); ddStop(); mgStop(); hwStop();
+    rvStop(); rcStop(); ddStop(); mgStop(); hwStop(); sgStop();
     var B=NOTE_BACK; NOTE_BACK=null; cur=null; save(); backFromNote(B); return true;
   }
   function noteBox(){ // 📒ボタン（レッスン一覧の New Horizon と、NH レッスンのホーム）
@@ -4208,6 +4248,159 @@
     $("#overlay").classList.add("on");
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var BK=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(BK); };
   }
+
+  // ===== 🎄 ハートワード すごろく（2026-12-23 ひろみさん：クリスマス プレゼント）=====
+  //   BOOK を えらぶ → マスに 出た ハートワードを こえに 出して よむ（🎤 よみよみダッシュと 同じ 聞きとり）→ よめたら 🎲サイコロで すすむ → 🎄ゴールで クリスマスの バッジ
+  //   よめなかった ことば（パス／🔊で きいてから よんだ）は ゴールの あとで もう一度。1回 5〜10ぷん（マス 40こ・サイコロは 1〜3＝20回くらい よむ）
+  //   ひらく：今の 自分の BOOK まで（はらぺこの 記録の いちばん 先の レッスン）。今の BOOK は 習った ことばだけ（ことばが すくない 時は 前の BOOK の ことばも まぜる）。先生・マスターは ぜんぶ
+  //   ことばは 公開ページに 置かない → サーバー getHeart の sugo（hwLoad で 入る・端末の ひかえ hrpk_lc_sgbooks）
+  //   マイクが ない 時：先生は「よめた」を タップ（画面共有用）／子どもは よみよみダッシュと 同じ 案内。ほめ言葉は 出さず、よめた 数を かえす
+  var SG_BOOKS=[];
+  (function(){ try{ var v=localStorage.getItem("hrpk_lc_sgbooks"); var a=v?JSON.parse(v):null; if(a&&a.length) a.forEach(function(x){ SG_BOOKS.push(x); }); }catch(e){} })();
+  var SG_LV={"入門":"<ruby>入門<rt>にゅうもん</rt></ruby>","初級":"<ruby>初級<rt>しょきゅう</rt></ruby>","中級":"<ruby>中級<rt>ちゅうきゅう</rt></ruby>","上級":"<ruby>上級<rt>じょうきゅう</rt></ruby>"};
+  var SG_RB={yomu:'<ruby>読<rt>よ</rt></ruby>'};
+  var SG_CELLS=42, SG_COLS=6, SG_SP={5:"gift",10:"deer",15:"gift",21:"deer",26:"gift",31:"gift",35:"deer",38:"gift"};
+  var SG={};
+  function sgRec(){ if(!state.sugo) state.sugo={}; return state.sugo; }
+  function sgTeacher(){ var c=String(state.course||"").trim(); return c==="先生"||c==="マスター"; }
+  // はらぺこの 記録で いちばん 先の レッスン番号（BOOK の 単語／本文を あそんだ もの）
+  function sgFar(){ var far=0, L=state.lessons||{}, rec=state.recN||{};
+    Object.keys(L).forEach(function(id){ var m=/^(?:od_)?l(\d+)[a-z]?$/.exec(id); if(m && hwPlayed(L[id])) far=Math.max(far,+m[1]); });
+    Object.keys(rec).forEach(function(id){ var m=/^(?:od_)?l(\d+)[a-z]?$/.exec(id); if(m && rec[id]>0) far=Math.max(far,+m[1]); });
+    return far; }
+  // その BOOK で つかう ことば（null＝まだ ひらかない）
+  function sgWords(i){ var B=SG_BOOKS[i]; if(!B) return null; if(sgTeacher()) return B.words.slice();
+    var far=sgFar(), prevNeed=i>0?SG_BOOKS[i-1].need:0; if(far<=prevNeed) return null;
+    var ws=(far>B.need)?B.words.slice():B.words.filter(function(w){ return (w.l||0)<=far; });
+    if(ws.length<6 && i>0) ws=ws.concat(SG_BOOKS[i-1].words);
+    return ws.length>=4?ws:null; }
+  function renderSugo(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
+    var R=sgRec(), d=document.createElement("div"); d.className="sgbox";
+    d.innerHTML='<div class="sg-head">🎄 ハートワード すごろく<span>ことばを '+SG_RB.yomu+'めたら 🎲サイコロで すすむよ</span></div><div class="sg-books">'+
+      SG_BOOKS.map(function(B,i){ var ws=sgWords(i), r=R[B.id]||{}, nSeen=Object.keys(r.seen||{}).filter(function(k){ return B.words.some(function(w){ return w.en===k; }); }).length;
+        if(!ws) return '<button class="sg-bk lock" data-i="'+i+'"><b>🔒 '+B.name+'</b><small>'+(SG_LV[B.lv]||"")+'</small></button>';
+        return '<button class="sg-bk" data-i="'+i+'"><b>'+(r.got?'🎄 ':'')+B.name+'</b><small>'+(SG_LV[B.lv]||"")+'</small><small class="sg-n">'+SG_RB.yomu+'んだ ことば '+nSeen+'/'+B.words.length+'</small></button>'; }).join("")+
+      '</div><div class="note-sub">🎄ゴールで クリスマスの バッジ！ 🔒は その BOOKに <ruby>入<rt>はい</rt></ruby>ったら ひらくよ</div>';
+    b.appendChild(d);
+    d.querySelectorAll(".sg-bk").forEach(function(x){ x.onclick=function(){ var i=+x.dataset.i, B=SG_BOOKS[i], ws=sgWords(i);
+      if(!ws){ toastMsg("🔒 "+B.name+"に <ruby>入<rt>はい</rt></ruby>ったら できるよ！"); return; } startSugo(B, ws); }; });
+  }
+  function sgStop(){ SG.on=false; if(SG.t){ clearInterval(SG.t); } SG.t=null; clearTimeout(SG.recT); clearTimeout(SG.helpT); var r=SG.rec; SG.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } }
+  function sgDeck(B, ws){ var seen=(sgRec()[B.id]||{}).seen||{}; var a=shuffle(ws.filter(function(w){ return !seen[w.en]; })), c=shuffle(ws.filter(function(w){ return seen[w.en]; })); return a.concat(c); }
+  function startSugo(B, ws){
+    sgStop(); NOTE_BACK={L:null, S:null};
+    var SRc=(window.SpeechRecognition||window.webkitSpeechRecognition)||null;
+    cur={note:"sugo", id:"sugo"};
+    SG={on:true, B:B, ws:ws, deck:sgDeck(B,ws), di:0, pos:0, ok:0, okW:{}, helpW:{}, passW:{}, again:[], phase:"", w:null, t0:Date.now(), SRc:SRc, teacher:sgTeacher()&&String(state.course||"").trim()==="先生", toks:[], used:[], micOk:false};
+    $("#stageName").textContent="🎄 "+B.name+" ハートワード すごろく"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="";
+    show("stage");
+    var cells=""; for(var k=0;k<SG_CELLS;k++){ var row=Math.floor(k/SG_COLS), col=k%SG_COLS; if(row%2) col=SG_COLS-1-col;
+      var sp=SG_SP[k], ic=k===0?"🏠":k===SG_CELLS-1?"🎄":sp==="gift"?"🎁":sp==="deer"?"🦌":"";
+      cells+='<div class="sg-cell'+(k===0?' st':k===SG_CELLS-1?' gl':sp?' sp':'')+'" style="grid-row:'+(row+1)+';grid-column:'+(col+1)+'" data-k="'+k+'">'+(ic?'<i>'+ic+'</i>':'<em>'+k+'</em>')+'</div>'; }
+    $("#stageBody").innerHTML='<div class="sg-hud"><span id="sgOk">📖 0こ</span><span id="sgClock">⏱️ 0:00</span></div>'+
+      '<div class="sg-board" id="sgBoard">'+cells+'<div class="sg-me" id="sgMe">🐛</div></div>'+
+      '<div class="sg-panel" id="sgPanel"></div>';
+    sgPlace(0); SG.t=setInterval(function(){ if(!SG.on || !$("#sgBoard") || !cur || cur.note!=="sugo"){ sgStop(); return; } sgClock(); if(SG.phase==="read"||SG.phase==="again") sgRecWatch(); },500);
+    if(!SRc && !SG.teacher){ $("#sgPanel").innerHTML='<div class="card sg-card"><div class="dd-mic">🎤 この ブラウザでは マイクが つかえないよ。Safari か Chrome で ひらいてね</div></div>'; return; }
+    sfx.start(); sgBanner("🎄 スタート！", function(){ sgTurn(); });
+  }
+  function sgClock(){ var s=Math.floor((Date.now()-SG.t0)/1000), e=$("#sgClock"); if(e) e.textContent="⏱️ "+Math.floor(s/60)+":"+("0"+(s%60)).slice(-2); }
+  function sgCellEl(k){ return document.querySelector('#sgBoard .sg-cell[data-k="'+k+'"]'); }
+  function sgPlace(k){ var me=$("#sgMe"), c=sgCellEl(k), bd=$("#sgBoard"); if(!me||!c||!bd) return; me.style.left=(c.offsetLeft+c.offsetWidth/2)+"px"; me.style.top=(c.offsetTop+c.offsetHeight/2)+"px";
+    document.querySelectorAll("#sgBoard .sg-cell.on").forEach(function(x){ x.classList.remove("on"); }); c.classList.add("on"); }
+  function sgBanner(t, then){ var p=$("#sgPanel"); if(!p) return; p.innerHTML='<div class="sg-banner">'+t+'</div>'; sfx.pop(); setTimeout(function(){ if(SG.on && cur && cur.note==="sugo") then(); },1100); }
+  function sgNextWord(){ if(SG.di>=SG.deck.length){ SG.deck=sgDeck(SG.B, SG.ws); SG.di=0; } return SG.deck[SG.di++]; }
+  // 1こ よむ（mode：read＝ふつう／bonus＝🎁 もう1こ／again＝さいごの もう一度）
+  function sgTurn(){ sgAsk(sgNextWord(), "read"); }
+  function sgAsk(w, mode){ if(!SG.on) return; SG.w=w; SG.mode=mode; SG.phase=(mode==="again")?"again":"read"; SG.help=false;
+    var p=$("#sgPanel"); if(!p) return;
+    var lab=mode==="bonus"?'🎁 プレゼント！ もう 1こ '+SG_RB.yomu+'めたら 2マス すすむ':mode==="again"?'🔁 もう<ruby>一度<rt>いちど</rt></ruby> '+SG_RB.yomu+'もう':'こえに <ruby>出<rt>だ</rt></ruby>して '+SG_RB.yomu+'もう！';
+    p.innerHTML='<div class="card sg-card'+(mode==="again"?' again':'')+'"><div class="sg-lab">'+lab+'</div>'+
+      '<div class="sg-word'+(w.tmp?' hwtmp':'')+'"><div class="word big heartword">'+heartHTML({en:w.en, hw:w.hw||[]})+'</div></div>'+
+      '<div class="dd-mic" id="sgMic">'+(SG.SRc?'🎤 じゅんびちゅう…':'👆 先生：子どもが '+SG_RB.yomu+'んだら「'+SG_RB.yomu+'めた」を タップ')+'</div>'+
+      '<div class="sg-acts" id="sgActs">'+(SG.teacher?'<button class="btn go" id="sgT">👆 '+SG_RB.yomu+'めた（先生）</button>':'')+'</div></div>';
+    var t=$("#sgT"); if(t) t.onclick=function(){ sgHeard(); };
+    SG.toks=[]; SG.used=[]; sfx.pop();
+    if(SG.SRc) sgRecStart();
+    clearTimeout(SG.helpT); SG.helpT=setTimeout(sgShowHelp, 5000);
+  }
+  function sgShowHelp(){ if(!SG.on || (SG.phase!=="read"&&SG.phase!=="again")) return; var a=$("#sgActs"); if(!a || a.querySelector("#sgPass")) return;
+    a.insertAdjacentHTML("beforeend", '<button class="btn ghost" id="sgHint">🔊 きいてみる</button><button class="btn ghost" id="sgPass">⏭ あとで もう<ruby>一度<rt>いちど</rt></ruby></button>');
+    $("#sgHint").onclick=function(){ SG.help=true; sgConsume(); say(SG.w.en); var m=$("#sgMic"); if(m && SG.SRc) m.innerHTML="🎤 きいたら、まねして "+"よんでね"; };
+    $("#sgPass").onclick=function(){ sgPass(); }; }
+  function sgPass(){ if(!SG.on || (SG.phase!=="read"&&SG.phase!=="again")) return; var w=SG.w; SG.phase="";
+    clearTimeout(SG.helpT); sgRecOff(); SG.passW[w.en]=1; if(SG.mode!=="again" && SG.again.indexOf(w)<0) SG.again.push(w); sfx.treasure();
+    if(SG.mode==="again") return sgAgainNext();
+    if(SG.mode==="bonus") return sgBanner("🎁 また こんど！", sgTurn);
+    sgBanner("⏭ さいごに もう<ruby>一度<rt>いちど</rt></ruby> でるよ", sgTurn); }
+  // 🎤 聞きとり（よみよみダッシュと 同じ 作り：きれたら 作り直す・だまって 止まったら 作り直す）
+  function sgRecOff(){ clearTimeout(SG.recT); var r=SG.rec; SG.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } var m=$("#sgMic"); if(m) m.classList.remove("on"); }
+  function sgRecStart(){ var SRc=SG.SRc; if(!SRc || !SG.on) return; sgRecOff(); SG.recAt=Date.now();
+    try{ var r=new SRc(); SG.rec=r; r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=3;
+      r.onstart=function(){ if(SG.rec!==r) return; SG.recAt=Date.now(); SG.micOk=true; SG.toks=[]; SG.used=[]; var m=$("#sgMic"); if(m){ m.classList.add("on"); m.innerHTML="🎤 きいてるよ！ こえに <ruby>出<rt>だ</rt></ruby>して よもう"+(SG.teacher?"（先生は タップでも OK）":""); } };
+      r.onaudiostart=r.onspeechstart=function(){ if(SG.rec===r) SG.recAt=Date.now(); };
+      r.onresult=function(e){ if(SG.rec!==r) return; SG.recAt=Date.now(); for(var i=e.resultIndex;i<e.results.length;i++){ var all=[]; for(var a=0;a<e.results[i].length;a++) all=all.concat(String(e.results[i][a].transcript).split(/\s+/).map(normEnA).filter(Boolean)); SG.toks[i]=all; } sgCheck(); };
+      r.onend=function(){ if(SG.on && SG.rec===r){ var m=$("#sgMic"); if(m) m.classList.remove("on"); clearTimeout(SG.recT); SG.recT=setTimeout(function(){ if(SG.on && SG.rec===r && (SG.phase==="read"||SG.phase==="again")) sgRecStart(); },250); } };
+      r.onerror=function(ev){ if(SG.rec!==r) return; var er=ev&&ev.error;
+        if(er==="not-allowed"||er==="service-not-allowed"){ if(!SG.micOk){ var m=$("#sgMic"); if(m){ m.classList.remove("on"); m.innerHTML="🎤 マイクが つかえないよ。マイクを ゆるしてね（設定 → Safari → マイク）"; } } } };
+      r.start(); }catch(_){ SG.rec=null; SG.recT=setTimeout(function(){ if(SG.on && SG.SRc && !SG.rec && (SG.phase==="read"||SG.phase==="again")) sgRecStart(); },800); } }
+  function sgRecWatch(){ if(!SG.on || !SG.SRc) return; if(Date.now()-(SG.recAt||0)>4500) sgRecStart(); }
+  function sgConsume(){ for(var i=0;i<SG.toks.length;i++) SG.used[i]=(SG.toks[i]||[]).length; }
+  function sgMatch(tk, w){ var t=normEnA(w.en); if(tk===t || ddOk(tk,t)) return true; return (w.alt||[]).some(function(a){ return normEnA(a)===tk; }); }
+  function sgCheck(){ if(!SG.w || (SG.phase!=="read"&&SG.phase!=="again")) return;
+    for(var i=0;i<SG.toks.length;i++){ var tk=SG.toks[i]||[], u=SG.used[i]||0; for(var k=u;k<tk.length;k++){ if(sgMatch(tk[k], SG.w)){ sgConsume(); sgHeard(); return; } } } }
+  function sgHeard(){ if(!SG.on || (SG.phase!=="read"&&SG.phase!=="again")) return; var w=SG.w, mode=SG.mode; SG.phase="";
+    clearTimeout(SG.helpT); sgRecOff(); sfx.correct();
+    if(SG.help){ SG.helpW[w.en]=1; if(mode!=="again" && SG.again.indexOf(w)<0) SG.again.push(w); }
+    else { SG.ok++; SG.okW[w.en]=1; }
+    if(mode==="again" && !SG.help){ SG.againOk=(SG.againOk||[]).concat([w.en]); }
+    var e=$("#sgOk"); if(e) e.textContent="📖 "+SG.ok+"こ";
+    var c=document.querySelector("#sgPanel .sg-card"); if(c) c.classList.add("ok");
+    var m=$("#sgMic"); if(m) m.innerHTML=SG.help?"🔊 きいてから "+"よめた（さいごに もう<ruby>一度<rt>いちど</rt></ruby> でるよ）":"⭕ よめた！";
+    if(mode==="again") return setTimeout(sgAgainNext, 800);
+    if(mode==="bonus") return setTimeout(function(){ sgMove(2, sgAfterLand); }, 800);
+    setTimeout(sgDice, 700); }
+  // 🎲 サイコロ（タップで ふる）
+  var SG_PIPS={1:[5],2:[1,9],3:[1,5,9],4:[1,3,7,9],5:[1,3,5,7,9],6:[1,3,4,6,7,9]};
+  function sgDie(n){ var h=""; for(var i=1;i<=9;i++) h+='<span'+(SG_PIPS[n].indexOf(i)>=0?' class="p"':'')+'></span>'; return h; }
+  function sgDice(){ if(!SG.on) return; SG.phase="dice"; var p=$("#sgPanel"); if(!p) return;
+    p.innerHTML='<div class="card sg-card"><div class="sg-lab">🎲 サイコロを ふろう！</div><button class="sg-die nudge" id="sgDie">'+sgDie(Math.ceil(Math.random()*3))+'</button><div class="dd-mic">サイコロを タップ</div></div>';
+    $("#sgDie").onclick=function(){ if(SG.phase!=="dice") return; SG.phase="roll"; var d=$("#sgDie"); d.classList.remove("nudge"); d.classList.add("roll"); var n=0, k=0;
+      var iv=setInterval(function(){ if(!SG.on){ clearInterval(iv); return; } n=Math.ceil(Math.random()*3); d.innerHTML=sgDie(n); sfx.tick(); if(++k>=8){ clearInterval(iv); d.classList.remove("roll");
+        var lab=document.querySelector("#sgPanel .sg-lab"); if(lab) lab.textContent="🎲 "+n+" ！ "+n+"マス すすむ"; sfx.pop(); setTimeout(function(){ sgMove(n, sgAfterLand); },600); } },90); }; }
+  function sgMove(n, then){ var goal=SG_CELLS-1, k=0; SG.phase="move";
+    var st=function(){ if(!SG.on) return; if(k>=n || SG.pos>=goal){ then(); return; } SG.pos++; k++; sgPlace(SG.pos); sfx.tap(); $("#fill").style.width=(SG.pos/goal*100)+"%"; setTimeout(st,230); };
+    st(); }
+  function sgAfterLand(){ if(!SG.on) return; var goal=SG_CELLS-1;
+    if(SG.pos>=goal) return sgGoal();
+    var sp=SG_SP[SG.pos];
+    if(sp==="deer" && !SG.deerAt){ SG.deerAt=1; return sgBanner("🦌 トナカイに のって 3マス すすむ！", function(){ sgMove(3, function(){ SG.deerAt=0; sgAfterLand(); }); }); }
+    if(sp==="gift" && SG.mode!=="bonus") return sgBanner("🎁 プレゼントの マス！", function(){ sgAsk(sgNextWord(), "bonus"); });
+    sgTurn(); }
+  function sgGoal(){ SG.phase=""; sfx.win(); confetti();
+    if(SG.again.length) return sgBanner("🎄 ゴール！<br><span style=\"font-size:20px\">🔁 さいごに もう<ruby>一度<rt>いちど</rt></ruby> "+SG_RB.yomu+"もう</span>", function(){ SG.ai=0; sgAgainNext(); });
+    sgFinish(); }
+  function sgAgainNext(){ if(!SG.on) return; if(SG.ai>=SG.again.length) return sgFinish(); var w=SG.again[SG.ai++]; $("#stageCount").textContent="🔁 "+SG.ai+" / "+SG.again.length; sgAsk(w, "again"); }
+  function sgFinish(){ var B=SG.B, sec=(Date.now()-SG.t0)/1000, R=sgRec(), r=R[B.id]||{}, first=!r.got;
+    var aOk=SG.againOk||[], still=SG.again.filter(function(w){ return aOk.indexOf(w.en)<0; }).map(function(w){ return w.en; });
+    var seen=r.seen||{}; Object.keys(SG.okW).forEach(function(k){ seen[k]=1; }); aOk.forEach(function(k){ seen[k]=1; });
+    R[B.id]={v:1, got:1, cnt:(r.cnt||0)+1, d:todayStr(), seen:seen, last:{n:SG.ok, sec:Math.round(sec)}};
+    gemsAdd(first?3:1); sgStop(); save();
+    reportResult({name:USER, lesson:"sg_"+B.id, lessonTitle:"🎄 "+B.name+" ハートワード すごろく（よめた"+SG.ok+"こ・"+Math.round(sec)+"びょう）", stage:"ハートワードすごろく", stars:3, score:state.score, complete:false, missed:still.join(", ")});
+    var nSeen=Object.keys(seen).filter(function(k){ return B.words.some(function(w){ return w.en===k; }); }).length, mm=Math.floor(sec/60), ss=Math.round(sec%60);
+    var m=$("#modal");
+    m.innerHTML='<div class="big-fruit">🎄</div><h2>'+(first?'🎄 '+B.name+' クリスマス バッジ ゲット！':'🎄 ゴール！')+'</h2>'+
+      '<div class="rscore"><b style="font-size:22px">'+SG.ok+'こ</b> '+SG_RB.yomu+'めたね（'+(mm?mm+'ぷん ':'')+ss+'びょう）'+
+      (aOk.length?'<br>🔁 もう<ruby>一度<rt>いちど</rt></ruby>で '+SG_RB.yomu+'めた：<span class="en">'+aOk.map(escT).join(", ")+'</span>':'')+
+      (still.length?'<br>📒 つぎも れんしゅう：<span class="en">'+still.map(escT).join(", ")+'</span>':'')+
+      '<br>'+B.name+'の ことば '+nSeen+' / '+B.words.length+' '+SG_RB.yomu+'んだよ'+
+      '<br>💎+'+(first?3:1)+'</div>'+
+      '<button class="btn go" id="sgAgain" style="width:100%;margin-bottom:8px">🎲 もう<ruby>一回<rt>いっかい</rt></ruby>！</button><button class="btn ghost" id="ok">もどる ▶</button>';
+    $("#overlay").classList.add("on");
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var BK=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(BK); };
+    $("#sgAgain").onclick=function(){ $("#overlay").classList.remove("on"); NOTE_BACK=null; startSugo(B, SG.ws); };
+  }
+  window.addEventListener("resize", function(){ if(SG.on) sgPlace(SG.pos); });
 
   // ===== 👀 よみよみダッシュ（2026-12-12 ひろみさん：レッスンを がんばったら「あれ やりたい！」と おもえる 楽しいものに）=====
   //   🐛が はしる → 前から ことばの ついた くだものが くる → こえに 出して よめたら ジャンプして パクッ！
@@ -4742,7 +4935,7 @@
   $("#toLessons").onclick=function(){ odGen++; stopVoice(); renderLessons(); show("lessons"); };
   $("#backBtn").onclick=function(){ odGen++; stopVoice(); if(noteExit()) return; renderHome(); show("home"); };
   // 🏠 どこからでもレッスン一覧へ（音声停止・モーダルも閉じる＝フリーズ脱出用の非常口）
-  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); ddStop(); mgStop(); hwStop(); }catch(e){} renderLessons(); show("lessons"); };
+  $("#homeFab").onclick=function(){ odGen++; try{stopVoice()}catch(e){} $("#overlay").classList.remove("on"); if(NOTE_BACK){ LES=NOTE_BACK.L; LS=NOTE_BACK.S; NOTE_BACK=null; cur=null; } try{ rcStop(); ddStop(); mgStop(); hwStop(); sgStop(); }catch(e){} renderLessons(); show("lessons"); };
   // モーダルの外側をタップ→OK系ボタンがあればそれを押した扱い、なければ閉じるだけ（ボタンが見つけられず固まる事故の防止）
   $("#overlay").addEventListener("click", function(e){
     if(e.target!==this) return;
