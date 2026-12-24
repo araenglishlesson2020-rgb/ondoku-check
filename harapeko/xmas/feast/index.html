@@ -456,16 +456,19 @@ var VIEW="";
 function paint(key,html){if(VIEW===key)return false;VIEW=key;app.innerHTML=html;return true}
 function T(){return(now()-ST.startAt)/1000}
 function phase(){var s=ST.phase,t=T();
- if(s==="ex")return ST.step==="coop"&&now()-ST.at<4500?"come":"ex";
+ if(s==="ex")return ST.step==="coop"&&now()-ST.at<4300?"come":"ex";
  if(s==="coop")return t<0?"count":t<COOP?"coop":"shout";
  if(s==="dash")return t<0?"count":t<DASH?"run":"got";
  if(s==="table")return t<0?"count":t<SHARE?"share":"sdone";return s}
 var beep=null;
 function tickSound(s){if(beep!==s){beep=s;if(s<=5&&s>0)SE.tick()}}
 function btn(id,t){return"<button class='btn' id='"+id+"'>"+t+"</button>"}
-function on(id,f){var b=app.querySelector("#"+id);if(b)b.onclick=function(){ac();b.disabled=true;Promise.resolve(f()).catch(function(){alert("つながりませんでした。もう一度押してください")}).then(function(){VIEW="";tick()})}}
+var AUTOV="";
+function on(id,f){var b=app.querySelector("#"+id);if(b&&b.dataset.auto){var v=VIEW;if(AUTOV===v)return;AUTOV=v;setTimeout(function(){if(VIEW!==v)return;Promise.resolve(f()).catch(function(){AUTOV=""}).then(function(){VIEW="";tick()})},+b.dataset.auto);return}
+ if(b)b.onclick=function(){ac();b.disabled=true;if(/スタート/.test(b.textContent))b.textContent="Ready…";Promise.resolve(f()).catch(function(){alert("つながりませんでした。もう一度押してください")}).then(function(){VIEW="";tick()})}}
 var WAITT="<p class='lead'>せんせいが すすめるまで まってね</p>";
-function next(t,cmd){return LEAD?btn("go",t).replace("'btn'","'btn later'"):WAITT}
+// 12/24 ひろみさん：子どもの画面に「つぎへ」などの ボタンは 出さない → 自動で すすむ（先生の画面だけ ボタン）
+function next(t,ms){return TEACH?btn("go",t).replace("'btn'","'btn later'"):LEAD?"<i id='go' data-auto='"+(ms||3500)+"' hidden></i>":WAITT}
 function san(p){return p.bot||!REC?CNAME[p.c]+"さん":CNAME[p.c]+"さん"}
 function key(){return ST.g+ST.phase}
 function from(){return key()+(/^(ex|tr)$/.test(ST.phase)?ST.step:"")}
@@ -475,7 +478,7 @@ function chips(){return LIST.map(function(p){return"<span class='chip"+(p===REC?
 var AR=0,ARG=0;
 function vLobby(){var closed=ST.phase==="closed",K=kids(),ok=K.filter(function(p){return p.Y}).length,all=SOLO||(K.length>0&&ok>=K.length),me=REC&&!SOLO&&!TEACH;
  // 12/18 先生が いない（子どもだけ）ときは、全員 ready が 3びょう つづいたら 自動で はじまる（その間に 入ってきた子が いれば まつ）
- var auto=me&&LEAD&&!closed&&all&&REC.Y;if(!auto)AR=0;else{if(!AR)AR=Date.now();if(Date.now()-AR>3000&&ARG!==ST.g){ARG=ST.g;ctl("ex").catch(function(){ARG=0})}}
+ var auto=me&&LEAD&&!closed&&all&&REC.Y;if(!auto)AR=0;else{if(!AR)AR=Date.now();if(Date.now()-AR>1500&&ARG!==ST.g){ARG=ST.g;ctl("ex").catch(function(){ARG=0})}}
  // 12/18 みんなで あそぶ ときは 全員が「I'm ready!」を おすまで はじまらない（1人用は すぐ はじめてよい）
  if(paint("lobby"+closed+LEAD+all+(REC?REC.Y:"")+sig(function(p){return p.pid+p.c+(p.Y?1:0)}),"<h1>🎄 はらぺこ クリスマス</h1><p class='lead'>"+(closed?"じゅんび しているよ…":SOLO?"あいては コンピューターの ともだちだよ":"ツリーに "+LIST.length+"人 あつまったよ！"+(LIST.length<MINP?"<br>6人に たりない ぶんは コンピューターが 入るよ":""))+"</p>"+treeSvg(LIST,24)
   +(SOLO||closed?"":"<div class='who'><b class='cnt"+(all?" all":"")+"'>"+(all?"みんな じゅんび OK！":"じゅんび OK　"+ok+"／"+K.length+"人")+"</b><div class='chs'>"+K.map(function(p){return"<span class='wh"+(p.Y?" y":"")+(p===REC?" me":"")+"'>"+av(p.c)+"<i>"+(p.Y?"✓":"…")+"</i></span>"}).join("")+"</div></div>")
@@ -492,7 +495,14 @@ var STEP={
 var ORD=["coop","dash","table"];
 function stepNo(){return ORD.indexOf(ST.step||ST.phase)}
 // せつめい＝「まずは ◯◯！」＋ 指が うごいて やって見せる みほん（くりかえす）。時間では すすまない。すすめるのは 先生（1人用は じぶん）
-function vEx(){var n=stepNo(),x=STEP[ST.step];if(!x)return;if(REC&&n>1&&fill())push();
+function seenDemo(k){try{return +localStorage.getItem("hrpk_xf_demo_"+k)||0}catch(e){return 0}}
+function markDemo(k){try{if(DEMOG[k]!==ST.g){DEMOG[k]=ST.g;localStorage.setItem("hrpk_xf_demo_"+k,seenDemo(k)+1)}}catch(e){}}
+var DEMOG={},DEMO0={};
+function vEx(){var n=stepNo(),x=STEP[ST.step];if(!x)return;
+ // 12/24 ひろみさん：みほんは 2回目から とばす（まえに 1回でも 見た子は みほん なし・スタートが すぐ 出る）
+ if(!(ST.step in DEMO0))DEMO0[ST.step]=seenDemo(ST.step);var skip=!TEACH&&DEMO0[ST.step]>0;if(!TEACH)markDemo(ST.step);
+ if(skip&&n<=1){if(paint("ex"+from()+LEAD+"s","<p class='pre'>"+["まずは","つぎは"][n]+"</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],["ごちそうを まもろう！","3つ あつめよう！"][n])+"<div class='mid'><p class='lead big1'>"+x[3].join("<br>")+"</p></div>"+(LEAD?btn("go","スタート！"):WAITT))){SE.star();talkOnce("in"+ST.step,[x[2]])}
+  on("go",function(){return ctl("go")});return}if(REC&&n>1&&fill())push();
  // 12/18 みほんは 1つめ・2つめだけ。さいごの わけようは 題と 1行だけ → 先生が スタート（れんしゅう なし）
  if(n>1){if(paint("ex"+from()+LEAD,"<p class='pre'>さいごは</p><h1 class='st'>"+x[0]+"</h1>"+en(x[1],"わけあおう！")+"<div class='mid'><p class='lead big1'>みんなの ごちそうが テーブルに ならぶよ<br>🔊 きこえた ごちそうを <b>タップ</b>！<br>おなじ ごちそうが いくつ あっても<br><b>ぜんぶ</b> タップして もらえるよ</p><div class='tbl sm'>"+[1,5,10,7].map(function(f){return"<span class='dish'>"+fim(f)+"</span>"}).join("")+"</div></div>"+(LEAD?btn("go","スタート！").replace("'btn'",TEACH||SOLO?"'btn'":"'btn later'"):WAITT))){SE.star();talkOnce("in"+ST.step,[x[2]])}
   on("go",function(){return ctl("go")});return}
@@ -536,8 +546,9 @@ function prac(n,done){var bx=$("#bx"),td=$("#todo"),end=false;
   L.forEach(function(e){e.onclick=function(){if(end||e.classList.contains("used"))return;if(e.textContent!==U[j]){nope(e);return}e.classList.add("used");S[j].textContent=U[j];S[j].classList.add("fill");SE.tick();j++;if(j<3)nx();else{hint([]);S.forEach(function(x){x.classList.add("ok")});say(PW);ok("1つ できると ごちそう <b>1つ</b>！")}}});
   $(".hear").onclick=function(){say(PW)};nx();setTimeout(function(){if(!end)say(PW)},500)}
 }
-function vCount(){var w=Math.max(1,Math.min(4,Math.ceil(-T()))),W=["","go!","set…","Ready…",""];if(!TEACH&&ST.phase!=="table")prep();
- if(paint("count"+key()+w,"<h1>"+STEP[ST.phase][0]+"</h1><p class='lead ld'>"+{coop:"きこえた ことばを タップ！",dash:"きいて、もじを ならべよう！",table:"きこえた ごちそうを タップ！"}[ST.phase]+"</p><div class='mid'><div class='count word"+(w>3?" soon":"")+"'>"+(w>3?"ほんばん！":W[w])+"</div></div>")){if(w===3)talk(["ready"]);else if(w>3)SE.star();else SE.tick()}}
+function vCount(){var w=Math.max(1,Math.min(3,Math.ceil(-T()))),W=["","go!","set…","Ready…"];if(!TEACH&&ST.phase!=="table")prep();
+ if(paint("count"+key()+w,"<h1>"+STEP[ST.phase][0]+"</h1><p class='lead ld'>"+{coop:"きこえた ことばを タップ！",dash:"きいて、もじを ならべよう！",table:"きこえた ごちそうを タップ！"}[ST.phase]+"</p><div class='mid'><div class='count word'>"+W[w]+"</div></div>")){if(CNTV!==key()){CNTV=key();if(-T()>1.8)talk(["ready"])}}}
+var CNTV="";
 // もんだい（協力・ダッシュ 共通）
 var G=null;
 function prep(){if(G&&G.key===key())return;OFFH=Math.floor(Math.random()*3);G={key:key(),q:queue(),i:0,n:0,run:0,lock:false,c:0};G.q.slice(0,10).forEach(pre)}
@@ -633,9 +644,9 @@ function vCoop(){var s=Math.ceil(COOP-T());
  if(paint("coop"+ST.g+LIST.length,"<div class='bar'><div id='tmb'>のこり<b id='tm'></b></div><div style='flex:2'>みんなの 雪玉<b id='ht'></b></div></div>"+arena()+(TEACH?"<p class='lead'>ごちそうを まもれ！ みんなで おいかえそう！</p>":"<div class='play small' id='bx'></div>"))){SE.go();SEEN={};ANGRY=0;BSM="";watch(1);if(!TEACH){prep();G.w=null;MISS=0;ask()}}
  $("#tm").textContent=s;tickSound(s);if(s<=5)$("#tmb").classList.add("hot");watch();$("#ht").textContent=hits();
  var d=dist2();$("#bs").style.transform="translateX(-50%) scale("+(.5+.62*d+(Date.now()<ANGRY?.12:0)).toFixed(3)+")";setBS(Date.now()<ANGRY?3:Date.now()<OUCH||d<.25?1:0)}
-function vShout(){if(paint("shout"+ST.g+LEAD,"<h1>さいごは みんなの こえで<br>おいかえそう！</h1><div class='mid'>"+im("bs_1","bsbig")+"</div><div class='card shout'><p>"+(SOLO?"大きな 声で！":"みんなで 声を そろえて！")+"</p><div class='sw'>Go away!</div><p>あっちへ いけ！</p><button class='mini' id='hr'>🔊 きく</button></div>"+next("せーの！ Go away!"))){SE.snow();if(!TEACH)push();setTimeout(function(){talk(["goaway"])},500);$("#hr").onclick=function(){talk(["goaway"])}}
+function vShout(){if(paint("shout"+ST.g+LEAD,"<h1>さいごは みんなの こえで<br>おいかえそう！</h1><div class='mid'>"+im("bs_1","bsbig")+"</div><div class='card shout'><p>"+(SOLO?"大きな 声で！":"みんなで 声を そろえて！")+"</p><div class='sw'>Go away!</div><p>あっちへ いけ！</p></div>"+next("せーの！ Go away!",3000))){SE.snow();if(!TEACH)push();setTimeout(function(){talk(["goaway"])},400)}
  on("go",function(){return ctl("win")})}
-function vWin(){if(paint("win"+ST.g+LEAD,"<h1 id='wh'>Go away!</h1><div class='mid run'><div id='bs' class='flee'>"+im("bs_2","bsbig")+"</div></div><p class='lead'>みんなの 雪玉 "+hits()+"ぱつで ごちそうを まもった！</p>"+next("つぎへ"))){
+function vWin(){if(paint("win"+ST.g+LEAD,"<h1 id='wh'>Go away!</h1><div class='mid run'><div id='bs' class='flee'>"+im("bs_2","bsbig")+"</div></div><p class='lead'>みんなの 雪玉 "+hits()+"ぱつで ごちそうを まもった！</p>"+next("つぎへ",3200))){
   LIST.forEach(function(p,i){setTimeout(function(){throwAt({x:innerWidth*(.2+.6*Math.random()),y:innerHeight-30},false,true)},120+i*130)});
   setTimeout(function(){var b=$("#bs");if(b)b.animate([{transform:"none"},{transform:"translate(30px,-20px) rotate(8deg)",offset:.2},{transform:"translate(70vw,-60px) scale(.25) rotate(30deg)"}],{duration:1500,easing:"ease-in",fill:"forwards"});var h=$("#wh");if(h)h.innerHTML="やったー！ おいかえした！";SE.win()},500+LIST.length*130)}
  on("go",function(){return ctl("ex")})}
@@ -648,7 +659,7 @@ function tRun(){var s=Math.ceil(DASH-T());if(paint("trun"+key()+LIST.length,"<h1
 function fill(){if(!REC)return 0;var n=0;for(var i=0;i<3;i++)if(!(REC.F[i]>=0)){REC.F[i]=newFood();n++}if(n)keep();return n}
 function vGot(){if(VIEW.indexOf("got"+key())!==0){BONUS=fill();push()}
  if(TEACH){if(paint("got"+key()+sig(function(p){return p.pid+p.F}),"<h1>みんなの ごちそう</h1>"+en("Time's up!","じかんだよ！")+boards(foodsOf)+next("つぎへ")))talkOnce("tu",["timesup"])}
- else if(paint("got"+key()+LEAD,en("I got three!","3つ そろった！")+"<div class='fcs'>"+REC.F.map(function(f,i){return fcard(f,"data-f='"+f+"' style='animation-delay:"+i*.15+"s'")}).join("")+"</div><p class='lead'>"+REC.C+"つ ことばを つくれたよ！"+(BONUS?"<br>🎁 "+BONUS+"つは サンタさんからの おまけ！":"")+"</p><p class='lead'>ごちそうを おすと 英語が きけるよ</p>"+next("つぎへ"))){SE.win();talkOnce("tu",["timesup","three"]);tapHear()}
+ else if(paint("got"+key()+LEAD,en("I got three!","3つ そろった！")+"<div class='fcs'>"+REC.F.map(function(f,i){return fcard(f,"data-f='"+f+"' style='animation-delay:"+i*.15+"s'")}).join("")+"</div><p class='lead'>"+REC.C+"つ ことばを つくれたよ！"+(BONUS?"<br>🎁 "+BONUS+"つは サンタさんからの おまけ！":"")+"</p><p class='lead'>ごちそうを おすと 英語が きけるよ</p>"+next("つぎへ",5000))){SE.win();talkOnce("tu",["timesup","three"]);tapHear()}
  on("go",function(){return ctl("ex")})}
 var BONUS=0,ONCE={};
 function talkOnce(k,l){k=ST.g+k;if(ONCE[k])return;ONCE[k]=1;talk(l)}
@@ -674,7 +685,7 @@ function vShare(){var s=Math.ceil(SHARE-T()),C=calls(),j=callNow(),k="sh"+key()+
  function cnt(){var e=$("#gc");if(e)e.textContent=REC?REC.K.length:LIST.reduce(function(a,p){return a+(p.K||[]).length},0)}}
 function vSdone(){
  if(TEACH){if(paint("sd"+key()+sig(function(p){return p.pid+(p.K||[]).length}),"<h1>みんなで わけたよ！</h1>"+en("Thank you!","ありがとう！")+"<div class='kns'>"+LIST.map(function(p){return"<div class='kc'>"+av(p.c)+"<b>"+(p.K||[]).length+"こ</b></div>"}).join("")+"</div>"+next("Let's eat!")))talkOnce("ty",["thanks"])}
- else{var K=REC.K||[];if(paint("sd"+key()+LEAD+K.length,en("Thank you!","ありがとう！")+"<h1 class='gold'>"+(K.length?K.length+"こ もらえたよ！":"こんどは もらえるよ！")+"</h1><div class='get'>"+K.map(function(f){return"<span data-f='"+f+"'>"+fim(f)+"</span>"}).join("")+"</div><p class='lead'>ダッシュで あつめた 3つと あわせて <b>"+(K.length+3)+"こ</b></p>"+next("Let's eat!"))){SE.win();talkOnce("ty",["thanks"]);tapHear()}}
+ else{var K=REC.K||[];if(paint("sd"+key()+LEAD+K.length,en("Thank you!","ありがとう！")+"<h1 class='gold'>"+(K.length?K.length+"こ もらえたよ！":"こんどは もらえるよ！")+"</h1><div class='get'>"+K.map(function(f){return"<span data-f='"+f+"'>"+fim(f)+"</span>"}).join("")+"</div><p class='lead'>ダッシュで あつめた 3つと あわせて <b>"+(K.length+3)+"こ</b></p>"+next("Let's eat!",4000))){SE.win();talkOnce("ty",["thanks"]);tapHear()}}
  on("go",function(){return ctl("final")})}
 // さいごの テーブル：じぶんの ごちそう ぜんぶ（先生の画面は みんなの 3つずつ）＋ ブラックサンタも いっしょに
 function feastTable(){var l=REC?mine(REC):feastItems(1).map(function(x){return x.f});return"<div class='tbl"+(l.length>9?" lots":"")+"'>"+l.slice(0,24).map(function(f){return"<span class='dish'>"+fim(f)+"</span>"}).join("")+"<div class='guest'>"+im("bs_4","bsg")+"</div></div>"}
@@ -709,7 +720,7 @@ function soloCtl(cmd){var n=Date.now(),s=Object.assign({},ST,{at:n});
  else if(cmd==="ex"){s.step=s.phase==="tr"?s.step:{lobby:"coop",win:"dash",dash:"table"}[s.phase];s.phase="ex"}
  else if(cmd==="tr")s.phase="tr";
  else if(cmd==="win")s.phase="win";
- else if(cmd==="go"){s.phase=s.step;s.startAt=n+4200;
+ else if(cmd==="go"){s.phase=s.step;s.startAt=n+3000;
   if(s.step==="coop")s.bots=shuf(CHARS.filter(function(c){return c!==REC.c})).slice(0,MINP-1)}
  else if(cmd==="final")s.phase="final";
  ST=s;if(cmd==="open"&&REC){REC=newRec(REC.c);G=null}mix();return Promise.resolve()}
