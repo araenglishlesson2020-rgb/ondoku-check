@@ -681,6 +681,7 @@
   /* 🎄 クリスマス（2026-12-16） */
   .xmtile{display:flex;align-items:center;gap:14px;width:100%;margin-top:10px;padding:10px 16px;border:0;border-radius:18px;background:linear-gradient(120deg,#171A45,#3E3C82);color:#fff;text-align:left;font-family:var(--font-round);cursor:pointer}
   .xmtile svg{width:74px;height:74px;flex:none}
+  .wttile{background:linear-gradient(120deg,#E7229B,#7B5BC9)}.wttile .wt-ic{font-size:56px;line-height:1;flex:none;width:74px;text-align:center}
   .xmtile b{display:block;font-size:19px;line-height:1.35}.xmtile span{font-size:13px;line-height:1.5;opacity:.9}
   .xmtile.lock svg{opacity:.8}
   /* 🎍 お正月（2026-12-18） */
@@ -4259,6 +4260,7 @@
   }
   function renderHw1(){ var b=$("#hwBar"); if(!b) return; b.innerHTML="";
     if(!USER) return;
+    return; // 12/24夜 本人：💗ハートワードチャレンジ BOOK1 は いらない → 出さない（記録は そのまま）
     // 2026-12-23夜 ひろみさん：クリスマスは 🎄すごろく だけ届ける → 💗BOOK1チャレンジは 2027/1/1 0:00（日本）から お正月の 近くに（お年玉）。先生は いつでも 見える。記録は そのまま
     if(String(state.course||"").trim()!=="先生" && Date.now()<Date.UTC(2026,11,31,15,0,0)) return;
     HW_BOOKS.forEach(function(B){
@@ -4671,7 +4673,10 @@
   function rlKartDraw(){ var k=$("#rlKart"); if(k) k.innerHTML=RL.stopC?rlVehSVG(RL.stopC, RL.i||0):rlKartSVG(RL.i||0, rlCol()); }
   function rlTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+("0"+(s%60)).slice(-2); }
   // 🎁 12/24夕 本人：「ハートワードで世界一周」に作り直してから とどける → それまで 子どもには 🔒（先生は いつでも）。できたら この日時を 公開する時刻に 書きかえる
-  var RL_OPEN_AT=Date.UTC(2027,0,31,22,0,0);
+  var RL_OPEN_AT=Date.UTC(2099,0,1,0,0,0); // 12/24夜 本人：まだ 生徒には 公開しない → 公開する日が 決まったら ここを その日時に 書きかえる
+  var RL_IN=false; // 🌏 入口を おして 中に 入ったか
+  var RL_PREVIEW=["荒川ひろみ","荒川みゆう","荒川りょうと"]; // 12/24夜 本人：先に この3人だけ 遊べるように
+  function rlCanPlay(){ if(String(state.course||"").trim()==="先生") return true; var u=String(USER||"").replace(/[\s　]/g,""); if(RL_PREVIEW.indexOf(u)>=0) return true; return Date.now()>=RL_OPEN_AT; }
   // 🌏 12/24夜 本人⭕「ハートワードで世界一周」：BOOK1〜4＝4つの地域。国に着くたびに 国の絵＋その国の「こんにちは」・パスポートに スタンプ。国ごとに のりものが かわる（中国→モンゴル・馬は本人）
   //   あいさつ：韓国 안녕하세요／モンゴル Сайн байна уу／タイ สวัสดี／イタリア Ciao／フランス Bonjour／トルコ Merhaba／エジプト السلام عليكم／ケニア Jambo（スワヒリ語）／ブラジル Olá（ポルトガル語）／メキシコ Hola（スペイン語）
   var WT_C={
@@ -4720,9 +4725,11 @@
     var p=$("#rlPanel"); if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-flag">🇯🇵</div><div class="wt-pic">✈️🏠</div><div class="wt-t">ひこうきで <b>にほん</b>に かえってきた！</div><div class="wt-hi">「ただいま！」</div></div>';
     sfx.pop(); rlLater(function(){ wtPauseOff(); rlGoal(); }, 2800); }
   function renderRally(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
-    if(String(state.course||"").trim()!=="先生" && Date.now()<RL_OPEN_AT){ var w=document.createElement("div"); w.className="sgbox rl-box rl-wait";
+    if(!rlCanPlay()){ var w=document.createElement("div"); w.className="sgbox rl-box rl-wait";
       w.innerHTML='<div class="sg-gift">🎁 プレゼント</div><div class="rl-waitb">🔒🎁</div><div class="sg-head">もうすぐ とどくよ<span>なにが とどくかな？ たのしみに まっててね</span></div>';
       b.appendChild(w); return; }
+    if(!RL_IN){ b.innerHTML='<button class="xmtile wttile" id="wtGo"><span class="wt-ic">🌏</span><span><b>💗 ハートワードで 世界一周</b>ハートを あつめながら 世界を まわろう！</span></button>';
+      $("#wtGo").onclick=function(){ RL_IN=true; renderRally(); try{ $("#sgBar").scrollIntoView({behavior:"smooth",block:"start"}); }catch(e){} }; return; } // 12/24夜 本人：最初が 大きすぎる → 入口を 小さく・おしたら この ページ
     var D=rlData(), PS=wtPass(), d=document.createElement("div"); d.className="sgbox rl-box";
     d.innerHTML='<div class="sg-gift">🎁 プレゼント</div><div class="sg-head">🌏 ハートワードで '+WT_SEKAI+'<span>💗ハートワードの ハートを あつめながら、いろんな のりもので '+WT_KOKU+'を まわろう。BOOKを ゴールすると つぎの とびらが ひらくよ</span></div>'+
       '<div class="rl-kc"><span class="rl-kk">'+rlVehSVG(WT_C.jp, 0)+'</span><span>のる なかまを えらぼう</span></div><div class="rl-pals">'+rlPals().map(function(a){ return '<button class="'+(rlPal()===a.e?'on':'')+'" data-e="'+a.e+'">'+a.e+'</button>'; }).join('')+'</div>'+
