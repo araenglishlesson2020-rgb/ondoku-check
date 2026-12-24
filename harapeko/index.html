@@ -4718,7 +4718,7 @@
   function rlKartDraw(){ var k=$("#rlKart"); if(k) k.innerHTML=RL.stopC?rlVehSVG(RL.stopC, RL.i||0):rlKartSVG(RL.i||0, rlCol()); }
   function rlTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+("0"+(s%60)).slice(-2); }
   // 🎁 12/24夕 本人：「ハートワードで世界一周」に作り直してから とどける → それまで 子どもには 🔒（先生は いつでも）。できたら この日時を 公開する時刻に 書きかえる
-  var RL_OPEN_AT=Date.UTC(2099,0,1,0,0,0); // 12/24夜 本人：まだ 生徒には 公開しない → 公開する日が 決まったら ここを その日時に 書きかえる
+  var RL_OPEN_AT=Date.UTC(2026,11,24,15,0,0); // 12/25 本人：生徒にも 公開（12/25 0:00 JST から）
   var RL_IN=false; // 🌏 入口を おして 中に 入ったか
   var RL_PREVIEW=["荒川ひろみ","荒川みゆう","荒川りょうと"]; // 12/24夜 本人：先に この3人だけ 遊べるように
   function rlCanPlay(){ if(String(state.course||"").trim()==="先生") return true; var u=String(USER||"").replace(/[\s　]/g,""); if(RL_PREVIEW.indexOf(u)>=0) return true; return Date.now()>=RL_OPEN_AT; }
