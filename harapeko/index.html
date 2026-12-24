@@ -557,6 +557,36 @@
   .rl-spark{position:absolute;left:50%;top:60px;margin-left:-50px;width:100px;text-align:center;font-size:80px;opacity:0;pointer-events:none;z-index:4}
   .rl-spark.go{animation:rlspark .7s ease-out}
   @keyframes rlspark{0%{opacity:1;transform:scale(.3) rotate(0)}60%{opacity:1;transform:scale(1.2) rotate(20deg)}100%{opacity:0;transform:scale(1.5) rotate(30deg)}}
+  /* 🌏 12/24夜 ハートワードで世界一周：国ごとの けしき・のりもの・パスポート */
+  .rl-hz{position:absolute;left:0;right:0;top:4px;text-align:center;font-size:34px;line-height:1.1;z-index:1;letter-spacing:6px;pointer-events:none}
+  .rl-road.wt-sea{background:linear-gradient(180deg,#bfe6ff 0,#e6f6ff 64px,#2f7fc4 64px)}
+  .rl-road.wt-sea .rl-plane{background:#4aa3e8}
+  .rl-road.wt-sea .rl-edge{background:repeating-linear-gradient(180deg,#fff 0 24px,transparent 24px 120px)}
+  .rl-road.wt-sea .rl-dash{background:repeating-linear-gradient(180deg,rgba(255,255,255,.75) 0 18px,transparent 18px 120px)}
+  .rl-road.wt-sky{background:linear-gradient(180deg,#6fc0ff 0,#d6efff 100%)}
+  .rl-road.wt-sky .rl-plane{background:transparent}
+  .rl-road.wt-sky .rl-edge{display:none}
+  .rl-road.wt-sky .rl-dash{left:calc(50% - 40px);width:80px;border-radius:40px;background:repeating-linear-gradient(180deg,rgba(255,255,255,.95) 0 40px,transparent 40px 120px)}
+  .rl-road.wt-sand{background:linear-gradient(180deg,#bfe6ff 0,#fff3d6 64px,#e8c77a 64px)}
+  .rl-road.wt-sand .rl-plane{background:linear-gradient(90deg,#e8c77a 0 6%,#c9a25a 6% 94%,#e8c77a 94%)}
+  .rl-road.wt-sand .rl-edge{background:repeating-linear-gradient(180deg,#a57c3a 0 30px,transparent 30px 120px)}
+  .rl-road.wt-sand .rl-dash{display:none}
+  .rl-road.wt-grass .rl-plane{background:linear-gradient(90deg,#8fd18f 0 8%,#b5d98a 8% 92%,#8fd18f 92%)}
+  .rl-road.wt-grass .rl-edge{background:repeating-linear-gradient(180deg,#5fa95f 0 30px,transparent 30px 120px)}
+  .rl-road.wt-grass .rl-dash{display:none}
+  .rl-road.wt-rail .rl-plane{background:repeating-linear-gradient(180deg,#8d6e63 0 14px,#c9b8a6 14px 40px)}
+  .rl-road.wt-rail .rl-edge{background:#9e9e9e;width:3%}.rl-road.wt-rail .rl-edge.l{left:28%}.rl-road.wt-rail .rl-edge.r{right:28%}
+  .rl-road.wt-rail .rl-dash{display:none}
+  .wt-arr{text-align:center;padding:12px 10px;font-family:var(--font-round);font-weight:800;color:#1D2A5B;animation:okpop .5s ease-out}
+  .wt-flag{font-size:64px;line-height:1.1}.wt-pic{font-size:34px;letter-spacing:6px}
+  .wt-t{font-size:24px;margin:4px 0}.wt-t b{color:#E7229B;font-size:28px}
+  .wt-hi{font-size:26px;color:#1f7a3a}.wt-hi small{display:block;font-size:15px;color:#5a6b5d}
+  .wt-v{font-size:18px;margin-top:6px}
+  .wt-stamp{display:inline-block;width:auto;max-width:70%;margin:10px auto 2px;border:3px dashed #E7229B;border-radius:12px;padding:2px 10px;color:#E7229B;transform:rotate(-4deg);font-size:15px}
+  .rl-door .wt-fl{font-size:16px;letter-spacing:1px;opacity:1}
+  .wt-pass{margin-top:10px;background:#f3eefc;color:#1D2A5B;border:2px solid #c9bde8;border-radius:14px;padding:8px 10px;font-family:var(--font-round);font-weight:800;font-size:14px;text-align:center}
+  .wt-pass .wt-pf{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 5px;margin-top:4px;font-size:22px}
+  .wt-pass .wt-pf span.off{filter:grayscale(1);opacity:.35}
   .rl-goal{position:absolute;left:50%;top:0;margin-left:-40px;font-size:80px;opacity:0;transform:translateY(30px) scale(.1);transition:transform 1s ease-in,opacity .3s;z-index:2}
   .rl-goal.near{opacity:1;transform:translateY(50px) scale(1)}
   .rl-gkart{width:120px;height:100px;margin:0 auto 4px}.rl-gkart svg{width:100%;height:100%;overflow:visible}
@@ -4621,7 +4651,8 @@
   function rlKey(){ return "hrpk_rally_"+String(USER||""); }
   function rlData(){ try{ var v=JSON.parse(localStorage.getItem(rlKey())||"{}"); return (v&&typeof v==="object")?v:{}; }catch(e){ return {}; } }
   function rlSave(d){ try{ localStorage.setItem(rlKey(), JSON.stringify(d)); }catch(e){} }
-  function rlOpen(i){ var ws=sgWords(i); if(!ws) return null; if(String(state.course||"").trim()==="先生" || i===0) return ws; var d=rlData(), P=SG_BOOKS[i-1]; return (P && d[P.id] && d[P.id].clr)?ws:false; }
+  // 12/24夕 本人：前の BOOKを ゴールすれば BOOK4まで（今 学んでいる BOOKでは 止めない）。BOOK1は 登録した 子 みんな
+  function rlOpen(i){ var B=SG_BOOKS[i]; if(!B || !B.words || B.words.length<4) return null; var ws=B.words.slice(); if(String(state.course||"").trim()==="先生" || i===0) return ws; var d=rlData(), P=SG_BOOKS[i-1]; return (P && d[P.id] && d[P.id].clr)?ws:false; }
   // カートに のる なかま＝なかまのもり（COMP.list・サーバー companions）で もっている なかまから えらぶ（端末に 保存）。まだ いない 子は 🦋（はらぺこで そだつ ちょうちょ）
   var RL_DEF={e:"🦋", en:"butterfly", ja:"ちょうちょ"};
   function rlPals(){ var L=((typeof COMP!=="undefined" && COMP && COMP.list)||[]).filter(function(a){ return a && a.e; }); return L.length?L:[RL_DEF]; }
@@ -4637,26 +4668,74 @@
       '<path d="M60 90 C22 66 8 52 8 38 C8 24 20 16 32 16 C44 16 54 23 60 33 C66 23 76 16 88 16 C100 16 112 24 112 38 C112 52 98 66 60 90Z" fill="'+col+'" stroke="#1D2A5B" stroke-width="4" stroke-linejoin="round"/>'+
       '<ellipse cx="34" cy="32" rx="11" ry="6" fill="#E9E3F7" opacity=".85" transform="rotate(-20 34 32)"/>'+
       '<rect x="34" y="62" width="52" height="28" rx="6" fill="#fff" stroke="#1D2A5B" stroke-width="3"/><path d="M47 63v26M60 63v26M73 63v26M35 76h50" stroke="#c9c2e6" stroke-width="2"/>'+pile+'</svg>'; }
-  function rlKartDraw(){ var k=$("#rlKart"); if(k) k.innerHTML=rlKartSVG(RL.i||0, rlCol()); }
+  function rlKartDraw(){ var k=$("#rlKart"); if(k) k.innerHTML=RL.stopC?rlVehSVG(RL.stopC, RL.i||0):rlKartSVG(RL.i||0, rlCol()); }
   function rlTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+("0"+(s%60)).slice(-2); }
   // 🎁 12/24夕 本人：「ハートワードで世界一周」に作り直してから とどける → それまで 子どもには 🔒（先生は いつでも）。できたら この日時を 公開する時刻に 書きかえる
   var RL_OPEN_AT=Date.UTC(2027,0,31,22,0,0);
+  // 🌏 12/24夜 本人⭕「ハートワードで世界一周」：BOOK1〜4＝4つの地域。国に着くたびに 国の絵＋その国の「こんにちは」・パスポートに スタンプ。国ごとに のりものが かわる（中国→モンゴル・馬は本人）
+  //   あいさつ：韓国 안녕하세요／モンゴル Сайн байна уу／タイ สวัสดี／イタリア Ciao／フランス Bonjour／トルコ Merhaba／エジプト السلام عليكم／ケニア Jambo（スワヒリ語）／ブラジル Olá（ポルトガル語）／メキシコ Hola（スペイン語）
+  var WT_C={
+    jp:{n:"にほん", f:"🇯🇵", p:"🗻🌸", hi:"こんにちは", v:"🚄", vn:"しんかんせん", k:"land"},
+    kr:{n:"かんこく", f:"🇰🇷", p:"🌺🥢", hi:"アンニョンハセヨ", v:"⛴️", vn:"ふね", k:"sea"},
+    mn:{n:"モンゴル", f:"🇲🇳", p:"⛺🐑", hi:"サインバイノー", v:"🐎", vn:"うま", k:"grass"},
+    th:{n:"タイ", f:"🇹🇭", p:"🛕🌴", hi:"サワッディー", v:"🐘", vn:"ゾウ", k:"grass"},
+    it:{n:"イタリア", f:"🇮🇹", p:"🍕🏛️", hi:"チャオ", v:"✈️", vn:"ひこうき", k:"sky"},
+    fr:{n:"フランス", f:"🇫🇷", p:"🥐🥖", hi:"ボンジュール", v:"🚆", vn:"でんしゃ", k:"rail"},
+    gb:{n:"イギリス", f:"🇬🇧", p:"💂🫖", hi:"ハロー", v:"BUS", ve:"🚌", vn:"2かいだての バス", k:"land"},
+    tr:{n:"トルコ", f:"🇹🇷", p:"🕌🧿", hi:"メルハバ", v:"BAL", ve:"🎈", vn:"ききゅう", k:"sky"},
+    eg:{n:"エジプト", f:"🇪🇬", p:"🏜️☀️", hi:"アッサラーム アライクム", v:"🐪", vn:"ラクダ", k:"sand"},
+    ke:{n:"ケニア", f:"🇰🇪", p:"🦒🦓", hi:"ジャンボ", v:"🚙", vn:"サファリの くるま", k:"sand"},
+    br:{n:"ブラジル", f:"🇧🇷", p:"🦜🌴", hi:"オラ", v:"⛵", vn:"ふね", k:"sea"},
+    mx:{n:"メキシコ", f:"🇲🇽", p:"🌵🌮", hi:"オラ", v:"🚲", vn:"じてんしゃ", k:"sand"},
+    us:{n:"アメリカ", f:"🇺🇸", p:"🗽🏙️", hi:"ハロー", v:"🚗", vn:"くるま", k:"land"}
+  };
+  var WT_B=[
+    {r:"アジア", s:["jp","kr","mn","th"]},
+    {r:"ヨーロッパ", s:["it","fr","gb"]},
+    {r:"アフリカ・<ruby>中東<rt>ちゅうとう</rt></ruby>", s:["tr","eg","ke"]},
+    {r:"アメリカ<ruby>大陸<rt>たいりく</rt></ruby>", s:["br","mx","us"], home:1}
+  ];
+  var WT_ALL=["jp","kr","mn","th","it","fr","gb","tr","eg","ke","br","mx","us"];
+  var WT_KOKU='<ruby>国<rt>くに</rt></ruby>', WT_SEKAI='<ruby>世界一周<rt>せかいいっしゅう</rt></ruby>';
+  function wtVe(c){ return c.ve||c.v; }
+  // のりもの＋のっている なかま＋あつめた ハートの数
+  function rlVehSVG(c, n){ var pal=rlPal(), body;
+    if(c.v==="BUS") body='<rect x="14" y="34" width="92" height="52" rx="8" fill="#d32f2f" stroke="#1D2A5B" stroke-width="3"/><rect x="22" y="42" width="76" height="14" rx="3" fill="#cfefff"/><rect x="22" y="62" width="76" height="14" rx="3" fill="#cfefff"/><circle cx="34" cy="88" r="8" fill="#1D2A5B"/><circle cx="86" cy="88" r="8" fill="#1D2A5B"/><text x="60" y="34" text-anchor="middle" font-size="30">'+pal+'</text>';
+    else if(c.v==="BAL") body='<path d="M60 4 C28 4 18 28 22 44 C26 58 44 66 50 72 L70 72 C76 66 94 58 98 44 C102 28 92 4 60 4Z" fill="#E7229B" stroke="#1D2A5B" stroke-width="3"/><path d="M60 4 C48 20 46 50 54 72 M60 4 C72 20 74 50 66 72" fill="none" stroke="#ffd54f" stroke-width="6"/><path d="M50 72 L48 80 M70 72 L72 80" stroke="#1D2A5B" stroke-width="2"/><rect x="44" y="78" width="32" height="18" rx="3" fill="#a1887f" stroke="#1D2A5B" stroke-width="2"/><text x="60" y="92" text-anchor="middle" font-size="20">'+pal+'</text>';
+    else body='<text x="60" y="94" text-anchor="middle" font-size="66">'+c.v+'</text><text x="60" y="40" text-anchor="middle" font-size="34">'+pal+'</text>';
+    return '<svg viewBox="0 0 120 100"><ellipse cx="60" cy="98" rx="50" ry="4" fill="rgba(0,0,0,.22)"/>'+body+(n?'<text x="112" y="16" text-anchor="end" font-size="16" font-weight="800" fill="#E7229B" stroke="#fff" stroke-width="3" paint-order="stroke">♥'+n+'</text>':'')+'</svg>'; }
+  function wtPass(){ var d=rlData(); return (d.pass&&typeof d.pass==="object")?d.pass:{}; }
+  function wtStamp(id){ var d=rlData(); d.pass=(d.pass&&typeof d.pass==="object")?d.pass:{}; var nw=!d.pass[id]; d.pass[id]=1; rlSave(d); return nw; }
+  function wtScene(){ var c=RL.stopC, r=$("#rlRoad"); if(!c || !r) return; ["sea","sky","sand","grass","rail","land"].forEach(function(k){ r.classList.remove("wt-"+k); }); r.classList.add("wt-"+c.k); var h=$("#rlHz"); if(h) h.textContent=c.f+" "+c.p; rlKartDraw(); }
+  function wtPauseOn(){ if(RL.t0 && !RL.pzAt) RL.pzAt=Date.now(); }
+  function wtPauseOff(){ if(RL.pzAt){ RL.pz=(RL.pz||0)+(Date.now()-RL.pzAt); RL.pzAt=0; } }
+  // 国に ついた！（その国の 絵・こんにちは・のりもの・スタンプ）
+  function wtArrive(k, then){ var id=RL.wb.s[k], c=WT_C[id]; RL.st=k; RL.stopC=c; wtPauseOn(); rlRoadSpeed("stop"); wtScene();
+    var first=(k===0 && RL.bi===0), nw=wtStamp(id), p=$("#rlPanel"); RL.phase="arrive";
+    if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-flag">'+c.f+'</div><div class="wt-pic">'+c.p+'</div>'+
+      (first?'<div class="wt-t"><b>'+c.n+'</b>から しゅっぱつ！</div>':'<div class="wt-t"><b>'+c.n+'</b>に ついた！</div><div class="wt-hi">「'+c.hi+'」<small>＝'+c.n+'の ことばで こんにちは</small></div>')+
+      '<div class="wt-v">'+(first?'':'ここからは ')+wtVe(c)+' '+c.vn+'で すすもう</div>'+(nw?'<div class="wt-stamp">🛂 パスポートに スタンプ</div>':'')+'</div>';
+    sfx.pop(); rlLater(function(){ wtPauseOff(); then(); }, first?2200:3200); }
+  function wtHome(){ var c=WT_C.jp; RL.stopC={n:c.n, f:c.f, p:"🏠🗻", v:"✈️", vn:"ひこうき", k:"sky"}; wtPauseOn(); rlRoadSpeed("stop"); wtScene(); RL.phase="arrive";
+    var p=$("#rlPanel"); if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-flag">🇯🇵</div><div class="wt-pic">✈️🏠</div><div class="wt-t">ひこうきで <b>にほん</b>に かえってきた！</div><div class="wt-hi">「ただいま！」</div></div>';
+    sfx.pop(); rlLater(function(){ wtPauseOff(); rlGoal(); }, 2800); }
   function renderRally(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
     if(String(state.course||"").trim()!=="先生" && Date.now()<RL_OPEN_AT){ var w=document.createElement("div"); w.className="sgbox rl-box rl-wait";
-      w.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="rl-waitb">🔒🎁</div><div class="sg-head">もうすぐ とどくよ<span>なにが とどくかな？ たのしみに まっててね</span></div>';
+      w.innerHTML='<div class="sg-gift">🎁 プレゼント</div><div class="rl-waitb">🔒🎁</div><div class="sg-head">もうすぐ とどくよ<span>なにが とどくかな？ たのしみに まっててね</span></div>';
       b.appendChild(w); return; }
-    var D=rlData(), d=document.createElement("div"); d.className="sgbox rl-box";
-    d.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="sg-head">🏁 ハートワード ラリー<span>ハートを あつめよう！ 💗ハートワードの ハートを あつめて ゴールまで 走ろう。ゴールすると つぎの とびらが ひらくよ</span></div>'+
-      '<div class="rl-kc"><span class="rl-kk">'+rlKartSVG(0, rlCol())+'</span><span>のる なかまを えらぼう</span></div><div class="rl-pals">'+rlPals().map(function(a){ return '<button class="'+(rlPal()===a.e?'on':'')+'" data-e="'+a.e+'">'+a.e+'</button>'; }).join('')+'</div>'+
-      '<div class="rl-map">'+SG_BOOKS.map(function(B,i){ var o=rlOpen(i), r=D[B.id]||{};
+    var D=rlData(), PS=wtPass(), d=document.createElement("div"); d.className="sgbox rl-box";
+    d.innerHTML='<div class="sg-gift">🎁 プレゼント</div><div class="sg-head">🌏 ハートワードで '+WT_SEKAI+'<span>💗ハートワードの ハートを あつめながら、いろんな のりもので '+WT_KOKU+'を まわろう。BOOKを ゴールすると つぎの とびらが ひらくよ</span></div>'+
+      '<div class="rl-kc"><span class="rl-kk">'+rlVehSVG(WT_C.jp, 0)+'</span><span>のる なかまを えらぼう</span></div><div class="rl-pals">'+rlPals().map(function(a){ return '<button class="'+(rlPal()===a.e?'on':'')+'" data-e="'+a.e+'">'+a.e+'</button>'; }).join('')+'</div>'+
+      '<div class="rl-map">'+SG_BOOKS.map(function(B,i){ var o=rlOpen(i), r=D[B.id]||{}, wb=WT_B[i]||WT_B[0];
         var st=o?(r.clr?'clr':'open'):(o===false?'lock':'far');
-        return (i?'<div class="rl-path'+(o?' on':'')+'"></div>':'')+'<button class="rl-door '+st+'" data-i="'+i+'"><span class="rl-di">'+(o?(r.clr?'⭐':'🚪'):'🔒')+'</span><b>'+B.name+'</b><small>'+(SG_LV[B.lv]||"")+'</small>'+
-          '<small class="rl-best">'+(r.best?'ベスト '+rlTime(r.best):o?'スタート！':o===false?SG_BOOKS[i-1].name+'を ゴールで ひらく':'その BOOKに <ruby>入<rt>はい</rt></ruby>ったら')+'</small></button>'; }).join("")+'</div>';
+        return (i?'<div class="rl-path'+(o?' on':'')+'"></div>':'')+'<button class="rl-door '+st+'" data-i="'+i+'"><span class="rl-di">'+(o?(r.clr?'⭐':WT_C[wb.s[0]].f):'🔒')+'</span><b>'+B.name+' '+wb.r+'</b><small class="wt-fl">'+wb.s.map(function(x){ return WT_C[x].f; }).join('→')+(wb.home?'→🇯🇵':'')+'</small>'+
+          '<small class="rl-best">'+(r.best?'ベスト '+rlTime(r.best):o?'スタート！':o===false?SG_BOOKS[i-1].name+'を ゴールで ひらく':'まだ ひらかないよ')+'</small></button>'; }).join("")+'</div>'+
+      '<div class="wt-pass">🛂 パスポートの スタンプ '+WT_ALL.filter(function(x){ return PS[x]; }).length+' / '+WT_ALL.length+'<div class="wt-pf">'+WT_ALL.map(function(x){ return '<span class="'+(PS[x]?'':'off')+'">'+WT_C[x].f+'</span>'; }).join('')+'</div></div>';
     b.appendChild(d);
     d.querySelectorAll(".rl-pals button").forEach(function(x){ x.onclick=function(){ try{ localStorage.setItem("hrpk_rally_pal_"+String(USER||""), x.dataset.e); }catch(e){} sfx.tap(); renderRally(); }; });
     d.querySelectorAll(".rl-door").forEach(function(x){ x.onclick=function(){ var i=+x.dataset.i, B=SG_BOOKS[i], o=rlOpen(i);
       if(o===false){ toastMsg("🔒 "+SG_BOOKS[i-1].name+"を ゴールすると "+B.name+"の とびらが ひらくよ"); return; }
-      if(!o){ toastMsg("🔒 "+B.name+"に <ruby>入<rt>はい</rt></ruby>ったら ひらくよ！"); return; } startRally(i, o); }; });
+      if(!o){ toastMsg("🔒 "+B.name+"は まだ ひらかないよ"); return; } startRally(i, o); }; });
   }
   function rlStop(){ RL.on=false; clearTimeout(RL.tm); clearTimeout(RL.helpT); clearTimeout(RL.recT); clearInterval(RL.iv); var r=RL.rec; RL.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } }
   function rlLater(f, ms){ var g=RL.gen; setTimeout(function(){ if(RL.on && RL.gen===g && cur && cur.note==="rally") f(); }, ms); }
@@ -4671,27 +4750,28 @@
     rlStop(); try{ sgStop(); }catch(_){ } NOTE_BACK={L:null, S:null}; cur={note:"rally", id:"rally"};
     var B=SG_BOOKS[bi], words=rlPickWords(B, ws);
     RL={on:true, gen:(RL.gen||0)+1, bi:bi, B:B, ws:ws, words:words, i:0, t0:0, sec:0, SRc:(window.SpeechRecognition||window.webkitSpeechRecognition)||null,
-      teacher:String(state.course||"").trim()==="先生", okL:[], helpL:[], combo:0, speed:1, phase:"", toks:[], used:[], micOk:false};
-    RL.types=rlTypes(words);
-    $("#stageName").textContent="🏁 "+B.name+" ハートワード ラリー"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="";
+      teacher:String(state.course||"").trim()==="先生", okL:[], helpL:[], combo:0, speed:1, phase:"", toks:[], used:[], micOk:false, pz:0, pzAt:0};
+    RL.types=rlTypes(words); RL.wb=WT_B[bi]||WT_B[0]; RL.st=0; RL.stopC=WT_C[RL.wb.s[0]]; RL.arr=RL.wb.s.map(function(_,k){ return Math.round(k*words.length/RL.wb.s.length); });
+    $("#stageName").innerHTML="🌏 "+B.name+" "+RL.wb.r; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="";
     show("stage");
     $("#stageBody").innerHTML='<div class="rl-hud" id="rlHud"></div>'+
-      '<div class="rl-road" id="rlRoad"><div class="rl-scene"><div class="rl-plane"><div class="rl-edge l"></div><div class="rl-edge r"></div><div class="rl-dash"></div></div></div><div class="rl-goal" id="rlGoal">🏁</div>'+
+      '<div class="rl-road" id="rlRoad"><div class="rl-hz" id="rlHz"></div><div class="rl-scene"><div class="rl-plane"><div class="rl-edge l"></div><div class="rl-edge r"></div><div class="rl-dash"></div></div></div><div class="rl-goal" id="rlGoal">🏁</div>'+
       '<div class="rl-gem" id="rlGem"><span class="rl-mi">💝</span><span class="rl-mq" id="rlMq">?</span></div><div class="rl-spark" id="rlSpark">✨</div><div class="rl-kart" id="rlKart"></div></div>'+
       '<div class="rl-panel" id="rlPanel"></div>';
     rlKartDraw(); rlHud(); RL.iv=setInterval(function(){ if(!RL.on || !cur || cur.note!=="rally" || !$("#rlRoad")){ rlStop(); return; } rlHud(); if(RL.phase==="read") rlRecWatch(); },500);
-    rlBanner('<b class="rl-cd">3</b>', function(){ rlBanner('<b class="rl-cd">2</b>', function(){ rlBanner('<b class="rl-cd">1</b>', function(){ rlBanner('<b class="rl-cd go">GO!</b>', function(){ RL.t0=Date.now(); rlRun(); }, 500); }, 600); }, 600); }, 600);
+    wtScene(); wtArrive(0, function(){ rlBanner('<b class="rl-cd">3</b>', function(){ rlBanner('<b class="rl-cd">2</b>', function(){ rlBanner('<b class="rl-cd">1</b>', function(){ rlBanner('<b class="rl-cd go">GO!</b>', function(){ RL.t0=Date.now(); rlRun(); }, 500); }, 600); }, 600); }, 600); });
   }
-  function rlSec(){ return RL.sec || (RL.t0?(Date.now()-RL.t0)/1000:0); }
+  function rlSec(){ return RL.sec || (RL.t0?(Date.now()-RL.t0-(RL.pz||0)-(RL.pzAt?Date.now()-RL.pzAt:0))/1000:0); }
   function rlHud(){ var h=$("#rlHud"); if(!h) return; var n=RL.words.length;
     h.innerHTML='<span class="rl-hcnt" id="rlHc">💗 '+RL.i+'こ</span><span style="font-size:14px">のこり '+Math.max(0,n-RL.i)+'</span><span class="rl-spd">'+(RL.combo>=2?'⚡×'+RL.combo:'')+'</span><span>⏱️ '+rlTime(rlSec())+'</span>';
     $("#fill").style.width=(Math.min(RL.i,n)/n*100)+"%"; }
   function rlBanner(t, then, ms){ var p=$("#rlPanel"); if(!p) return; p.innerHTML='<div class="rl-banner">'+t+'</div>'; sfx.pop(); rlLater(then, ms||900); }
   function rlRoadSpeed(k){ var r=$("#rlRoad"); if(!r) return; r.classList.remove("stop","slow","fast","boost"); if(k) r.classList.add(k); }
   // 走る → 奥から ハートが 近づいて 大きく なる
-  function rlRun(){ if(!RL.on) return; if(RL.i>=RL.words.length) return rlGoal();
+  function rlRun(){ if(!RL.on) return; if(RL.i>=RL.words.length){ if(RL.wb.home && !RL.homed){ RL.homed=1; return wtHome(); } return rlGoal(); }
+    if(RL.st+1<RL.wb.s.length && RL.i>=RL.arr[RL.st+1]) return wtArrive(RL.st+1, rlRun);
     var w=RL.words[RL.i], m=$("#rlGem"), q=$("#rlMq"); RL.w=w; RL.phase="run"; RL.help=false; RL.miss=0;
-    rlRoadSpeed(RL.combo>=3?"boost":RL.combo>=1?"fast":""); var p=$("#rlPanel"); if(p) p.innerHTML='<div class="rl-banner small">🏎️ '+(RL.i===RL.words.length-1?'さいごの ハート！':'走れ！')+'</div>';
+    rlRoadSpeed(RL.combo>=3?"boost":RL.combo>=1?"fast":""); var p=$("#rlPanel"); if(p) p.innerHTML='<div class="rl-banner small">'+wtVe(RL.stopC)+' '+(RL.i===RL.words.length-1?'さいごの ハート！':'すすめ！')+'</div>';
     if(q) q.textContent="?"; m.className="rl-gem"; void m.offsetWidth; m.classList.add("come");
     rlLater(function(){ rlRoadSpeed("stop"); rlChallenge(); }, RL.combo>=3?900:1300); }
   function rlWordHTML(w, max){ return '<div class="sg-word'+(w.tmp?' hwtmp':'')+'"><div class="word big heartword sg-bigw rl-w" data-max="'+(max||130)+'">'+heartHTML({en:w.en, hw:w.hw||[]})+'</div></div>'; }
@@ -4767,15 +4847,16 @@
     var B=RL.B, D=rlData(), r=D[B.id]||{}, first=!r.clr, best=!r.best || RL.sec<r.best, nx=SG_BOOKS[RL.bi+1];
     var seen=r.seen||{}; RL.okL.concat(RL.helpL).forEach(function(k){ seen[k]=1; });
     D[B.id]={clr:1, best:best?Math.round(RL.sec):r.best, cnt:(r.cnt||0)+1, seen:seen, d:todayStr()}; rlSave(D);
-    var opened=first && nx && sgWords(RL.bi+1);
+    var opened=first && nx && rlOpen(RL.bi+1);
+    var D2=rlData(), allClr=SG_BOOKS.length>=4 && SG_BOOKS.slice(0,4).every(function(X){ return D2[X.id] && D2[X.id].clr; }), PS=wtPass();
     gemsAdd(first?3:1); save();
     var help=RL.helpL.filter(function(e){ return RL.okL.indexOf(e)<0; });
-    reportResult({name:USER, lesson:"rl_"+B.id, lessonTitle:"🏁 "+B.name+" ハートワード ラリー（ハート"+RL.i+"こ・きいて"+help.length+"こ・"+Math.round(RL.sec)+"びょう）", stage:"ハートワードラリー", stars:3, score:state.score, complete:false, missed:help.join(", ")});
+    reportResult({name:USER, lesson:"rl_"+B.id, lessonTitle:"🌏 "+B.name+" ハートワードで世界一周（ハート"+RL.i+"こ・きいて"+help.length+"こ・"+Math.round(RL.sec)+"びょう）", stage:"ハートワードラリー", stars:3, score:state.score, complete:false, missed:help.join(", ")});
     var m=$("#modal");
-    m.innerHTML='<div class="rl-gkart">'+rlKartSVG(RL.i, rlCol())+'</div><h2>🏁 ゴール！</h2><div class="rl-time">⏱️ '+rlTime(RL.sec)+'</div>'+(best&&!first?'<div class="sg-badge">ベストタイム！（前は '+rlTime(r.best)+'）</div>':(!first?'<div class="note-sub">ベスト '+rlTime(r.best)+'</div>':''))+
+    m.innerHTML='<div class="rl-gkart">'+rlVehSVG(RL.stopC||WT_C.jp, RL.i)+'</div><h2>🏁 '+RL.wb.r+' ゴール！</h2>'+(RL.wb.home&&allClr?'<div class="sg-badge">🌏 '+WT_SEKAI+' できた！</div>':'')+'<div class="rl-time">⏱️ '+rlTime(RL.sec)+'</div>'+(best&&!first?'<div class="sg-badge">ベストタイム！（前は '+rlTime(r.best)+'）</div>':(!first?'<div class="note-sub">ベスト '+rlTime(r.best)+'</div>':''))+
       (opened?'<div class="sg-badge">🚪 '+nx.name+'の とびらが ひらいた！</div>':'')+
-      '<div class="rscore">💗 ハートを <b>'+RL.i+'こ</b> あつめた！'+(help.length?'<br>🔊 きいて たしかめた：<span class="en">'+help.map(escT).join(", ")+'</span>':'')+'<br>💎+'+(first?3:1)+'</div>'+
-      '<button class="btn go" id="rlAgain" style="width:100%;margin-bottom:8px">🏎️ もう<ruby>一回<rt>いっかい</rt></ruby>！</button>'+(opened?'<button class="btn go" id="rlNext" style="width:100%;margin-bottom:8px;background:#c62828">🚪 '+nx.name+'へ</button>':'')+'<button class="btn ghost" id="ok">もどる ▶</button>';
+      '<div class="rscore">💗 ハートを <b>'+RL.i+'こ</b> あつめた！'+(help.length?'<br>🔊 きいて たしかめた：<span class="en">'+help.map(escT).join(", ")+'</span>':'')+'<br>🛂 '+RL.wb.s.map(function(x){ return WT_C[x].f; }).join(' ')+' スタンプ'+'<br>💎+'+(first?3:1)+'</div>'+
+      '<button class="btn go" id="rlAgain" style="width:100%;margin-bottom:8px">🔁 もう<ruby>一回<rt>いっかい</rt></ruby>！</button>'+(opened?'<button class="btn go" id="rlNext" style="width:100%;margin-bottom:8px;background:#c62828">🚪 '+nx.name+'へ</button>':'')+'<button class="btn ghost" id="ok">もどる ▶</button>';
     setTimeout(function(){ $("#overlay").classList.add("on"); }, 900);
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var BK=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(BK); };
     var bi=RL.bi, ws=RL.ws; $("#rlAgain").onclick=function(){ $("#overlay").classList.remove("on"); startRally(bi, ws); };
