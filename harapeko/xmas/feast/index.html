@@ -725,7 +725,7 @@ function vJoin(){paint("join","<h1>🎄 はらぺこ クリスマス</h1><p clas
  $("#in").onclick=function(){unlock();var bt=$("#in"),er=$("#er");if(!pick){er.textContent="うえの なかまを 1つ えらんでね";return}bt.disabled=true;er.textContent="じゅんび しているよ…";
   WDS.catch(function(){return loadWords()}).then(function(){return SOLO?ctl("open"):twice(sync)}).then(function(){var o=SOLO?null:ls("hrpk_xf_rec");REC=newRec(pick);if(o&&o.pid){REC.pid=o.pid;if(o.g===ST.g&&ST.g&&o.F&&o.E){o.c=pick;if(!o.K)o.K=[];REC=o}}if(!REC.F.some(function(f){return f>=0})&&phase()==="final")REC.L=1;keep();loop();tick()}).catch(function(e){er.textContent=/full/.test(e)?"へやが いっぱいだよ（12人まで）":"つながらなかったよ。もう1ど おしてね";bt.disabled=false})}}
 for(var an in ART){var pi=new Image();pi.src=ART[an]}
-try{USER=localStorage.getItem("nh2vocab_user")||localStorage.getItem("hrpk_guest")||(function(){var g="ゲスト"+Math.random().toString(36).slice(2,7);localStorage.setItem("hrpk_guest",g);return g})()}/* 12/23 はらぺこに 入っていない 子も ゲストで */catch(e){}
+try{USER=localStorage.getItem("nh2vocab_user")||null}catch(e){}
 var shut=function(t,m){paint("shut"+t,"<h1>"+t+"</h1><p class='lead'>"+m+"</p>"+treeSvg([],40)+BACK)};
 if(!USER)shut("🎄 はらぺこ クリスマス","はらぺこに 入ってから ひらいてね");
 else{// 12/18 前回の けっかを おぼえておき すぐ 画面を出す（うらで サーバーにも たしかめて、ちがったら 出しなおす）
