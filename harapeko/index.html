@@ -4639,11 +4639,11 @@
       '<rect x="34" y="62" width="52" height="28" rx="6" fill="#fff" stroke="#1D2A5B" stroke-width="3"/><path d="M47 63v26M60 63v26M73 63v26M35 76h50" stroke="#c9c2e6" stroke-width="2"/>'+pile+'</svg>'; }
   function rlKartDraw(){ var k=$("#rlKart"); if(k) k.innerHTML=rlKartSVG(RL.i||0, rlCol()); }
   function rlTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+("0"+(s%60)).slice(-2); }
-  // 🎁 12/25（金）7:00（日本時間）に とどく（12/24 本人）。先生は いつでも
-  var RL_OPEN_AT=Date.UTC(2026,11,24,22,0,0);
+  // 🎁 12/24夕 本人：「ハートワードで世界一周」に作り直してから とどける → それまで 子どもには 🔒（先生は いつでも）。できたら この日時を 公開する時刻に 書きかえる
+  var RL_OPEN_AT=Date.UTC(2027,0,31,22,0,0);
   function renderRally(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
     if(String(state.course||"").trim()!=="先生" && Date.now()<RL_OPEN_AT){ var w=document.createElement("div"); w.className="sgbox rl-box rl-wait";
-      w.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="rl-waitb">🔒🎁</div><div class="sg-head">12/25の <ruby>朝<rt>あさ</rt></ruby>に とどくよ<span>なにが とどくかな？ たのしみに まっててね</span></div>';
+      w.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="rl-waitb">🔒🎁</div><div class="sg-head">もうすぐ とどくよ<span>なにが とどくかな？ たのしみに まっててね</span></div>';
       b.appendChild(w); return; }
     var D=rlData(), d=document.createElement("div"); d.className="sgbox rl-box";
     d.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="sg-head">🏁 ハートワード ラリー<span>ハートを あつめよう！ 💗ハートワードの ハートを あつめて ゴールまで 走ろう。ゴールすると つぎの とびらが ひらくよ</span></div>'+
