@@ -514,6 +514,66 @@
   .sg-word .heartword.sg-bigw .hh:after{transform:translateX(-50%) scale(.3)}
   .sg-cw .heartword{display:inline-block;padding-top:.42em}
   .sg-word .heartword.sg-bigw{padding-top:.4em;padding-bottom:0}
+  /* 🏁 ハートワード ラリー（2026-12-24） */
+  .rl-map{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:8px}
+  .rl-path{width:8px;height:14px;margin:0 auto;background:repeating-linear-gradient(180deg,#bbb 0 4px,transparent 4px 8px)}
+  .rl-path.on{background:repeating-linear-gradient(180deg,#e53935 0 4px,transparent 4px 8px)}
+  .rl-door{display:grid;grid-template-columns:52px 1fr;grid-template-rows:auto auto;align-items:center;text-align:left;column-gap:10px;border:0;border-radius:16px;padding:8px 12px;background:linear-gradient(180deg,#d83a3a,#b71c1c);color:#fff;font-family:var(--font-round);cursor:pointer;box-shadow:0 3px 0 #8e1414}
+  .rl-door .rl-di{grid-row:1/4;font-size:38px;line-height:1;text-align:center}
+  .rl-door b{font-size:20px;font-family:var(--font-en),var(--font-round)}
+  .rl-door small{font-size:12px;font-weight:700;opacity:.95}
+  .rl-door .rl-best{font-size:13px}
+  .rl-door.clr{background:linear-gradient(180deg,#2e9c55,#1f7a3a);box-shadow:0 3px 0 #155a2a}
+  .rl-door.lock,.rl-door.far{background:#d9d9d9;color:#666;box-shadow:0 3px 0 #b5b5b5}
+  .rl-hud{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-round);font-weight:800;font-size:17px;color:#1f7a3a;margin:0 4px 6px}
+  .rl-spd{color:#e65100;font-size:20px}
+  .rl-road{position:relative;height:150px;border-radius:18px;overflow:hidden;background:#8fd18f;box-shadow:inset 0 0 0 3px #5fa95f}
+  .rl-sky{position:absolute;left:0;right:0;top:0;height:42px;background:linear-gradient(180deg,#bfe6ff,#e6f6ff)}
+  .rl-lane{position:absolute;left:0;right:0;top:62px;height:72px;background:#55595f;border-top:5px solid #fff;border-bottom:5px solid #fff;
+    background-image:repeating-linear-gradient(90deg,#fff 0 30px,transparent 30px 60px),repeating-linear-gradient(90deg,#e53935 0 16px,#fff 16px 32px);background-size:60px 5px,32px 5px;background-repeat:repeat-x;background-position:0 33px,0 -5px;animation:rlroll .5s linear infinite}
+  .rl-road.fast .rl-lane{animation-duration:.28s}.rl-road.boost .rl-lane{animation-duration:.14s}
+  .rl-road.slow .rl-lane{animation-duration:1.6s}.rl-road.stop .rl-lane{animation-play-state:paused}
+  @keyframes rlroll{from{background-position:0 33px,0 -5px}to{background-position:-60px 33px,-32px -5px}}
+  .rl-kart{position:absolute;left:18px;top:64px;width:78px;height:52px;border-radius:16px 22px 10px 10px;background:#e53935;box-shadow:inset 0 -8px 0 #b71c1c,0 4px 0 #222;display:flex;align-items:flex-start;justify-content:center}
+  .rl-kart:before,.rl-kart:after{content:"";position:absolute;bottom:-10px;width:20px;height:20px;border-radius:50%;background:#222;border:3px solid #999;box-sizing:border-box}
+  .rl-kart:before{left:8px}.rl-kart:after{right:8px}
+  .rl-car{font-size:38px;line-height:1;margin-top:-20px}
+  .rl-fx{position:absolute;left:-30px;top:12px;font-size:28px}
+  .rl-road.boost .rl-kart{animation:rlshake .12s linear infinite}
+  .rl-kart.spin{animation:rlspin .7s ease}
+  @keyframes rlshake{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+  @keyframes rlspin{0%{transform:rotate(0)}40%{transform:rotate(-14deg)}70%{transform:rotate(10deg)}100%{transform:rotate(0)}}
+  .rl-mon{position:absolute;top:46px;left:110%;width:88px;height:88px;display:flex;align-items:center;justify-content:center;opacity:0}
+  .rl-mon.come{transition:left 1.1s ease-out,opacity .3s;left:calc(100% - 120px);opacity:1}
+  .rl-mon.hit{transition:transform .5s ease-in,opacity .5s;left:calc(100% - 120px);transform:translate(60px,-90px) rotate(200deg) scale(.4);opacity:0}
+  .rl-mi{font-size:78px;line-height:1;filter:drop-shadow(0 3px 0 rgba(0,0,0,.3));animation:rlbob .6s ease-in-out infinite}
+  .rl-mq{position:absolute;font-family:var(--font-round);font-weight:900;font-size:30px;color:#fff;text-shadow:0 2px 0 #b0003a}
+  @keyframes rlbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .rl-boom{position:absolute;right:40px;top:30px;font-size:96px;opacity:0;pointer-events:none}
+  .rl-boom.go{animation:rlboom .6s ease-out}
+  @keyframes rlboom{0%{opacity:1;transform:scale(.3)}60%{opacity:1;transform:scale(1.3)}100%{opacity:0;transform:scale(1.6)}}
+  .rl-goal{position:absolute;right:-110px;top:40px;font-size:70px;transition:right .8s}
+  .rl-goal.near{right:20px}
+  .rl-panel{margin-top:8px}
+  .rl-banner{display:flex;align-items:center;justify-content:center;min-height:180px;font-family:var(--font-round);font-weight:800;font-size:28px;color:#c62828}
+  .rl-banner.small{font-size:22px;color:#1f7a3a}
+  .rl-cd{font-size:96px;color:#c62828;animation:okpop .6s ease-out}
+  .rl-cd.go{color:#2e9c55}
+  .rl-card{text-align:center;padding:10px 12px}
+  .rl-card.ok{background:#e8f7ea}
+  .rl-lab{font-family:var(--font-round);font-weight:800;font-size:20px;color:#1f7a3a;margin-bottom:6px}
+  .rl-say{font-size:16px;padding:6px 14px;margin-bottom:8px}
+  .rl-ch{display:flex;flex-direction:column;gap:10px}
+  .rl-c{border:3px solid #d0d7e2;border-radius:16px;background:#fff;padding:2px 8px 8px;cursor:pointer;color:#2b2b2b;font-family:var(--font-en);font-weight:700;min-height:64px}
+  .rl-c .heartword{display:inline-block;padding-top:.4em;padding-bottom:0;white-space:nowrap;line-height:1.05}
+  .rl-c.ok{border-color:#2e9c55;background:#e8f7ea}.rl-c.ng{border-color:#e0e0e0;opacity:.4}
+  .rl-c .heartword .hh:after{top:auto;bottom:100%;transform:translateX(-50%) scale(.42);transform-origin:bottom center;margin-bottom:-.34em}
+  .rl-slots,.rl-tiles{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+  .rl-slots span{display:flex;align-items:center;justify-content:center;border-bottom:4px solid #1f7a3a;font-family:var(--font-en);font-weight:700;color:#2b2b2b;box-sizing:border-box}
+  .rl-slots span.in{color:#1f7a3a}
+  .rl-t{border:0;border-radius:12px;background:#fff4c2;box-shadow:0 4px 0 #e0b800;font-family:var(--font-en);font-weight:700;color:#2b2b2b;cursor:pointer;padding:0}
+  .rl-t.used{visibility:hidden}.rl-t.shake{animation:rlspin .4s;background:#ffd6d6}
+  .rl-time{font-family:var(--font-round);font-weight:900;font-size:40px;color:#1f7a3a}
   .sg-panel{margin-top:8px}
   .sg-card{text-align:center;padding:10px 12px}
   .sg-card.ok{background:#e8f7ea}
@@ -4341,7 +4401,8 @@
     var ws=(far>B.need)?B.words.slice():B.words.filter(function(w){ return (w.l||0)<=far; });
     if(ws.length<6 && i>0) ws=ws.concat(SG_BOOKS[i-1].words);
     return ws.length>=4?ws:null; }
-  function renderSugo(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
+  function renderSugo(){ return renderRally(); } // 12/24 本人「すごろくは あまり おもしろくなかった」→ 画面から 外して ラリーに（すごろくの 中身は 下に 残す）
+  function renderSugoOld(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
     var R=sgRec(), d=document.createElement("div"); d.className="sgbox";
     d.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="sg-head">🎄 ハートワード すごろく<span>止まった マスの ことばを '+SG_RB.yomu+'もう。'+SG_RB.yomu+'めたら はしごで 上へ！ はらぺこや おうちの<ruby>人<rt>ひと</rt></ruby>と たいせん</span></div><div class="sg-books">'+
       SG_BOOKS.map(function(B,i){ var ws=sgWords(i), r=R[B.id]||{}, nSeen=Object.keys(r.seen||{}).filter(function(k){ return B.words.some(function(w){ return w.en===k; }); }).length;
@@ -4352,7 +4413,7 @@
     d.querySelectorAll(".sg-bk").forEach(function(x){ x.onclick=function(){ var i=+x.dataset.i, B=SG_BOOKS[i], ws=sgWords(i);
       if(!ws){ toastMsg("🔒 "+B.name+"に <ruby>入<rt>はい</rt></ruby>ったら できるよ！"); return; } startSugo(B, ws); }; });
   }
-  function sgStop(){ SG.on=false; if(SG.t){ clearInterval(SG.t); } SG.t=null; clearTimeout(SG.recT); clearTimeout(SG.helpT); var r=SG.rec; SG.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } }
+  function sgStop(){ try{ rlStop(); }catch(_){ } SG.on=false; if(SG.t){ clearInterval(SG.t); } SG.t=null; clearTimeout(SG.recT); clearTimeout(SG.helpT); var r=SG.rec; SG.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } }
   function sgDeck(B, ws){ var seen=(sgRec()[B.id]||{}).seen||{}; var a=shuffle(ws.filter(function(w){ return !seen[w.en]; })), c=shuffle(ws.filter(function(w){ return seen[w.en]; })); return a.concat(c); }
   function startSugo(B, ws){
     sgStop(); NOTE_BACK={L:null, S:null}; cur={note:"sugo", id:"sugo"};
@@ -4534,6 +4595,145 @@
   }
   window.addEventListener("resize", function(){ if(SG.on && $("#sgBoard")){ sgLines(); sgAll(); } });
 
+  // ===== 🏁 ハートワード ラリー（2026-12-24 ひろみさん：すごろくは あまり おもしろくなかった → ハートワードを たおして どんどん すすむ ゲーム）=====
+  //   🐛の カートが 道を 走る → 前に 💗ハートワード モンスターが 出る → たおすと ドカン！ ブースト／まちがい は ゆっくり → 正しい 音を きいて もう一度
+  //   たおし方は 3つを まぜる：①🔊 きいて 3つから えらぶ ②👀 見て こえに 出して 読む（マイク）③🔤 きいて 文字を ならべる
+  //   1コース＝その BOOK の ことば 10こ（2〜3ふん）。ゴールで 紙ふぶき・タイム。BOOK1を ゴール → BOOK2の とびらが ひらく（今の BOOK まで・先生は ぜんぶ）
+  //   クリアと ベストタイムは 端末に 保存（hrpk_rally_名前）。ことばは サーバー getHeart の sugo（SG_BOOKS）。すごろくの コードは 残して いる（画面からは 外した）
+  var RL={}, RL_N=10;
+  function rlKey(){ return "hrpk_rally_"+String(USER||""); }
+  function rlData(){ try{ var v=JSON.parse(localStorage.getItem(rlKey())||"{}"); return (v&&typeof v==="object")?v:{}; }catch(e){ return {}; } }
+  function rlSave(d){ try{ localStorage.setItem(rlKey(), JSON.stringify(d)); }catch(e){} }
+  function rlOpen(i){ var ws=sgWords(i); if(!ws) return null; if(String(state.course||"").trim()==="先生" || i===0) return ws; var d=rlData(), P=SG_BOOKS[i-1]; return (P && d[P.id] && d[P.id].clr)?ws:false; }
+  function rlTime(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+':'+("0"+(s%60)).slice(-2); }
+  function renderRally(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
+    var D=rlData(), d=document.createElement("div"); d.className="sgbox rl-box";
+    d.innerHTML='<div class="sg-gift">🎁 クリスマスプレゼント</div><div class="sg-head">🏁 ハートワード ラリー<span>💗ハートワードを たおして ゴールまで 走ろう！ ゴールすると つぎの とびらが ひらくよ</span></div>'+
+      '<div class="rl-map">'+SG_BOOKS.map(function(B,i){ var o=rlOpen(i), r=D[B.id]||{};
+        var st=o?(r.clr?'clr':'open'):(o===false?'lock':'far');
+        return (i?'<div class="rl-path'+(o?' on':'')+'"></div>':'')+'<button class="rl-door '+st+'" data-i="'+i+'"><span class="rl-di">'+(o?(r.clr?'⭐':'🚪'):'🔒')+'</span><b>'+B.name+'</b><small>'+(SG_LV[B.lv]||"")+'</small>'+
+          '<small class="rl-best">'+(r.best?'ベスト '+rlTime(r.best):o?'スタート！':o===false?SG_BOOKS[i-1].name+'を ゴールで ひらく':'その BOOKに <ruby>入<rt>はい</rt></ruby>ったら')+'</small></button>'; }).join("")+'</div>';
+    b.appendChild(d);
+    d.querySelectorAll(".rl-door").forEach(function(x){ x.onclick=function(){ var i=+x.dataset.i, B=SG_BOOKS[i], o=rlOpen(i);
+      if(o===false){ toastMsg("🔒 "+SG_BOOKS[i-1].name+"を ゴールすると "+B.name+"の とびらが ひらくよ"); return; }
+      if(!o){ toastMsg("🔒 "+B.name+"に <ruby>入<rt>はい</rt></ruby>ったら ひらくよ！"); return; } startRally(i, o); }; });
+  }
+  function rlStop(){ RL.on=false; clearTimeout(RL.tm); clearTimeout(RL.helpT); clearTimeout(RL.recT); clearInterval(RL.iv); var r=RL.rec; RL.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } }
+  function rlLater(f, ms){ var g=RL.gen; setTimeout(function(){ if(RL.on && RL.gen===g && cur && cur.note==="rally") f(); }, ms); }
+  function rlPickWords(B, ws){ var seen=((state.sugo||{})[B.id]||{}).seen||{}, D=rlData(), r=D[B.id]||{}, done=r.seen||{};
+    var a=shuffle(ws.filter(function(w){ return !done[w.en]; })), c=shuffle(ws.filter(function(w){ return done[w.en]; })), out=a.concat(c), u=[], res=[];
+    out.forEach(function(w){ if(u.indexOf(w.en)<0 && res.length<RL_N){ u.push(w.en); res.push(w); } });
+    while(res.length<RL_N && ws.length) res.push(ws[res.length%ws.length]); return res; }
+  function rlTypes(words){ var mic=!!RL.SRc || RL.teacher, base=mic?["listen","read","tiles"]:["listen","tiles"], t=[], i=0;
+    words.forEach(function(w){ var k=base[i%base.length]; i++; if(k==="tiles" && w.en.length<3) k=mic?"read":"listen"; t.push(k); });
+    return t; }
+  function startRally(bi, ws){
+    rlStop(); try{ sgStop(); }catch(_){ } NOTE_BACK={L:null, S:null}; cur={note:"rally", id:"rally"};
+    var B=SG_BOOKS[bi], words=rlPickWords(B, ws);
+    RL={on:true, gen:(RL.gen||0)+1, bi:bi, B:B, ws:ws, words:words, i:0, t0:0, sec:0, SRc:(window.SpeechRecognition||window.webkitSpeechRecognition)||null,
+      teacher:String(state.course||"").trim()==="先生", okL:[], helpL:[], combo:0, speed:1, phase:"", toks:[], used:[], micOk:false};
+    RL.types=rlTypes(words);
+    $("#stageName").textContent="🏁 "+B.name+" ハートワード ラリー"; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="";
+    show("stage");
+    $("#stageBody").innerHTML='<div class="rl-hud" id="rlHud"></div>'+
+      '<div class="rl-road" id="rlRoad"><div class="rl-sky"></div><div class="rl-lane" id="rlLane"></div><div class="rl-goal" id="rlGoal">🏁</div>'+
+      '<div class="rl-mon" id="rlMon"><span class="rl-mi">💗</span><span class="rl-mq" id="rlMq">?</span></div><div class="rl-kart" id="rlKart"><span class="rl-fx" id="rlFx"></span><span class="rl-car">🐛</span></div><div class="rl-boom" id="rlBoom">💥</div></div>'+
+      '<div class="rl-panel" id="rlPanel"></div>';
+    rlHud(); RL.iv=setInterval(function(){ if(!RL.on || !cur || cur.note!=="rally" || !$("#rlRoad")){ rlStop(); return; } rlHud(); if(RL.phase==="read") rlRecWatch(); },500);
+    rlBanner('<b class="rl-cd">3</b>', function(){ rlBanner('<b class="rl-cd">2</b>', function(){ rlBanner('<b class="rl-cd">1</b>', function(){ rlBanner('<b class="rl-cd go">GO!</b>', function(){ RL.t0=Date.now(); rlRun(); }, 500); }, 600); }, 600); }, 600);
+  }
+  function rlSec(){ return RL.sec || (RL.t0?(Date.now()-RL.t0)/1000:0); }
+  function rlHud(){ var h=$("#rlHud"); if(!h) return; var n=RL.words.length;
+    h.innerHTML='<span>💗 '+Math.min(RL.i,n)+' / '+n+'</span><span class="rl-spd">'+(RL.combo>=2?'⚡×'+RL.combo:'')+'</span><span>⏱️ '+rlTime(rlSec())+'</span>';
+    $("#fill").style.width=(Math.min(RL.i,n)/n*100)+"%"; }
+  function rlBanner(t, then, ms){ var p=$("#rlPanel"); if(!p) return; p.innerHTML='<div class="rl-banner">'+t+'</div>'; sfx.pop(); rlLater(then, ms||900); }
+  function rlRoadSpeed(k){ var r=$("#rlRoad"); if(!r) return; r.classList.remove("stop","slow","fast","boost"); if(k) r.classList.add(k); }
+  // 走る → モンスターが 近づく
+  function rlRun(){ if(!RL.on) return; if(RL.i>=RL.words.length) return rlGoal();
+    var w=RL.words[RL.i], m=$("#rlMon"), q=$("#rlMq"); RL.w=w; RL.phase="run"; RL.help=false; RL.miss=0;
+    rlRoadSpeed(RL.combo>=3?"boost":RL.combo>=1?"fast":""); var p=$("#rlPanel"); if(p) p.innerHTML='<div class="rl-banner small">🏎️ '+(RL.i===RL.words.length-1?'さいごの モンスター！':'走れ！')+'</div>';
+    if(q) q.textContent="?"; m.className="rl-mon"; void m.offsetWidth; m.classList.add("come");
+    rlLater(function(){ rlRoadSpeed("stop"); rlChallenge(); }, RL.combo>=3?900:1300); }
+  function rlWordHTML(w, max){ return '<div class="sg-word'+(w.tmp?' hwtmp':'')+'"><div class="word big heartword sg-bigw rl-w" data-max="'+(max||130)+'">'+heartHTML({en:w.en, hw:w.hw||[]})+'</div></div>'; }
+  function rlFit(p){ p.querySelectorAll(".rl-w").forEach(function(e){ var mx=+e.dataset.max||130, fs=Math.round(Math.min(mx, (Math.min(window.innerWidth,520)*0.8)/(Math.max(2,e.textContent.length)*0.56))); e.style.fontSize=fs+"px"; var g=0; while(e.scrollWidth>e.clientWidth+1 && fs>28 && g++<40){ fs=Math.round(fs*0.93); e.style.fontSize=fs+"px"; } }); }
+  function rlChallenge(){ var t=RL.types[RL.i], w=RL.w, q=$("#rlMq");
+    if(t==="read"){ if(q) q.textContent="👀"; return rlRead(w); }
+    if(q) q.textContent="🔊"; if(t==="tiles") return rlTiles(w); rlListen(w); }
+  function rlHomo(a, b){ var x=normEnA(a.en), y=normEnA(b.en); if(x===y) return true; return (a.alt||[]).some(function(s){ return normEnA(s)===y; }) || (b.alt||[]).some(function(s){ return normEnA(s)===x; }); }
+  // ① きいて えらぶ（同じ 音の 語は まぜない）
+  function rlListen(w){ RL.phase="listen"; var pool=RL.ws.concat(RL.bi>0?SG_BOOKS[RL.bi-1].words:[]).filter(function(d){ return !rlHomo(d, w); }), u=[w.en], ch=[w];
+    shuffle(pool).forEach(function(d){ if(ch.length<3 && u.indexOf(d.en)<0){ u.push(d.en); ch.push(d); } }); ch=shuffle(ch);
+    var p=$("#rlPanel"); p.innerHTML='<div class="card rl-card"><div class="rl-lab">🔊 きこえた ことばは どれ？</div><button class="btn ghost rl-say" id="rlSay">🔊 もう<ruby>一回<rt>いっかい</rt></ruby></button>'+
+      '<div class="rl-ch">'+ch.map(function(d){ return '<button class="rl-c'+(d.tmp?' hwtmp':'')+'" data-en="'+escT(d.en)+'"><span class="heartword sg-bigw rl-cw">'+heartHTML({en:d.en, hw:d.hw||[]})+'</span></button>'; }).join("")+'</div></div>';
+    p.querySelectorAll(".rl-cw").forEach(function(e){ var n=Math.max(2,e.textContent.length), fs=Math.round(Math.min(46, (Math.min(window.innerWidth,520)*0.72)/(n*0.56))); e.style.fontSize=fs+"px"; });
+    $("#rlSay").onclick=function(){ say(w.en); }; rlLater(function(){ say(w.en); }, 250);
+    p.querySelectorAll(".rl-c").forEach(function(b){ b.onclick=function(){ if(RL.phase!=="listen") return;
+      if(b.dataset.en===w.en){ b.classList.add("ok"); RL.phase=""; rlHit(); }
+      else { b.classList.add("ng"); b.disabled=true; rlMiss(); rlLater(function(){ say(w.en); }, 700); } }; }); }
+  // ③ きいて 文字を ならべる
+  function rlTiles(w){ RL.phase="tiles"; var L=w.en.split(""), sh=shuffle(L.map(function(c,i){ return {c:c,i:i}; })), g=0; while(sh.map(function(x){ return x.c; }).join("")===w.en && g++<10) sh=shuffle(sh); RL.got=0;
+    var p=$("#rlPanel"); p.innerHTML='<div class="card rl-card"><div class="rl-lab">🔤 きいて 文字を ならべよう</div><button class="btn ghost rl-say" id="rlSay">🔊 もう<ruby>一回<rt>いっかい</rt></ruby></button>'+
+      '<div class="rl-slots" id="rlSlots">'+L.map(function(){ return '<span></span>'; }).join("")+'</div><div class="rl-tiles" id="rlTiles">'+sh.map(function(x){ return '<button class="rl-t" data-c="'+escT(x.c)+'">'+escT(x.c)+'</button>'; }).join("")+'</div></div>';
+    var sz=Math.max(34, Math.min(58, Math.floor((Math.min(window.innerWidth,520)-40)/L.length)-6)); p.querySelectorAll(".rl-slots span,.rl-t").forEach(function(e){ e.style.width=sz+"px"; e.style.height=Math.round(sz*1.15)+"px"; e.style.fontSize=Math.round(sz*0.68)+"px"; });
+    $("#rlSay").onclick=function(){ say(w.en); }; rlLater(function(){ say(w.en); }, 250);
+    p.querySelectorAll(".rl-t").forEach(function(b){ b.onclick=function(){ if(RL.phase!=="tiles" || b.classList.contains("used")) return; var need=L[RL.got];
+      if(b.dataset.c===need){ b.classList.add("used"); var s=p.querySelectorAll("#rlSlots span")[RL.got]; s.textContent=need; s.classList.add("in"); RL.got++; sfx.tap();
+        if(RL.got>=L.length){ RL.phase=""; var sl=$("#rlSlots"); if(sl) sl.outerHTML=rlWordHTML(w, 90); rlFit(p); rlHit(); } }
+      else { b.classList.add("shake"); rlLater(function(){ b.classList.remove("shake"); }, 450); rlMiss(); rlLater(function(){ say(w.en); }, 600); } }; }); }
+  // ② 見て 読む（マイク）
+  function rlRead(w){ RL.phase="read"; var p=$("#rlPanel");
+    var tap=RL.teacher?'<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた（先生）</button>':(!RL.SRc?'<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた</button>':'');
+    p.innerHTML='<div class="card rl-card"><div class="rl-lab">👀 こえに <ruby>出<rt>だ</rt></ruby>して '+SG_RB.yomu+'もう！</div>'+rlWordHTML(w)+
+      '<div class="dd-mic" id="rlMic">'+(RL.SRc?'🎤 じゅんびちゅう…':'👆 '+SG_RB.yomu+'んだら タップ')+'</div><div class="sg-acts" id="rlActs">'+tap+'</div></div>';
+    rlFit(p); var t=$("#rlT"); if(t) t.onclick=function(){ rlHeard(); };
+    RL.toks=[]; RL.used=[]; if(RL.SRc) rlRecStart();
+    clearTimeout(RL.helpT); RL.helpT=setTimeout(function(){ if(!RL.on || RL.phase!=="read") return; var a=$("#rlActs"); if(!a || a.querySelector("#rlHint")) return;
+      a.insertAdjacentHTML("beforeend", '<button class="btn ghost" id="rlHint">🔊 きいてみる</button>');
+      $("#rlHint").onclick=function(){ RL.help=true; rlConsume(); say(w.en); var m=$("#rlMic"); if(m && RL.SRc) m.innerHTML="🎤 きいたら、もう<ruby>一度<rt>いちど</rt></ruby> "+SG_RB.yomu+"んでね"; if(!a.querySelector("#rlT")) a.insertAdjacentHTML("afterbegin", '<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた</button>'), $("#rlT").onclick=function(){ rlHeard(); }; }; }, 5000); }
+  function rlHeard(){ if(!RL.on || RL.phase!=="read") return; RL.phase=""; clearTimeout(RL.helpT); rlRecOff(); if(RL.help){ RL.miss++; } rlHit(); }
+  function rlRecOff(){ clearTimeout(RL.recT); var r=RL.rec; RL.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } var m=$("#rlMic"); if(m) m.classList.remove("on"); }
+  function rlRecStart(){ var SRc=RL.SRc; if(!SRc || !RL.on) return; rlRecOff(); RL.recAt=Date.now();
+    try{ var r=new SRc(); RL.rec=r; r.lang="en-US"; r.continuous=true; r.interimResults=true; r.maxAlternatives=3;
+      r.onstart=function(){ if(RL.rec!==r) return; RL.recAt=Date.now(); RL.micOk=true; RL.toks=[]; RL.used=[]; var m=$("#rlMic"); if(m){ m.classList.add("on"); m.innerHTML="🎤 きいてるよ！ こえに <ruby>出<rt>だ</rt></ruby>して よもう"; } };
+      r.onaudiostart=r.onspeechstart=function(){ if(RL.rec===r) RL.recAt=Date.now(); };
+      r.onresult=function(e){ if(RL.rec!==r) return; RL.recAt=Date.now(); for(var i=e.resultIndex;i<e.results.length;i++){ var all=[]; for(var a=0;a<e.results[i].length;a++) all=all.concat(String(e.results[i][a].transcript).split(/\s+/).map(normEnA).filter(Boolean)); RL.toks[i]=all; } rlCheck(); };
+      r.onend=function(){ if(RL.on && RL.rec===r){ var m=$("#rlMic"); if(m) m.classList.remove("on"); clearTimeout(RL.recT); RL.recT=setTimeout(function(){ if(RL.on && RL.rec===r && RL.phase==="read") rlRecStart(); },250); } };
+      r.onerror=function(ev){ if(RL.rec!==r) return; var er=ev&&ev.error;
+        if(er==="not-allowed"||er==="service-not-allowed"){ if(!RL.micOk){ var m=$("#rlMic"); if(m){ m.classList.remove("on"); m.textContent="🎤 マイクが つかえないよ。マイクを ゆるしてね（設定 → Safari → マイク）"; } var a=$("#rlActs"); if(a && !a.querySelector("#rlT")){ a.insertAdjacentHTML("afterbegin", '<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた</button>'); $("#rlT").onclick=function(){ rlHeard(); }; } } } };
+      r.start(); }catch(_){ RL.rec=null; RL.recT=setTimeout(function(){ if(RL.on && RL.SRc && !RL.rec && RL.phase==="read") rlRecStart(); },800); } }
+  function rlRecWatch(){ if(!RL.on || !RL.SRc) return; if(Date.now()-(RL.recAt||0)>4500) rlRecStart(); }
+  function rlConsume(){ for(var i=0;i<RL.toks.length;i++) RL.used[i]=(RL.toks[i]||[]).length; }
+  function rlCheck(){ if(!RL.w || RL.phase!=="read") return;
+    for(var i=0;i<RL.toks.length;i++){ var tk=RL.toks[i]||[], u=RL.used[i]||0; for(var k=u;k<tk.length;k++){ if(sgMatch(tk[k], RL.w)){ rlConsume(); rlHeard(); return; } } } }
+  // まちがい：ゆっくり（コンボ 0・正しい 音は 呼び出し元で）
+  function rlMiss(){ RL.miss++; RL.combo=0; sfx.treasure(); rlRoadSpeed("slow"); var k=$("#rlKart"); if(k){ k.classList.remove("spin"); void k.offsetWidth; k.classList.add("spin"); } var f=$("#rlFx"); if(f) f.textContent="💦"; rlHud(); rlLater(function(){ rlRoadSpeed("stop"); }, 900); }
+  // たおした：ドカン！ → ブースト
+  function rlHit(){ var w=RL.w, own=!RL.miss && !RL.help; sgAdd(own?RL.okL:RL.helpL, w.en); RL.combo=own?RL.combo+1:0; RL.i++;
+    var m=$("#rlMon"), bm=$("#rlBoom"), f=$("#rlFx"), q=$("#rlMq"); if(q) q.textContent=""; sfx.boom(); setTimeout(function(){ try{ sfx.correct(); }catch(_){ } },160);
+    if(bm){ bm.classList.remove("go"); void bm.offsetWidth; bm.classList.add("go"); } if(m){ m.classList.remove("come"); m.classList.add("hit"); }
+    if(f) f.textContent=own?(RL.combo>=3?"🔥":"💨"):"💨"; rlRoadSpeed(own?"boost":"fast"); rlHud();
+    var c=document.querySelector("#rlPanel .rl-card"); if(c) c.classList.add("ok");
+    var lab=document.querySelector("#rlPanel .rl-lab"); if(lab) lab.innerHTML=own?(RL.combo>=2?'💥 ドカン！ ⚡×'+RL.combo+' ブースト！':'💥 ドカン！ ブースト！'):'💥 ドカン！';
+    if(!document.querySelector("#rlPanel .rl-w")){ var cd=document.querySelector("#rlPanel .rl-card"); if(cd){ var lb=cd.querySelector(".rl-lab"); cd.innerHTML=''; if(lb) cd.appendChild(lb); cd.insertAdjacentHTML("beforeend", rlWordHTML(w, 90)); rlFit(cd); } }
+    rlLater(function(){ if(f) f.textContent=""; rlRun(); }, 1300); }
+  function rlGoal(){ RL.phase="goal"; RL.sec=rlSec(); rlStop(); RL.on=false; rlRoadSpeed("stop"); var g=$("#rlGoal"); if(g) g.classList.add("near"); sfx.win(); confetti(); rlHud();
+    var B=RL.B, D=rlData(), r=D[B.id]||{}, first=!r.clr, best=!r.best || RL.sec<r.best, nx=SG_BOOKS[RL.bi+1];
+    var seen=r.seen||{}; RL.okL.concat(RL.helpL).forEach(function(k){ seen[k]=1; });
+    D[B.id]={clr:1, best:best?Math.round(RL.sec):r.best, cnt:(r.cnt||0)+1, seen:seen, d:todayStr()}; rlSave(D);
+    var opened=first && nx && sgWords(RL.bi+1);
+    gemsAdd(first?3:1); save();
+    var help=RL.helpL.filter(function(e){ return RL.okL.indexOf(e)<0; });
+    reportResult({name:USER, lesson:"rl_"+B.id, lessonTitle:"🏁 "+B.name+" ハートワード ラリー（たおした"+RL.i+"こ・きいて"+help.length+"こ・"+Math.round(RL.sec)+"びょう）", stage:"ハートワードラリー", stars:3, score:state.score, complete:false, missed:help.join(", ")});
+    var m=$("#modal");
+    m.innerHTML='<div class="big-fruit">🏁</div><h2>ゴール！</h2><div class="rl-time">⏱️ '+rlTime(RL.sec)+'</div>'+(best&&!first?'<div class="sg-badge">ベストタイム！（前は '+rlTime(r.best)+'）</div>':(!first?'<div class="note-sub">ベスト '+rlTime(r.best)+'</div>':''))+
+      (opened?'<div class="sg-badge">🚪 '+nx.name+'の とびらが ひらいた！</div>':'')+
+      '<div class="rscore">💗 <b>'+RL.i+'こ</b> たおした'+(help.length?'<br>🔊 きいて たしかめた：<span class="en">'+help.map(escT).join(", ")+'</span>':'')+'<br>💎+'+(first?3:1)+'</div>'+
+      '<button class="btn go" id="rlAgain" style="width:100%;margin-bottom:8px">🏎️ もう<ruby>一回<rt>いっかい</rt></ruby>！</button>'+(opened?'<button class="btn go" id="rlNext" style="width:100%;margin-bottom:8px;background:#c62828">🚪 '+nx.name+'へ</button>':'')+'<button class="btn ghost" id="ok">もどる ▶</button>';
+    setTimeout(function(){ $("#overlay").classList.add("on"); }, 900);
+    $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var BK=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(BK); };
+    var bi=RL.bi, ws=RL.ws; $("#rlAgain").onclick=function(){ $("#overlay").classList.remove("on"); startRally(bi, ws); };
+    var nb=$("#rlNext"); if(nb) nb.onclick=function(){ $("#overlay").classList.remove("on"); startRally(bi+1, rlOpen(bi+1)); };
+  }
   // ===== 👀 よみよみダッシュ（2026-12-12 ひろみさん：レッスンを がんばったら「あれ やりたい！」と おもえる 楽しいものに）=====
   //   🐛が はしる → 前から ことばの ついた くだものが くる → こえに 出して よめたら ジャンプして パクッ！
   //   3つ つづけて よめると 🦋に へんしん（フィーバー・点2ばい）。4語ごとに けしきが かわる（森→海→夜空）→ 🏁ゴール
