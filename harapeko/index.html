@@ -4763,7 +4763,9 @@
     {r:"アフリカ・<ruby>中東<rt>ちゅうとう</rt></ruby>", pool:["tr","eg","ke","ma","za","ae"], n:3},
     {r:"アメリカ<ruby>大陸<rt>たいりく</rt></ruby>", pool:["br","mx","us","ca","pe","ar","pa"], n:3, home:1}
   ];
-  var WT_ALL=["jp"].concat(WT_B[0].pool, WT_B[1].pool, WT_B[2].pool, WT_B[3].pool);
+  // 12/25 本人「BOOKを読んで日本に帰ったのに、まだハート集めに行くってなる」→ 日本に 帰るのは 世界一周の いちばん 最後だけ・日本の スタンプも 最後に（パスポートでも 最後の わく）
+  var WT_ALL=[].concat(WT_B[0].pool, WT_B[1].pool, WT_B[2].pool, WT_B[3].pool, ["jp"]);
+  function wtAllClr(){ return SG_BOOKS.length>=4 && SG_BOOKS.slice(0,4).every(function(X){ return rlClr(X); }); }
   // 1回の 旅で よる 国：まだ スタンプの ない 国から 先に（ぜんぶ まわったら ランダム）
   function wtRoute(wb){ var PS=wtPass(), a=shuffle(wb.pool.filter(function(x){ return !PS[x]; })), b=shuffle(wb.pool.filter(function(x){ return PS[x]; })); return (wb.start?[wb.start]:[]).concat(a.concat(b).slice(0,wb.n)); }
   var WT_KOKU='<ruby>国<rt>くに</rt></ruby>', WT_SEKAI='<ruby>世界一周<rt>せかいいっしゅう</rt></ruby>';
@@ -4842,7 +4844,7 @@
   // 国に ついた！（その国の 絵・こんにちは・のりもの・スタンプ）
   //   12/24夜 本人：①着いた のりものの 音 → ②「○○に ついた！」を 大きく → ③パスポートに スタンプを ポン！ → ④その国の ことばで こんにちは → ⑤つぎの のりものの 出発の 音
   function wtArrive(k, then){ var id=RL.rt[k], c=WT_C[id], prev=k>0?WT_C[RL.rt[k-1]]:null; RL.st=k; RL.stopC=c; wtPauseOn(); rlRoadSpeed("stop"); wtScene();
-    var first=(k===0 && RL.bi===0), nw=wtStamp(id), p=$("#rlPanel"); RL.phase="arrive";
+    var first=(k===0 && RL.bi===0), nw=first?false:wtStamp(id), p=$("#rlPanel"); RL.phase="arrive";
     if(first){ if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-flag">'+c.f+'</div><div class="wt-pic">'+c.p+'</div><div class="wt-t"><b>'+c.n+'</b>から しゅっぱつ！</div><div class="wt-v">'+wtVe(c)+' '+c.vn+'で すすもう</div></div>';
       sfx.pop(); rlLater(function(){ wtPauseOff(); wtVehSfx(c); then(); }, 2200); return; }
     if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-got'+(c.n.length>5?' lg':'')+'"><span class="wt-nw"><span class="wt-flag">'+c.f+'</span><b>'+c.n+'</b>に</span> <span class="wt-nw">ついた！</span></div>'+
@@ -4854,9 +4856,12 @@
     rlLater(function(){ wtHello(c); }, 1500);
     rlLater(function(){ wtPauseOff(); wtVehSfx(c); then(); }, 4600); }
   function wtHome(){ var c=WT_C.jp; RL.stopC={n:c.n, f:c.f, p:"🏠🗻", v:"✈️", vn:"ひこうき", k:"sky"}; wtPauseOn(); rlRoadSpeed("stop"); wtScene(); RL.phase="arrive";
-    var p=$("#rlPanel"); if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-got"><span class="wt-nw"><span class="wt-flag">🇯🇵</span><b>にほん</b>に</span> <span class="wt-nw">かえってきた！</span></div><div class="wt-pic">✈️🏠</div><div class="wt-hi">「ただいま！」</div></div>';
-    wtBig('🇯🇵 にほんに<br>かえってきた！'); wtVehSfx(RL.stopC, 1); rlLater(function(){ wtHello(c, "ただいま！"); }, 1300);
-    rlLater(function(){ wtPauseOff(); rlGoal(); }, 3400); }
+    var nw=wtStamp("jp"), p=$("#rlPanel"); if(p) p.innerHTML='<div class="card rl-card wt-arr"><div class="wt-got"><span class="wt-nw"><span class="wt-flag">🇯🇵</span><b>にほん</b>に</span> <span class="wt-nw">かえってきた！</span></div><div class="wt-pic">✈️🏠</div><div class="wt-hi">「ただいま！」</div>'+
+      '<div class="wt-pst" id="wtPst">'+wtPassHTML({pend:"jp"})+'<em>🛂 さいごの スタンプ ポン！</em></div></div>';
+    wtBig('🇯🇵 にほんに<br>かえってきた！'); wtVehSfx(RL.stopC, 1);
+    rlLater(function(){ var s=$("#wtPst"); if(s){ s.classList.add("pon"); var q=s.querySelector(".wt-sl.pend"); if(q){ q.classList.remove("pend"); q.classList.add("on","pon"); } } wtStampSfx(); }, 900);
+    rlLater(function(){ wtHello(c, "ただいま！"); }, 1500);
+    rlLater(function(){ wtPauseOff(); rlGoal(); }, 4600); }
   function renderRally(){ var b=$("#sgBar"); if(!b) return; b.innerHTML=""; if(!USER || !SG_BOOKS.length) return;
     if(!rlCanPlay()){ var w=document.createElement("div"); w.className="sgbox rl-box rl-wait";
       w.innerHTML='<div class="sg-gift">🎁 プレゼント</div><div class="rl-waitb">🔒🎁</div><div class="sg-head">もうすぐ とどくよ<span>なにが とどくかな？ たのしみに まっててね</span></div>';
@@ -4888,13 +4893,13 @@
     var N=rlRunN(B);
     out.forEach(function(w){ if(u.indexOf(w.en)<0 && res.length<N){ u.push(w.en); res.push(w); } });
     while(res.length<N && ws.length) res.push(ws[res.length%ws.length]); return res; }
-  function rlTypes(words){ var mic=!!RL.SRc || RL.teacher, base=mic?["listen","read","tiles"]:["listen","tiles"], t=[], i=0;
+  function rlTypes(words){ var mic=true, base=["listen","read","tiles"], t=[], i=0; // 12/25 よむ問題は マイクなしで いつも 出す
     words.forEach(function(w){ var k=base[i%base.length]; i++; if(k==="tiles" && w.en.length<3) k=mic?"read":"listen"; t.push(k); });
     return t; }
   function startRally(bi, ws){
     rlStop(); try{ sgStop(); }catch(_){ } NOTE_BACK={L:null, S:null}; cur={note:"rally", id:"rally"};
     var B=SG_BOOKS[bi], words=rlPickWords(B, ws);
-    RL={on:true, gen:(RL.gen||0)+1, bi:bi, B:B, ws:ws, words:words, i:0, t0:0, sec:0, SRc:(window.SpeechRecognition||window.webkitSpeechRecognition)||null,
+    RL={on:true, gen:(RL.gen||0)+1, bi:bi, B:B, ws:ws, words:words, i:0, t0:0, sec:0, SRc:null, /* 12/25 本人：世界一周では 録音（マイク）を つかわない */
       teacher:String(state.course||"").trim()==="先生", clr0:rlClr(B), okL:[], helpL:[], combo:0, speed:1, phase:"", toks:[], used:[], micOk:false, pz:0, pzAt:0};
     RL.types=rlTypes(words); RL.wb=WT_B[bi]||WT_B[0]; RL.rt=wtRoute(RL.wb); RL.st=0; RL.stopC=WT_C[RL.rt[0]]; RL.arr=RL.rt.map(function(_,k){ return Math.round(k*words.length/RL.rt.length); });
     $("#stageName").innerHTML="🌏 "+B.name+" "+RL.wb.r; $("#stageLes").style.display="none"; $("#comboBox").textContent=""; $("#fill").style.width="0%"; $("#stageCount").textContent="";
@@ -4913,7 +4918,7 @@
   function rlBanner(t, then, ms, snd){ var p=$("#rlPanel"); if(!p) return; p.innerHTML='<div class="rl-banner">'+t+'</div>'; if(snd) snd(); else sfx.pop(); rlLater(then, ms||900); }
   function rlRoadSpeed(k){ var r=$("#rlRoad"); if(!r) return; r.classList.remove("stop","slow","fast","boost"); if(k) r.classList.add(k); }
   // 走る → 奥から ハートが 近づいて 大きく なる
-  function rlRun(){ if(!RL.on) return; if(RL.i>=RL.words.length){ if(RL.wb.home && !RL.homed){ RL.homed=1; return wtHome(); } return rlGoal(); }
+  function rlRun(){ if(!RL.on) return; if(RL.i>=RL.words.length){ if(RL.wb.home && !RL.homed && !RL.clr0 && wtAllClr()){ RL.homed=1; return wtHome(); } return rlGoal(); }
     if(RL.st+1<RL.rt.length && RL.i>=RL.arr[RL.st+1]) return wtArrive(RL.st+1, rlRun);
     var w=RL.words[RL.i], m=$("#rlGem"), q=$("#rlMq"); RL.w=w; RL.phase="run"; RL.help=false; RL.miss=0;
     if(Date.now()-(RL.vehAt||0)>3000) wtVehSfx(RL.stopC, 0, .7);
@@ -4946,20 +4951,19 @@
       if(b.dataset.c===need){ b.classList.add("used"); var s=p.querySelectorAll("#rlSlots span")[RL.got]; s.textContent=need; s.classList.add("in"); RL.got++; sfx.tap();
         if(RL.got>=L.length){ RL.phase=""; var sl=$("#rlSlots"); if(sl) sl.outerHTML=rlWordHTML(w, 90); rlFit(p); rlHit(); } }
       else { b.classList.add("shake"); rlLater(function(){ b.classList.remove("shake"); }, 450); rlMiss(); rlLater(function(){ say(w.en); }, 600); } }; }); }
-  // ② 見て 読む（マイク）
+  // ② 見て 読む（12/25 本人「録音の 必要は 無いので、子供が 言って 聞くだけで 大丈夫」→ マイクは つかわない）
+  //   ことばを 見て こえに 出して よむ →「🔊 きいて たしかめる」で 正しい 音 →「⭕ つぎへ」で ハート ゲット（先生も 同じ）
   function rlRead(w){ RL.phase="read"; var p=$("#rlPanel");
-    var tap=RL.teacher?'<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた（先生）</button>':(!RL.SRc?'<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた</button>':'');
     p.innerHTML='<div class="card rl-card"><div class="rl-lab">👀 こえに <ruby>出<rt>だ</rt></ruby>して '+SG_RB.yomu+'もう！</div>'+rlWordHTML(w)+
-      '<div class="dd-mic" id="rlMic">'+(RL.SRc?'🎤 じゅんびちゅう…':'👆 '+SG_RB.yomu+'んだら タップ')+'</div><div class="sg-acts" id="rlActs">'+tap+'</div></div>';
-    rlFit(p); var t=$("#rlT"); if(t) t.onclick=function(){ rlHeard(); };
-    RL.toks=[]; RL.used=[]; if(RL.SRc) rlRecStart();
-    clearTimeout(RL.helpT); RL.helpT=setTimeout(function(){ if(!RL.on || RL.phase!=="read") return; var a=$("#rlActs"); if(!a || a.querySelector("#rlHint")) return;
-      a.insertAdjacentHTML("beforeend", '<button class="btn ghost" id="rlHint">🔊 きいてみる</button>');
-      $("#rlHint").onclick=function(){ RL.help=true; rlConsume(); say(w.en); var m=$("#rlMic"); if(m && RL.SRc) m.innerHTML="🎤 きいたら、もう<ruby>一度<rt>いちど</rt></ruby> "+SG_RB.yomu+"んでね"; if(!a.querySelector("#rlT")) a.insertAdjacentHTML("afterbegin", '<button class="btn go" id="rlT">👆 '+SG_RB.yomu+'めた</button>'), $("#rlT").onclick=function(){ rlHeard(); }; }; }, 5000); }
+      '<div class="dd-mic" id="rlMic">'+SG_RB.yomu+'んだら 🔊 で たしかめよう</div><div class="sg-acts" id="rlActs"><button class="btn go" id="rlChk">🔊 きいて たしかめる</button></div></div>';
+    rlFit(p); $("#rlChk").onclick=function(){ rlHeard(); }; }
   // 読んだら（正解でも まちがいでも）Jenny の 正しい 音を 1回 自動で → 正解は「読めた → 音で たしかめる → ハート ゲット」（12/24 本人）
-  function rlHeard(){ if(!RL.on || RL.phase!=="read") return; RL.phase="readok"; clearTimeout(RL.helpT); rlRecOff(); if(RL.help){ RL.miss++; }
-    var c=document.querySelector("#rlPanel .rl-card"); if(c) c.classList.add("ok"); var m=$("#rlMic"); if(m) m.innerHTML="⭕ "+SG_RB.yomu+"めた！ 🔊 音で たしかめよう"; var a=$("#rlActs"); if(a) a.innerHTML="";
-    say(RL.w.en); rlLater(rlHit, 1500); }
+  function rlHeard(){ if(!RL.on || RL.phase!=="read") return; RL.phase="readok"; clearTimeout(RL.helpT);
+    var m=$("#rlMic"); if(m) m.innerHTML="🔊 これが 正しい 音だよ"; var a=$("#rlActs");
+    if(a){ a.innerHTML='<button class="btn ghost" id="rlSay2">🔊 もう<ruby>一回<rt>いっかい</rt></ruby></button><button class="btn go" id="rlNx">⭕ つぎへ</button>';
+      $("#rlSay2").onclick=function(){ say(RL.w.en); };
+      $("#rlNx").onclick=function(){ if(RL.phase!=="readok") return; RL.phase=""; var c=document.querySelector("#rlPanel .rl-card"); if(c) c.classList.add("ok"); rlHit(); }; }
+    say(RL.w.en); }
   function rlReadMiss(){ if(!RL.on || RL.phase!=="read" || Date.now()-(RL.missAt||0)<2500) return; RL.missAt=Date.now(); RL.help=true; rlConsume(); rlMiss(); say(RL.w.en);
     var m=$("#rlMic"); if(m) m.innerHTML="🔊 よく きいて、もう<ruby>一度<rt>いちど</rt></ruby> "+SG_RB.yomu+"んでね"; }
   function rlRecOff(){ clearTimeout(RL.recT); var r=RL.rec; RL.rec=null; if(r){ try{ r.onend=null; r.onresult=null; r.onerror=null; r.abort(); }catch(_){ } } var m=$("#rlMic"); if(m) m.classList.remove("on"); }
@@ -5019,7 +5023,7 @@
     if(newClr) head+=wtPassHTML({});
     m.innerHTML='<div class="rl-gkart">'+rlVehSVG(RL.stopC||WT_C.jp, RL.i)+'</div>'+head+(opened?btns:'')+'<div class="rl-time">⏱️ '+rlTime(RL.sec)+'</div>'+(best&&!first?'<div class="sg-badge">ベストタイム！（前は '+rlTime(r.best)+'）</div>':(!first?'<div class="note-sub">ベスト '+rlTime(r.best)+'</div>':''))+
       (opened?'<div class="sg-badge">🚪 '+nx.name+'の とびらが ひらいた！</div>':'')+
-      '<div class="rscore">💗 ハートを <b>'+RL.i+'こ</b> あつめた！'+(help.length?'<br>🔊 きいて たしかめた：<span class="en">'+help.map(escT).join(", ")+'</span>':'')+'<br>🛂 '+RL.rt.map(function(x){ return WT_C[x].f; }).join(' ')+' スタンプ'+'<br>💎+'+(newClr?3:1)+'</div>'+(opened?'':btns);
+      '<div class="rscore">💗 ハートを <b>'+RL.i+'こ</b> あつめた！'+(help.length?'<br>🔊 きいて たしかめた：<span class="en">'+help.map(escT).join(", ")+'</span>':'')+'<br>🛂 '+RL.rt.filter(function(x){ return x!=="jp"; }).concat(RL.homed?["jp"]:[]).map(function(x){ return WT_C[x].f; }).join(' ')+' スタンプ'+'<br>💎+'+(newClr?3:1)+'</div>'+(opened?'':btns);
     if(newClr) setTimeout(function(){ try{ confetti(); }catch(_){ } }, 1000);
     setTimeout(function(){ $("#overlay").classList.add("on"); }, 900);
     $("#ok").onclick=function(){ $("#overlay").classList.remove("on"); var BK=NOTE_BACK; NOTE_BACK=null; cur=null; backFromNote(BK); };
